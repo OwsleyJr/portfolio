@@ -39,17 +39,17 @@ export default function Contact() {
         title="Contact"
         description="Have an opportunity, project, or question? Reach out through any of the channels below."
       />
-      <ul className="mt-8 divide-y divide-slate-800/80 border-y border-slate-800/80">
-        <li className="flex items-center justify-between gap-4 py-4">
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        <li className="sm:col-span-2 flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-accent-400/35 hover:bg-slate-900/90 transition duration-200">
           <a
             href={`mailto:${EMAIL}`}
             className="flex items-center gap-4 min-w-0 flex-1 group"
           >
-            <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 group-hover:text-accent-300 group-hover:border-accent-400/35 transition-colors shrink-0">
+            <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-800/80 border border-slate-700/80 text-slate-300 group-hover:text-accent-300 group-hover:border-accent-400/35 transition-colors shrink-0">
               <ContactIcon className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-base font-semibold text-slate-100 group-hover:text-accent-300 transition-colors">
+              <p className="text-base font-semibold text-white group-hover:text-accent-300 transition-colors">
                 Email
               </p>
               <p className="font-mono text-xs text-slate-400 truncate">
@@ -65,14 +65,14 @@ export default function Contact() {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-slate-900/50 -mx-3 px-3 rounded-md"
+              className="group flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-accent-400/35 hover:bg-slate-900/90 transition duration-200"
             >
               <div className="flex items-center gap-4 min-w-0">
-                <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 group-hover:text-accent-300 group-hover:border-accent-400/35 transition-colors shrink-0">
+                <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-800/80 border border-slate-700/80 text-slate-300 group-hover:text-accent-300 group-hover:border-accent-400/35 transition-colors shrink-0">
                   {link.icon}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-slate-100 group-hover:text-accent-300 transition-colors">
+                  <p className="text-base font-semibold text-white group-hover:text-accent-300 transition-colors">
                     {link.name}
                   </p>
                   <p className="font-mono text-xs text-slate-400 truncate">
