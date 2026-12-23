@@ -14,7 +14,7 @@ export default function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="print:hidden sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
+    <header className="print:hidden sticky top-0 z-40 bg-stone-950/80 backdrop-blur-md border-b border-stone-800/80">
       <nav
         aria-label="Primary navigation"
         className="mx-auto max-w-4xl px-5 py-3 flex flex-col gap-3 sm:h-14 sm:py-0 sm:flex-row sm:items-center sm:justify-between"
@@ -22,9 +22,9 @@ export default function Navbar() {
         <Link
           href="/"
           scroll={false}
-          className="font-mono text-sm font-semibold tracking-tight text-white hover:text-sky-300 w-fit"
+          className="font-mono text-sm font-semibold tracking-tight text-stone-50 hover:text-amber-300 w-fit"
         >
-          z3hn<span className="text-sky-400">.dev</span>
+          z3hn<span className="text-amber-400">.dev</span>
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
@@ -38,8 +38,8 @@ export default function Navbar() {
                 aria-current={isActive ? "page" : undefined}
                 className={`px-2.5 py-1 rounded-md font-mono text-xs transition-colors whitespace-nowrap ${
                   isActive
-                    ? "bg-sky-500/10 text-sky-300 border border-sky-500/30"
-                    : "text-slate-400 hover:text-slate-100 border border-transparent"
+                    ? "bg-amber-400/10 text-amber-300 border border-amber-400/30"
+                    : "text-stone-400 hover:text-stone-100 border border-transparent"
                 }`}
               >
                 {name}

@@ -39,20 +39,20 @@ export default function Contact() {
         title="Contact"
         description="Have an opportunity, project, or question? Reach out through any of the channels below."
       />
-      <ul className="mt-8 divide-y divide-slate-800/80 border-y border-slate-800/80">
+      <ul className="mt-8 divide-y divide-stone-800/80 border-y border-stone-800/80">
         <li className="flex items-center justify-between gap-4 py-4">
           <a
             href={`mailto:${EMAIL}`}
             className="flex items-center gap-4 min-w-0 flex-1 group"
           >
-            <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-sky-400 group-hover:border-sky-500/40 transition-colors shrink-0">
+            <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-stone-900 border border-stone-800 text-amber-400 group-hover:border-amber-400/40 transition-colors shrink-0">
               <ContactIcon className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-base font-semibold text-slate-100 group-hover:text-sky-300 transition-colors">
+              <p className="text-base font-semibold text-stone-100 group-hover:text-amber-300 transition-colors">
                 Email
               </p>
-              <p className="font-mono text-xs text-slate-400 truncate">
+              <p className="font-mono text-xs text-stone-400 truncate">
                 {EMAIL}
               </p>
             </div>
@@ -65,22 +65,22 @@ export default function Contact() {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-slate-900/50 -mx-3 px-3 rounded-md"
+              className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-stone-900/50 -mx-3 px-3 rounded-md"
             >
               <div className="flex items-center gap-4 min-w-0">
-                <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-sky-400 group-hover:border-sky-500/40 transition-colors shrink-0">
+                <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-stone-900 border border-stone-800 text-amber-400 group-hover:border-amber-400/40 transition-colors shrink-0">
                   {link.icon}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-slate-100 group-hover:text-sky-300 transition-colors">
+                  <p className="text-base font-semibold text-stone-100 group-hover:text-amber-300 transition-colors">
                     {link.name}
                   </p>
-                  <p className="font-mono text-xs text-slate-400 truncate">
+                  <p className="font-mono text-xs text-stone-400 truncate">
                     {link.handle}
                   </p>
                 </div>
               </div>
-              <ChevronRightIcon className="w-4 h-4 text-slate-500 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ChevronRightIcon className="w-4 h-4 text-stone-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </a>
           </li>
         ))}

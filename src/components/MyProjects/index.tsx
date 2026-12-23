@@ -91,11 +91,11 @@ export default function MyProjects() {
             href={project.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex flex-col justify-between p-5 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-sky-500/50 hover:bg-slate-900/90 transition duration-200"
+            className="group flex flex-col justify-between p-5 rounded-xl bg-stone-900/60 border border-stone-800/90 hover:border-amber-400/40 hover:bg-stone-900/90 transition duration-200"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold tracking-tight text-white group-hover:text-sky-300 transition-colors">
+                <h2 className="text-lg font-semibold tracking-tight text-stone-50 group-hover:text-amber-300 transition-colors">
                   {project.name}
                 </h2>
                 <span
@@ -104,7 +104,7 @@ export default function MyProjects() {
                       ? "GitHub repository"
                       : "Live site"
                   }
-                  className="flex items-center justify-center w-7 h-7 rounded-md bg-slate-800/80 border border-slate-700/80 text-slate-300 group-hover:text-sky-300 group-hover:border-sky-500/40 shrink-0 transition-colors"
+                  className="flex items-center justify-center w-7 h-7 rounded-md bg-stone-800/80 border border-stone-700/80 text-stone-300 group-hover:text-amber-300 group-hover:border-amber-400/40 shrink-0 transition-colors"
                 >
                   {project.linkType === "github" ? (
                     <GitHubIcon className="w-3.5 h-3.5" />
@@ -113,22 +113,22 @@ export default function MyProjects() {
                   )}
                 </span>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-stone-400">
                 {project.description}
               </p>
             </div>
-            <div className="mt-5 pt-4 border-t border-slate-800/70 flex items-end justify-between gap-3">
+            <div className="mt-5 pt-4 border-t border-stone-800/70 flex items-end justify-between gap-3">
               <div className="flex flex-wrap gap-1.5">
                 {project.techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="px-2 py-0.5 font-mono text-[11px] rounded bg-slate-800/80 text-slate-300 border border-slate-700/70"
+                    className="px-2 py-0.5 font-mono text-[11px] rounded bg-stone-800/80 text-stone-300 border border-stone-700/70"
                   >
                     {tech}
                   </span>
                 ))}
               </div>
-              <span className="font-mono text-[11px] text-slate-500 shrink-0">
+              <span className="font-mono text-[11px] text-stone-500 shrink-0">
                 {project.date}
               </span>
             </div>
