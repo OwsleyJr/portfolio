@@ -1,11 +1,5 @@
-import Image, { StaticImageData } from "next/image";
+import Image from "next/image";
 import projectsImg from "../../assets/images/chest.png";
-import osImg from "../../assets/images/OSScreenshot.png";
-import sweatdeckImg from "../../assets/images/sweatdeck.png";
-import jsonImg from "../../assets/images/jsonimg.png";
-import graceshopperImg from "../../assets/images/graceshopper.png";
-import homeuiImg from "../../assets/images/homeui.png";
-import portfolioImg from "../../assets/images/portfolio.png";
 import githubSVG from "../../assets/svgs/github.svg";
 
 type Project = {
@@ -15,8 +9,8 @@ type Project = {
   description: string;
   techStack: string[];
   date: string;
-  image?: StaticImageData;
   accentText: string;
+  accentBar: string;
   accentBorderHover: string;
 };
 
@@ -29,9 +23,9 @@ const projects: Project[] = [
       "Free and open-source software application for managing requests and media discovery for your Plex library.",
     techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS", "Express"],
     date: "August 2020",
-    image: osImg,
     accentText: "text-purple-400",
-    accentBorderHover: "hover:border-purple-500/60",
+    accentBar: "from-purple-500 to-purple-400/20",
+    accentBorderHover: "hover:border-purple-500/50",
   },
   {
     name: "Sheepdog Theatre",
@@ -42,7 +36,8 @@ const projects: Project[] = [
     techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Supabase", "Vercel"],
     date: "Non-Profit",
     accentText: "text-emerald-400",
-    accentBorderHover: "hover:border-emerald-500/60",
+    accentBar: "from-emerald-500 to-emerald-400/20",
+    accentBorderHover: "hover:border-emerald-500/50",
   },
   {
     name: "Sweatdeck",
@@ -52,9 +47,9 @@ const projects: Project[] = [
       "Full-stack PWA to log cardio and strength workouts paired directly with your Spotify playlists.",
     techStack: ["JavaScript", "React", "Redux", "Spotify API", "Firebase"],
     date: "January 2022",
-    image: sweatdeckImg,
     accentText: "text-teal-400",
-    accentBorderHover: "hover:border-teal-500/60",
+    accentBar: "from-teal-500 to-teal-400/20",
+    accentBorderHover: "hover:border-teal-500/50",
   },
   {
     name: "JSON Parser",
@@ -64,9 +59,9 @@ const projects: Project[] = [
       "Interactive JSON parsing app that turns custom JSON input into clean, responsive visual cards.",
     techStack: ["JavaScript", "Next.js", "Styled Components", "Framer Motion"],
     date: "May 2022",
-    image: jsonImg,
     accentText: "text-rose-400",
-    accentBorderHover: "hover:border-rose-500/60",
+    accentBar: "from-rose-500 to-rose-400/20",
+    accentBorderHover: "hover:border-rose-500/50",
   },
   {
     name: "Home-UI",
@@ -76,9 +71,9 @@ const projects: Project[] = [
       "Custom-built Home Assistant frontend tailored for fast, personalized smart-home control.",
     techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS"],
     date: "January 2022",
-    image: homeuiImg,
     accentText: "text-cyan-400",
-    accentBorderHover: "hover:border-cyan-500/60",
+    accentBar: "from-cyan-500 to-cyan-400/20",
+    accentBorderHover: "hover:border-cyan-500/50",
   },
   {
     name: "Graceshopper",
@@ -88,9 +83,9 @@ const projects: Project[] = [
       "Full-stack e-commerce storefront designed and shipped in a one-week sprint with Stripe checkout.",
     techStack: ["JavaScript", "React", "Tailwind CSS", "Stripe", "Heroku"],
     date: "January 2022",
-    image: graceshopperImg,
     accentText: "text-amber-400",
-    accentBorderHover: "hover:border-amber-500/60",
+    accentBar: "from-amber-500 to-amber-400/20",
+    accentBorderHover: "hover:border-amber-500/50",
   },
   {
     name: "Portfolio",
@@ -100,9 +95,9 @@ const projects: Project[] = [
       "Personal portfolio showcasing projects, skills, and experience with a fast, responsive Next.js design.",
     techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Framer Motion"],
     date: "February 2022",
-    image: portfolioImg,
     accentText: "text-sky-400",
-    accentBorderHover: "hover:border-sky-500/60",
+    accentBar: "from-sky-500 to-sky-400/20",
+    accentBorderHover: "hover:border-sky-500/50",
   },
 ];
 
@@ -127,27 +122,20 @@ const MyProjects: React.FC = () => {
             Open-source contributions, non-profit work, and full-stack web
             applications I&apos;ve built.
           </p>
-          <div className="grid gap-6 mt-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 mt-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
               <a
                 key={project.name}
                 href={project.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group relative flex flex-col overflow-hidden rounded-xl bg-slate-900/80 border border-slate-800 ${project.accentBorderHover} shadow-lg shadow-black/40 transition duration-200 hover:-translate-y-1 hover:no-underline`}
+                className={`group relative flex flex-col overflow-hidden rounded-xl bg-slate-900/75 border border-slate-800 ${project.accentBorderHover} shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-1 hover:bg-slate-900 hover:no-underline`}
               >
-                {project.image && (
-                  <Image
-                    src={project.image}
-                    alt=""
-                    aria-hidden="true"
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    placeholder="blur"
-                    className="object-cover scale-105 opacity-35 blur-[3px] transition duration-300 group-hover:opacity-45 group-hover:scale-110"
-                  />
-                )}
-                <div className="relative z-10 flex flex-1 flex-col justify-between p-5 bg-gradient-to-b from-slate-950/65 via-slate-950/75 to-slate-950/90">
+                <div
+                  aria-hidden="true"
+                  className={`h-1 w-full bg-gradient-to-r ${project.accentBar}`}
+                />
+                <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <h2
@@ -162,7 +150,7 @@ const MyProjects: React.FC = () => {
                       ) : (
                         <span
                           aria-label="Live site"
-                          className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800/90 text-slate-200 shrink-0 transition-transform group-hover:scale-110"
+                          className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-200 shrink-0 transition-transform group-hover:scale-110"
                         >
                           <svg
                             className="w-4 h-4"
@@ -181,22 +169,22 @@ const MyProjects: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+                    <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
                       {project.description}
                     </p>
                   </div>
-                  <div className="mt-5">
+                  <div className="mt-6">
                     <div className="flex flex-wrap gap-1.5">
                       {project.techStack.map((tech) => (
                         <span
                           key={tech}
-                          className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-900/80 text-slate-200 border border-slate-700/80"
+                          className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-800/80 text-slate-200 border border-slate-700/70"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
-                    <p className="mt-4 text-xs font-medium text-slate-400">
+                    <p className="mt-4 text-xs font-medium text-slate-500">
                       {project.date}
                     </p>
                   </div>
