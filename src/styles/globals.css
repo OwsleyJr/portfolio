@@ -10,25 +10,30 @@
   }
 
   body {
-    @apply text-white bg-slate-950;
+    @apply text-zinc-100 bg-zinc-950 antialiased selection:bg-white/20 selection:text-white;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
   }
 }
 
 @layer components {
   a {
-    @apply text-sky-500 transition duration-300 hover:underline hover:text-sky-400;
+    @apply text-zinc-100 transition-colors duration-200 hover:text-white;
   }
 
   .info-block h3 {
-    @apply text-xl font-bold text-gray-100;
+    @apply text-xl font-bold text-zinc-100;
   }
 
   .info-block p {
-    @apply my-4 text-gray-300;
+    @apply my-4 text-zinc-300;
   }
 
   .cyan-badge {
-    @apply inline-flex px-2 mt-1 text-xs font-semibold leading-5 bg-sky-600 rounded-full cursor-default;
+    @apply inline-flex px-2.5 py-0.5 mt-1 text-xs font-mono font-medium leading-5 bg-zinc-800 text-zinc-200 border border-zinc-700 rounded-full cursor-default;
   }
 }
 

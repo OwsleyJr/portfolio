@@ -1,5 +1,5 @@
 import PageHeader from "../PageHeader";
-import { ExternalLinkIcon, GitHubIcon, ProjectsIcon } from "../Icons";
+import { ExternalLinkIcon, GitHubIcon } from "../Icons";
 
 type Project = {
   name: string;
@@ -8,9 +8,6 @@ type Project = {
   description: string;
   techStack: string[];
   date: string;
-  accentText: string;
-  accentBar: string;
-  accentBorderHover: string;
 };
 
 const projects: Project[] = [
@@ -21,10 +18,7 @@ const projects: Project[] = [
     description:
       "Free and open-source software application for managing requests and media discovery for your Plex library.",
     techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS", "Express"],
-    date: "August 2020",
-    accentText: "text-purple-400",
-    accentBar: "from-purple-500 to-purple-400/20",
-    accentBorderHover: "hover:border-purple-500/50",
+    date: "Aug 2020",
   },
   {
     name: "Sheepdog Theatre",
@@ -34,9 +28,6 @@ const projects: Project[] = [
       "Full-stack ticketing platform built from scratch to streamline ticket creation, editing, viewing, and live scanning.",
     techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Supabase", "Vercel"],
     date: "Non-Profit",
-    accentText: "text-emerald-400",
-    accentBar: "from-emerald-500 to-emerald-400/20",
-    accentBorderHover: "hover:border-emerald-500/50",
   },
   {
     name: "Sweatdeck",
@@ -45,10 +36,7 @@ const projects: Project[] = [
     description:
       "Full-stack PWA to log cardio and strength workouts paired directly with your Spotify playlists.",
     techStack: ["JavaScript", "React", "Redux", "Spotify API", "Firebase"],
-    date: "January 2022",
-    accentText: "text-teal-400",
-    accentBar: "from-teal-500 to-teal-400/20",
-    accentBorderHover: "hover:border-teal-500/50",
+    date: "Jan 2022",
   },
   {
     name: "JSON Parser",
@@ -58,9 +46,6 @@ const projects: Project[] = [
       "Interactive JSON parsing app that turns custom JSON input into clean, responsive visual cards.",
     techStack: ["JavaScript", "Next.js", "Styled Components", "Framer Motion"],
     date: "May 2022",
-    accentText: "text-rose-400",
-    accentBar: "from-rose-500 to-rose-400/20",
-    accentBorderHover: "hover:border-rose-500/50",
   },
   {
     name: "Home-UI",
@@ -69,10 +54,7 @@ const projects: Project[] = [
     description:
       "Custom-built Home Assistant frontend tailored for fast, personalized smart-home control.",
     techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS"],
-    date: "January 2022",
-    accentText: "text-cyan-400",
-    accentBar: "from-cyan-500 to-cyan-400/20",
-    accentBorderHover: "hover:border-cyan-500/50",
+    date: "Jan 2022",
   },
   {
     name: "Graceshopper",
@@ -81,10 +63,7 @@ const projects: Project[] = [
     description:
       "Full-stack e-commerce storefront designed and shipped in a one-week sprint with Stripe checkout.",
     techStack: ["JavaScript", "React", "Tailwind CSS", "Stripe", "Heroku"],
-    date: "January 2022",
-    accentText: "text-amber-400",
-    accentBar: "from-amber-500 to-amber-400/20",
-    accentBorderHover: "hover:border-amber-500/50",
+    date: "Jan 2022",
   },
   {
     name: "Portfolio",
@@ -93,83 +72,68 @@ const projects: Project[] = [
     description:
       "Personal portfolio showcasing projects, skills, and experience with a fast, responsive Next.js design.",
     techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Framer Motion"],
-    date: "February 2022",
-    accentText: "text-sky-400",
-    accentBar: "from-sky-500 to-sky-400/20",
-    accentBorderHover: "hover:border-sky-500/50",
+    date: "Feb 2022",
   },
 ];
 
 export default function MyProjects() {
   return (
-    <div className="flex flex-col mx-auto max-w-7xl">
-      <div className="z-0 flex-1 px-4 pt-10 pb-12 md:px-6 md:py-16">
-        <div className="container mx-auto">
-          <PageHeader
-            title="Projects"
-            description="Open-source contributions, non-profit work, and full-stack web applications I've built."
-            icon={<ProjectsIcon className="w-6 h-6 sm:w-8 sm:h-8" />}
-          />
-          <div className="grid gap-5 mt-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
-              <a
-                key={project.name}
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group relative flex flex-col overflow-hidden rounded-xl bg-slate-900/75 border border-slate-800 ${project.accentBorderHover} shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-1 hover:bg-slate-900 hover:no-underline`}
-              >
-                <div
-                  aria-hidden="true"
-                  className={`h-1 w-full bg-gradient-to-r ${project.accentBar}`}
-                />
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h2
-                        className={`text-2xl font-extrabold tracking-tight ${project.accentText}`}
-                      >
-                        {project.name}
-                      </h2>
-                      <span
-                        aria-label={
-                          project.linkType === "github"
-                            ? "GitHub repository"
-                            : "Live site"
-                        }
-                        className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-300 group-hover:text-white group-hover:bg-slate-700 shrink-0 transition-all group-hover:scale-110"
-                      >
-                        {project.linkType === "github" ? (
-                          <GitHubIcon className="w-4 h-4" />
-                        ) : (
-                          <ExternalLinkIcon className="w-4 h-4" />
-                        )}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                      {project.description}
-                    </p>
-                  </div>
-                  <div className="mt-6">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.techStack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-800/80 text-slate-200 border border-slate-700/70"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="mt-4 text-xs font-medium text-slate-500">
-                      {project.date}
-                    </p>
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
+    <div className="mx-auto max-w-4xl px-5 pt-12 pb-16 sm:pt-16">
+      <PageHeader
+        index="01 / Projects"
+        title="Projects"
+        description="Open-source contributions, non-profit work, and full-stack web applications I've built."
+      />
+      <div className="grid gap-4 mt-8 sm:grid-cols-2">
+        {projects.map((project) => (
+          <a
+            key={project.name}
+            href={project.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col justify-between p-5 rounded-xl bg-zinc-950/90 border border-zinc-800/90 hover:border-zinc-600 hover:bg-zinc-900/50 transition duration-200"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold tracking-tight text-white">
+                  {project.name}
+                </h2>
+                <span
+                  aria-label={
+                    project.linkType === "github"
+                      ? "GitHub repository"
+                      : "Live site"
+                  }
+                  className="flex items-center justify-center w-7 h-7 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:text-white group-hover:border-zinc-700 shrink-0 transition-colors"
+                >
+                  {project.linkType === "github" ? (
+                    <GitHubIcon className="w-3.5 h-3.5" />
+                  ) : (
+                    <ExternalLinkIcon className="w-3.5 h-3.5" />
+                  )}
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                {project.description}
+              </p>
+            </div>
+            <div className="mt-5 pt-4 border-t border-zinc-800/60 flex items-end justify-between gap-3">
+              <div className="flex flex-wrap gap-1.5">
+                {project.techStack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="px-2 py-0.5 font-mono text-[11px] rounded bg-zinc-900 text-zinc-400 border border-zinc-800"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <span className="font-mono text-[11px] text-zinc-500 shrink-0">
+                {project.date}
+              </span>
+            </div>
+          </a>
+        ))}
       </div>
     </div>
   );

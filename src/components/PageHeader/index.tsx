@@ -1,27 +1,25 @@
 type PageHeaderProps = {
+  index: string;
   title: string;
   description: string;
-  icon: React.ReactNode;
 };
 
 export default function PageHeader({
+  index,
   title,
   description,
-  icon,
 }: PageHeaderProps) {
   return (
-    <>
-      <div className="flex flex-row items-center gap-4">
-        <span className="flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 shrink-0">
-          {icon}
-        </span>
-        <h1 className="text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl">
-          {title}
-        </h1>
-      </div>
-      <p className="mt-3 text-base text-slate-400 sm:text-lg max-w-2xl">
+    <header className="pb-8 border-b border-zinc-800/80">
+      <p className="font-mono text-xs tracking-widest uppercase text-zinc-500">
+        {index}
+      </p>
+      <h1 className="mt-3 text-4xl font-bold tracking-tight text-white cursor-default sm:text-5xl">
+        {title}
+      </h1>
+      <p className="mt-3 text-base leading-relaxed text-zinc-400 max-w-xl">
         {description}
       </p>
-    </>
+    </header>
   );
 }
