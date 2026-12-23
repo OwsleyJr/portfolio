@@ -1,8 +1,193 @@
-"use client";
-
 import Image from "next/image";
 import swordImg from "../../assets/images/sword.png";
 import vercelSVG from "../../assets/svgs/vercel.svg";
+
+type SkillItem = {
+  name: string;
+  href: string;
+  className?: string;
+  icon: React.ReactNode;
+};
+
+const iconClass = "w-12 h-12 md:w-[72px] md:h-[72px]";
+
+const languageSkills: SkillItem[] = [
+  {
+    name: "JavaScript",
+    href: "https://www.javascript.com/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path fill="#F0DB4F" d="M2 1v125h125V1H2zm66.1 106.5c0 12.1-7.1 17.6-17.5 17.6-9.4 0-14.8-4.9-17.6-10.7l9.6-5.8c1.8 3.3 3.5 6 7.6 6 3.9 0 6.3-1.5 6.3-7.4V65.6h11.6v41.9zm27.6 17.6c-11.2 0-18.5-5.3-22-12.3l9.6-5.5c2.5 4.1 5.8 7.2 11.6 7.2 4.9 0 8-2.4 8-5.8 0-4-3.2-5.4-8.6-7.8l-3-1.3c-8.5-3.6-14.2-8.2-14.2-17.8 0-8.8 6.7-15.6 17.3-15.6 7.5 0 12.9 2.6 16.8 9.5l-9.2 5.9c-2-3.6-4.2-5.1-7.6-5.1-3.5 0-5.7 2.2-5.7 5.1 0 3.6 2.2 5 7.3 7.2l3 1.3c10 4.3 15.7 8.7 15.7 18.5 0 10.6-8.3 16.5-19 16.5z" />
+      </svg>
+    ),
+  },
+  {
+    name: "React",
+    href: "https://react.dev/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <g fill="#61DAFB">
+          <circle cx="64" cy="64" r="11.4" />
+          <path d="M107.3 45.2c-2.2-.8-4.5-1.6-6.9-2.3.6-2.4 1.1-4.8 1.5-7.1 2.1-13.2-.2-22.5-6.6-26.1-1.9-1.1-4-1.6-6.4-1.6-7 0-15.9 5.2-24.9 13.9-9-8.7-17.9-13.9-24.9-13.9-2.4 0-4.5.5-6.4 1.6-6.4 3.7-8.7 13-6.6 26.1.4 2.3.9 4.7 1.5 7.1-2.4.7-4.7 1.4-6.9 2.3C8.2 50 1.4 56.6 1.4 64s6.9 14 19.3 18.8c2.2.8 4.5 1.6 6.9 2.3-.6 2.4-1.1 4.8-1.5 7.1-2.1 13.2.2 22.5 6.6 26.1 1.9 1.1 4 1.6 6.4 1.6 7.1 0 16-5.2 24.9-13.9 9 8.7 17.9 13.9 24.9 13.9 2.4 0 4.5-.5 6.4-1.6 6.4-3.7 8.7-13 6.6-26.1-.4-2.3-.9-4.7-1.5-7.1 2.4-.7 4.7-1.4 6.9-2.3 12.5-4.8 19.3-11.4 19.3-18.8s-6.8-14-19.3-18.8zM92.5 14.7c4.1 2.4 5.5 9.8 3.8 20.3-.3 2.1-.8 4.3-1.4 6.6-5.2-1.2-10.7-2-16.5-2.5-3.4-4.8-6.9-9.1-10.4-13 7.4-7.3 14.9-12.3 21-12.3 1.3 0 2.5.3 3.5.9zM81.3 74c-1.8 3.2-3.9 6.4-6.1 9.6-3.7.3-7.4.4-11.2.4-3.9 0-7.6-.1-11.2-.4-2.2-3.2-4.2-6.4-6-9.6-1.9-3.3-3.7-6.7-5.3-10 1.6-3.3 3.4-6.7 5.3-10 1.8-3.2 3.9-6.4 6.1-9.6 3.7-.3 7.4-.4 11.2-.4 3.9 0 7.6.1 11.2.4 2.2 3.2 4.2 6.4 6 9.6 1.9 3.3 3.7 6.7 5.3 10-1.7 3.3-3.4 6.6-5.3 10zm8.3-3.3c1.5 3.5 2.7 6.9 3.8 10.3-3.4.8-7 1.4-10.8 1.9 1.2-1.9 2.5-3.9 3.6-6 1.2-2.1 2.3-4.2 3.4-6.2zM64 97.8c-2.4-2.6-4.7-5.4-6.9-8.3 2.3.1 4.6.2 6.9.2 2.3 0 4.6-.1 6.9-.2-2.2 2.9-4.5 5.7-6.9 8.3zm-18.6-15c-3.8-.5-7.4-1.1-10.8-1.9 1.1-3.3 2.3-6.8 3.8-10.3 1.1 2 2.2 4.1 3.4 6.1 1.2 2.2 2.4 4.1 3.6 6.1zm-7-25.5c-1.5-3.5-2.7-6.9-3.8-10.3 3.4-.8 7-1.4 10.8-1.9-1.2 1.9-2.5 3.9-3.6 6-1.2 2.1-2.3 4.2-3.4 6.2zM64 30.2c2.4 2.6 4.7 5.4 6.9 8.3-2.3-.1-4.6-.2-6.9-.2-2.3 0-4.6.1-6.9.2 2.2-2.9 4.5-5.7 6.9-8.3zm22.2 21l-3.6-6c3.8.5 7.4 1.1 10.8 1.9-1.1 3.3-2.3 6.8-3.8 10.3-1.1-2.1-2.2-4.2-3.4-6.2zM31.7 35c-1.7-10.5-.3-17.9 3.8-20.3 1-.6 2.2-.9 3.5-.9 6 0 13.5 4.9 21 12.3-3.5 3.8-7 8.2-10.4 13-5.8.5-11.3 1.4-16.5 2.5-.6-2.3-1-4.5-1.4-6.6zM7 64c0-4.7 5.7-9.7 15.7-13.4 2-.8 4.2-1.5 6.4-2.1 1.6 5 3.6 10.3 6 15.6-2.4 5.3-4.5 10.5-6 15.5-15.3-4.5-22.1-10.5-22.1-15.6zm28.5 49.3c-4.1-2.4-5.5-9.8-3.8-20.3.3-2.1.8-4.3 1.4-6.6 5.2 1.2 10.7 2 16.5 2.5 3.4 4.8 6.9 9.1 10.4 13-7.4 7.3-14.9 12.3-21 12.3-1.3 0-2.5-.3-3.5-.9zM96.3 93c1.7 10.5.3 17.9-3.8 20.3-1 .6-2.2.9-3.5.9-6 0-13.5-4.9-21-12.3 3.5-3.8 7-8.2 10.4-13 5.8-.5 11.3-1.4 16.5-2.5.6 2.3 1 4.5 1.4 6.6zm9-15.6c-2 .8-4.2 1.5-6.4 2.1-1.6-5-3.6-10.3-6-15.6 2.4-5.3 4.5-10.5 6-15.5 15.3 4.5 22.1 10.5 22.1 15.6 0 4.7-5.8 9.7-15.7 13.4z" />
+        </g>
+      </svg>
+    ),
+  },
+  {
+    name: "Next.js",
+    href: "https://nextjs.org/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <circle cx="64" cy="64" r="60" fill="#ffffff" />
+        <path
+          fill="#020617"
+          d="M106.3 112.1L49.1 38.4H38.4v51.2h8.5V49.3l52.7 68.1a60.2 60.2 0 006.7-5.3zM81.1 38.4h8.5v51.2h-8.5z"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Redux",
+    href: "https://redux.js.org/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <g fill="#764ABC">
+          <path d="M88.7 93.4c4.9-.5 8.6-4.7 8.4-9.6-.2-4.8-4.2-8.7-9.1-8.7h-.4c-5 .2-8.9 4.5-8.7 9.5.1 2.4 1.2 4.6 2.9 6.1-5.4 10.7-13.7 18.5-26.2 23.4-8.4 3.3-17.2 4.5-25.2 1.3-6.8-2.7-11.5-8.1-12.5-15.5-1.5-10.4 4.1-21.5 12.1-28.4 4.6-4 9.9-6.6 15.4-8.1-.5-2-.9-4.1-1.1-6.2C26.5 60.1 11.4 76.7 11.4 94.8c0 16.4 13.5 29.2 31.3 29.2 21.8 0 40.3-14 46-30.6z" />
+          <path d="M112.9 71.1c-8.3-9.7-20.5-15.5-34-15.5h-2.8c-1.7-3.4-3.7-6.6-6-9.5 14.3-1.4 29.7 2.5 39.8 14.4 5.9 6.9 9.1 16.1 7.1 25.4-2.4 11.1-11.9 18.6-23.1 18.6-3.4 0-6.8-.7-10-2.1-1.4 1.6-2.9 3.1-4.5 4.5 4.5 2.1 9.4 3.2 14.4 3.2 14.5 0 26.8-10.3 29.5-24.6 1.8-9.5-1.5-19.5-10.4-29.4z" />
+          <path d="M40.4 84.4c.2 5 4.4 8.9 9.4 8.7 4.9-.2 8.7-4.2 8.7-9.1v-.4c-.2-5-4.5-8.9-9.5-8.7-2.4.1-4.5 1.1-6.1 2.8-6.9-11.4-9.8-23.6-7.7-36.7 1.5-8.9 5.1-17.2 11.8-22.4 5.7-4.5 12.9-5.9 19.7-3.1 9.7 4 16.3 14.5 18.2 25.1.9 5.5.8 11.2-.2 16.6 2 .6 4 1.3 5.9 2.2 3.1-17.7-3.3-37.9-18.3-46.7C58 4.4 39.9 9.4 31.1 25.1c-10.7 19-7.9 42.3 3.7 55.6 1.7 1.9 3.6 3.1 5.6 3.7z" />
+          <circle cx="49.2" cy="84" r="9.1" />
+          <circle cx="88.1" cy="84" r="9.1" />
+          <circle cx="68.5" cy="49.3" r="9.1" />
+        </g>
+      </svg>
+    ),
+  },
+  {
+    name: "Node.js",
+    href: "https://nodejs.org/en/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path
+          fill="#83CD29"
+          d="M64 4c-2.2 0-4.4.6-6.3 1.7L17.3 29c-3.9 2.2-6.3 6.4-6.3 10.9v46.6c0 4.5 2.4 8.7 6.3 10.9l40.4 23.3c3.9 2.2 8.7 2.2 12.6 0l40.4-23.3c3.9-2.2 6.3-6.4 6.3-10.9V39.9c0-4.5-2.4-8.7-6.3-10.9L70.3 5.7C68.4 4.6 66.2 4 64 4zm0 19.5c22.4 0 40.5 18.1 40.5 40.5S86.4 104.5 64 104.5 23.5 86.4 23.5 64 41.6 23.5 64 23.5zm-1.1 17.3c-11.2 0-18.3 5.8-18.3 14.9 0 9.6 7.4 12.2 19.4 13.4 14.3 1.4 15.4 3.5 15.4 6.3 0 4.9-3.9 7-13.2 7-11.6 0-14.2-2.9-15-8.7-.1-.7-.7-1.2-1.4-1.2h-6c-.8 0-1.4.6-1.4 1.4 0 7.6 4.1 16.7 23.9 16.7 14.3 0 22.5-5.6 22.5-15.5 0-9.8-6.6-12.4-20.5-14.2-14-1.8-15.4-2.8-15.4-6.1 0-2.7 1.2-6.4 11.5-6.4 9.2 0 12.6 2 14 8.2.1.6.7 1.1 1.4 1.1h6c.8 0 1.5-.7 1.4-1.5-1-10.3-7.7-15.4-22.9-15.4z"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Tailwind CSS",
+    href: "https://tailwindcss.com/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path
+          fill="#38BDF8"
+          d="M64 28.4c-17.1 0-27.7 8.5-32 25.6 6.4-8.5 13.9-11.7 22.4-9.6 4.9 1.2 8.3 4.7 12.2 8.6C72.9 59.3 80.2 66.7 96 66.7c17.1 0 27.7-8.5 32-25.6-6.4 8.5-13.9 11.7-22.4 9.6-4.9-1.2-8.3-4.7-12.2-8.6C87.1 35.8 79.8 28.4 64 28.4zM32 66.7c-17.1 0-27.7 8.5-32 25.6 6.4-8.5 13.9-11.7 22.4-9.6 4.9 1.2 8.3 4.7 12.2 8.6 6.3 6.3 13.6 13.7 29.4 13.7 17.1 0 27.7-8.5 32-25.6-6.4 8.5-13.9 11.7-22.4 9.6-4.9-1.2-8.3-4.7-12.2-8.6C55.1 74.1 47.8 66.7 32 66.7z"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Express",
+    href: "https://expressjs.com/",
+    className: "text-white hover:text-sky-400",
+    icon: (
+      <svg
+        className={iconClass}
+        viewBox="0 0 128 128"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M126.7 98.4c-4.5 1.2-7.3-.1-9.9-3.7l-17.9-24.9-2.6-3.5-20.5 28.4c-2.6 3.6-5.4 4.9-9.9 3.7l25.8-35.3L68 31.8c4.4-1.2 7.2.2 9.6 3.7l18.3 25.4 18.2-25.4c2.4-3.5 5.3-4.9 9.7-3.7L100.3 63l26.4 35.4zM1.9 61.3c.9-4.5 1.5-9.2 3.4-13.5 5.4-12.6 15.8-18.8 29.5-17.4 13.4 1.3 22.3 9.7 24.4 23.1.5 3.1.6 6.3.9 9.7H8.1c-.4 14.3 5.2 24.4 15.9 28.6 11.3 4.4 24.1-.4 28.3-11.2.9-2.2 1.8-2.9 4.2-2.2 1.1.3 2.3.5 3.6.8-2.6 11.9-11.5 19.6-24 20.5-14.6 1-27.7-6.8-31.9-20.1-1-3.1-1.5-6.3-2.3-9.5v-8.8zm6.4-4h44.4c-.3-12.9-8.3-21.5-20.3-21.7-13.2-.2-23.2 8.7-24.1 21.7z" />
+      </svg>
+    ),
+  },
+  {
+    name: "Sequelize",
+    href: "https://sequelize.org/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path fill="#52B0E7" d="M64 8L14 36.8v54.4L64 120l50-28.8V36.8L64 8z" />
+        <path fill="#2379BD" d="M64 8v112l50-28.8V36.8L64 8z" />
+        <path
+          fill="#ffffff"
+          d="M64 26L28 46.8v34.4L64 102l36-20.8V46.8L64 26zm0 11.5l25.8 14.9v23.2L64 90.5 38.2 75.6V52.4L64 37.5z"
+        />
+        <path
+          fill="#ffffff"
+          d="M46 58h36v6H46zm0 11h36v6H46z"
+        />
+      </svg>
+    ),
+  },
+];
+
+const cloudSkills: SkillItem[] = [
+  {
+    name: "Heroku",
+    href: "https://www.heroku.com/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <rect x="16" y="6" width="96" height="116" rx="12" fill="#430098" />
+        <path
+          fill="#ffffff"
+          d="M42 102V26h11v31c5-2.6 13-5.2 21-5.2 8.2 0 14 4.1 14 14.5V102H77V69.5c0-4.4-2.1-6.5-6.6-6.5-5.6 0-12.5 2.5-17.4 5V102H42zm33-63l10-13h-12L63 39h12zM42 102l11-11v11H42z"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Amazon Web Services",
+    href: "https://aws.amazon.com/",
+    className: "text-white hover:text-orange-400",
+    icon: (
+      <svg
+        className={iconClass}
+        viewBox="0 0 128 128"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M37.9 66.2c0 2.1.2 3.8.7 5 .5 1.2 1.1 2.6 2 4 .3.5.5 1 .5 1.4 0 .6-.4 1.2-1.2 1.8l-3.9 2.6c-.6.4-1.1.5-1.6.5-.6 0-1.3-.3-1.9-.9-.9-1-1.6-2-2.2-3.1-.6-1.1-1.3-2.4-2-3.9-4.9 5.8-11 8.7-18.4 8.7-5.3 0-9.5-1.5-12.6-4.5-3.1-3-4.7-7-4.7-12.1 0-5.4 1.9-9.8 5.8-13.1 3.9-3.3 9-4.9 15.6-4.9 2.1 0 4.4.2 6.7.5 2.3.3 4.8.8 7.3 1.4v-4.6c0-4.8-1-8.2-3-10.1-2-2-5.4-2.9-10.2-2.9-2.2 0-4.5.3-6.8.8-2.3.5-4.6 1.2-6.8 2.1-1 .4-1.8.7-2.2.8-.4.1-.7.2-1 .2-.9 0-1.3-.6-1.3-1.9v-3c0-1 .1-1.7.4-2.2.3-.5 1-.9 1.9-1.4 2.2-1.1 4.9-2.1 8-2.9 3.1-.8 6.4-1.2 9.9-1.2 7.5 0 13 1.7 16.5 5.1 3.5 3.4 5.2 8.6 5.2 15.5v20.6zm-26 8.3c2.1 0 4.2-.4 6.5-1.1 2.3-.7 4.3-2.1 6-3.9 1-1.2 1.7-2.5 2.1-4 .4-1.5.6-3.3.6-5.4v-2.6c-1.8-.5-3.8-.8-5.8-1.1-2-.2-4-.4-5.9-.4-4.2 0-7.3.8-9.3 2.5-2 1.7-3 4.1-3 7.2 0 2.9.8 5.1 2.3 6.6 1.5 1.5 3.7 2.2 6.5 2.2zm48.3 6.8c-1.1 0-1.9-.2-2.4-.6-.5-.4-1-1.2-1.4-2.4L44.2 39.2c-.4-1.2-.6-2-.6-2.5 0-1 .5-1.5 1.5-1.5h6.1c1.2 0 2 .2 2.4.6.5.4.9 1.2 1.3 2.4l8.8 34.6 8.1-34.6c.3-1.2.7-2 1.2-2.4.5-.4 1.4-.6 2.5-.6h5c1.2 0 2 .2 2.5.6.5.4.9 1.2 1.2 2.4l8.2 35 9-35c.4-1.2.8-2 1.3-2.4.5-.4 1.3-.6 2.4-.6h5.8c1 0 1.5.5 1.5 1.5 0 .3 0 .6-.1 1-.1.4-.2.9-.4 1.5L95.2 78.3c-.4 1.2-.8 2-1.4 2.4-.5.4-1.3.6-2.4.6h-5.4c-1.2 0-2-.2-2.5-.6-.5-.4-.9-1.3-1.2-2.5l-8.1-33.6-8 33.6c-.3 1.2-.7 2-1.2 2.5-.5.4-1.4.6-2.5.6h-2.3zm51.1 1.4c-3.1 0-6.2-.4-9.1-1.1-2.9-.7-5.2-1.5-6.7-2.4-.9-.5-1.5-1.1-1.8-1.7-.2-.6-.4-1.2-.4-1.8v-3.1c0-1.3.5-1.9 1.4-1.9.4 0 .7.1 1.1.2.4.1.9.4 1.5.6 2.1.9 4.3 1.7 6.7 2.2 2.4.5 4.8.8 7.2.8 3.8 0 6.8-.7 8.8-2 2-1.3 3.1-3.2 3.1-5.7 0-1.7-.5-3.1-1.6-4.2-1.1-1.1-3.1-2.1-6.1-3.1l-8.7-2.7c-4.4-1.4-7.6-3.3-9.7-5.8-2.1-2.5-3.1-5.3-3.1-8.5 0-2.5.5-4.7 1.6-6.6 1.1-1.9 2.5-3.5 4.3-4.8 1.8-1.3 3.8-2.3 6.2-3 2.4-.7 4.9-1 7.6-1 1.3 0 2.7.1 4 .2 1.3.2 2.6.4 3.8.7 1.2.3 2.4.6 3.4 1 1.1.4 1.9.7 2.5 1.1.8.5 1.4 1 1.7 1.5.3.5.5 1.2.5 2.1v2.9c0 1.3-.5 1.9-1.4 1.9-.5 0-1.3-.2-2.3-.7-3.4-1.6-7.2-2.4-11.3-2.4-3.5 0-6.2.6-8.1 1.7-1.9 1.1-2.8 2.9-2.8 5.3 0 1.7.6 3.1 1.8 4.2 1.2 1.1 3.4 2.2 6.7 3.2l8.5 2.7c4.3 1.4 7.5 3.2 9.4 5.5 1.9 2.3 2.9 5 2.9 8.2 0 2.5-.5 4.8-1.5 6.8-1 2-2.5 3.7-4.4 5.1-1.9 1.4-4.1 2.4-6.7 3.2-2.5.7-5.4 1.1-8.4 1.1z" />
+        <path
+          fill="#FF9900"
+          d="M114.6 99.6c-13.9 10.2-34 15.7-51.3 15.7-24.3 0-46.1-9-62.6-23.9-1.3-1.2-.1-2.8 1.4-1.9 17.8 10.4 39.9 16.6 62.7 16.6 15.4 0 32.3-3.2 47.9-9.8 2.3-1 4.3 1.5 1.9 3.3z"
+        />
+        <path
+          fill="#FF9900"
+          d="M120.4 93c-1.8-2.3-11.8-1.1-16.3-.5-1.4.2-1.6-1-.3-1.9 8-5.6 21.1-4 22.6-2.1 1.5 1.9-.4 15-7.9 21.3-1.2 1-2.3.5-1.8-.8 1.7-4.2 5.4-13.7 3.7-16z"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Vercel",
+    href: "https://vercel.com/",
+    icon: (
+      <div className="h-12 w-12 md:h-[72px] md:w-[72px] relative">
+        <Image src={vercelSVG} alt="" aria-hidden="true" fill />
+      </div>
+    ),
+  },
+  {
+    name: "Firebase",
+    href: "https://firebase.google.com/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path
+          fill="#FFA000"
+          d="M27.3 99.7L41 11.9c.4-2.7 4-3.6 5.4-1.2l14.7 27.6-33.8 61.4z"
+        />
+        <path
+          fill="#F57F17"
+          d="M27.3 99.7l15.4-56.8 18.4 34.4-33.8 22.4z"
+        />
+        <path
+          fill="#FFCA28"
+          d="M100.7 99.7L90 33.4c-.4-2.5-3.4-3.5-5.2-1.7L27.3 99.7l33.6 18.8c2 1.1 4.4 1.1 6.4 0l33.4-18.8z"
+        />
+      </svg>
+    ),
+  },
+];
 
 const Skills: React.FC = () => {
   return (
@@ -12,7 +197,8 @@ const Skills: React.FC = () => {
           <div className="flex flex-row items-center">
             <Image
               src={swordImg}
-              alt="swordImage"
+              alt=""
+              aria-hidden="true"
               className="w-16 h-16 sm:w-24 sm:h-24"
               placeholder="blur"
             />
@@ -20,139 +206,41 @@ const Skills: React.FC = () => {
               Skills
             </h1>
           </div>
-          <h1 className="mt-4 text-3xl font-black leading-7 text-sky-500 cursor-default sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl 2xl:text-6xl md:mt-6 md:leading-10">
+          <h2 className="mt-4 text-3xl font-black leading-7 text-sky-500 cursor-default sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl 2xl:text-6xl md:mt-6 md:leading-10">
             Languages/Frameworks
-          </h1>
-          <div className="flex flex-row mt-2 space-x-5">
-            <a
-              href="https://www.javascript.com/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="JavaScript"
-              title="JavaScript"
-              className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-javascript-plain colored" />
-            </a>
-            <a
-              href="https://reactjs.org/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="React"
-              title="React"
-              className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-react-original colored" />
-            </a>
-            <a
-              href="https://nextjs.org/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Next.js"
-              title="Next.js"
-              className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-nextjs-original text-white" />
-            </a>
-            <a
-              href="https://redux.js.org/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Redux"
-              title="Redux"
-              className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-redux-original colored" />
-            </a>
-          </div>
-          <div className="flex flex-row mt-2 space-x-5 md:mt-0">
-            <a
-              href="https://nodejs.org/en/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Node.js"
-              title="Node.js"
-              className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-nodejs-plain colored" />
-            </a>
-            <a
-              href="https://tailwindcss.com/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Tailwind CSS"
-              title="Tailwind CSS"
-              className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-tailwindcss-plain colored" />
-            </a>
-            <a
-              href="https://expressjs.com/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Express"
-              title="Express"
-              className="text-white hover:no-underline hover:text-sky-400 mt-2 text-5xl transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-express-original" />
-            </a>
-            <a
-              href="https://sequelize.org/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Sequelize"
-              title="Sequelize"
-              className="text-5xl hover:no-underline mt-2 font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
-            >
-              <i className="devicon-sequelize-plain colored"></i>
-            </a>
-          </div>
-          <h1 className="mt-5 text-3xl font-black text-sky-500 cursor-default sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl 2xl:text-6xl md:leading-10">
-            Cloud Technology
-          </h1>
-          <div className="flex flex-row mt-2 space-x-5">
-            <a
-              href="https://www.heroku.com/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Heroku"
-              title="Heroku"
-              className="text-5xl hover:no-underline font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl"
-            >
-              <i className="devicon-heroku-plain colored" />
-            </a>
-            <a
-              href="https://aws.amazon.com/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Amazon Web Services"
-              title="Amazon Web Services"
-              className="text-5xl text-inherit hover:no-underline hover:text-orange-400 font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl"
-            >
-              <i className="devicon-amazonwebservices-original" />
-            </a>
-            <div className="h-12 w-12 sm:h-[72px] sm:w-[72px] relative transition duration-300 ease-in-out scale-100 hover:scale-105">
+          </h2>
+          <div className="grid grid-cols-4 gap-5 mt-4 w-fit md:mt-6">
+            {languageSkills.map((skill) => (
               <a
-                href="https://vercel.com/"
+                key={skill.name}
+                href={skill.href}
                 target="_blank"
-                rel="noreferrer"
-                aria-label="Vercel"
-                title="Vercel"
-                className="mt-2 transition duration-300 ease-in-out scale-100 hover:scale-105"
+                rel="noopener noreferrer"
+                aria-label={skill.name}
+                title={skill.name}
+                className={`inline-flex items-center justify-center hover:no-underline transition duration-300 ease-in-out scale-100 hover:scale-105 ${skill.className ?? ""}`}
               >
-                <Image src={vercelSVG} alt="Vercel icon" fill />
+                {skill.icon}
               </a>
-            </div>
-            <a
-              href="https://firebase.google.com/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Firebase"
-              title="Firebase"
-              className="text-5xl hover:no-underline font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl"
-            >
-              <i className="devicon-firebase-plain colored" />
-            </a>
+            ))}
+          </div>
+          <h2 className="mt-6 text-3xl font-black text-sky-500 cursor-default sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl 2xl:text-6xl md:leading-10">
+            Cloud Technology
+          </h2>
+          <div className="flex flex-row items-center gap-5 mt-4">
+            {cloudSkills.map((skill) => (
+              <a
+                key={skill.name}
+                href={skill.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={skill.name}
+                title={skill.name}
+                className={`inline-flex items-center justify-center hover:no-underline transition duration-300 ease-in-out scale-100 hover:scale-105 ${skill.className ?? ""}`}
+              >
+                {skill.icon}
+              </a>
+            ))}
           </div>
         </div>
       </div>
