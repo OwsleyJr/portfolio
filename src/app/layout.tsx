@@ -1,9 +1,13 @@
 import { Inter } from "next/font/google";
 import Navbar from "../components/Navbar";
-import { Metadata } from "next";
+import { Metadata, Viewport } from "next";
 import TransitionLayout from "../components/TransitionLayout";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../styles/globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#020617",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://z3hn.dev"),
@@ -15,7 +19,6 @@ export const metadata: Metadata = {
     "Portfolio of Brandon Cohen (z3hn), a Senior Software Engineer based in South Florida building full-stack web applications with TypeScript, React, Next.js, and Node.js.",
   authors: [{ name: "Brandon Cohen", url: "https://z3hn.dev" }],
   creator: "Brandon Cohen",
-  themeColor: "#020617",
   alternates: {
     canonical: "/",
   },
