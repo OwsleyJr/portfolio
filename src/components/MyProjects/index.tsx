@@ -136,8 +136,8 @@ const MyProjects: React.FC = () => {
                 rel="noopener noreferrer"
                 className={`group flex flex-col overflow-hidden rounded-xl bg-slate-900/70 border border-slate-800 ${project.accentBorderHover} shadow-lg shadow-black/40 transition duration-200 hover:-translate-y-1 hover:no-underline`}
               >
-                <div className="relative aspect-video w-full overflow-hidden bg-slate-950 border-b border-slate-800/80">
-                  {project.image ? (
+                {project.image && (
+                  <div className="relative aspect-video w-full overflow-hidden bg-slate-950 border-b border-slate-800/80">
                     <Image
                       src={project.image}
                       alt={`${project.name} preview`}
@@ -146,26 +146,8 @@ const MyProjects: React.FC = () => {
                       placeholder="blur"
                       className="object-cover transition duration-300 group-hover:scale-105"
                     />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-950/80 via-slate-900 to-slate-950">
-                      <svg
-                        className="w-12 h-12 text-emerald-400/70 transition-transform duration-300 group-hover:scale-110"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={1.5}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2v2z" />
-                        <path d="M13 5v2" />
-                        <path d="M13 17v2" />
-                        <path d="M13 11v2" />
-                      </svg>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2">
