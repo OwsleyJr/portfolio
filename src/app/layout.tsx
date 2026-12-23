@@ -29,7 +29,7 @@ export default function RootLayout({
         ></link>
       </head>
       <body>
-        <div className="flex flex-col min-h-screen min-w-0">
+        <div className="flex flex-col min-h-screen min-w-0 pb-24 sm:pb-0">
           <Navbar />
           <TransitionLayout>{children}</TransitionLayout>
         </div>
