@@ -7,7 +7,7 @@ export default function About() {
       <section>
         <h1 className="text-4xl font-bold tracking-tight text-white cursor-default sm:text-6xl leading-[1.08]">
           Hi, I&apos;m{" "}
-          <span className="text-orange-400">Brandon</span>.
+          <span className="text-accent-400">Brandon</span>.
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-slate-200 cursor-default sm:text-2xl sm:leading-snug max-w-2xl">
           I am a Software Engineer based out of South Florida{" "}
@@ -19,7 +19,7 @@ export default function About() {
             href="https://github.com/sct/overseerr"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-100 underline decoration-orange-400/50 underline-offset-4 hover:decoration-orange-400 hover:text-orange-300"
+            className="text-slate-100 underline decoration-accent-400/50 underline-offset-4 hover:decoration-accent-400 hover:text-accent-300"
           >
             Overseerr
           </a>{" "}
@@ -28,7 +28,7 @@ export default function About() {
         <div className="flex flex-wrap items-center gap-3 mt-8">
           <Link
             href="/contact"
-            className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-slate-950 bg-orange-400 hover:bg-orange-300 hover:text-slate-950 rounded-md transition-colors"
+            className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-slate-950 bg-accent-400 hover:bg-accent-300 hover:text-slate-950 rounded-md transition-colors"
           >
             Contact me
           </Link>

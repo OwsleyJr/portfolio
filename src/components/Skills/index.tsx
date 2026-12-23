@@ -12,12 +12,12 @@ function SkillCard({ skill }: { skill: SkillItem }) {
       href={skill.href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group flex flex-col items-center justify-center gap-3 p-4 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-orange-400/35 hover:bg-slate-900/90 transition duration-200 ${skill.className ?? ""}`}
+      className={`group flex flex-col items-center justify-center gap-3 p-4 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-accent-400/35 hover:bg-slate-900/90 transition duration-200 ${skill.className ?? ""}`}
     >
       <div className="transition-transform duration-200 group-hover:scale-105">
         {skill.icon}
       </div>
-      <span className="font-mono text-xs text-slate-300 group-hover:text-orange-300 text-center transition-colors">
+      <span className="font-mono text-xs text-slate-300 group-hover:text-accent-300 text-center transition-colors">
         {skill.name}
       </span>
     </a>

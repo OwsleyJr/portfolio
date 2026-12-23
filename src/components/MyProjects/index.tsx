@@ -91,11 +91,11 @@ export default function MyProjects() {
             href={project.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex flex-col justify-between p-5 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-orange-400/35 hover:bg-slate-900/90 transition duration-200"
+            className="group flex flex-col justify-between p-5 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-accent-400/35 hover:bg-slate-900/90 transition duration-200"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold tracking-tight text-white group-hover:text-orange-300 transition-colors">
+                <h2 className="text-lg font-semibold tracking-tight text-white group-hover:text-accent-300 transition-colors">
                   {project.name}
                 </h2>
                 <span
@@ -104,7 +104,7 @@ export default function MyProjects() {
                       ? "GitHub repository"
                       : "Live site"
                   }
-                  className="flex items-center justify-center w-7 h-7 rounded-md bg-slate-800/80 border border-slate-700/80 text-slate-400 group-hover:text-orange-300 group-hover:border-orange-400/35 shrink-0 transition-colors"
+                  className="flex items-center justify-center w-7 h-7 rounded-md bg-slate-800/80 border border-slate-700/80 text-slate-400 group-hover:text-accent-300 group-hover:border-accent-400/35 shrink-0 transition-colors"
                 >
                   {project.linkType === "github" ? (
                     <GitHubIcon className="w-3.5 h-3.5" />
