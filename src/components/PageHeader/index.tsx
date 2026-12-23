@@ -1,9 +1,7 @@
-import Image, { StaticImageData } from "next/image";
-
 type PageHeaderProps = {
   title: string;
   description: string;
-  icon: StaticImageData;
+  icon: React.ReactNode;
 };
 
 export default function PageHeader({
@@ -13,15 +11,11 @@ export default function PageHeader({
 }: PageHeaderProps) {
   return (
     <>
-      <div className="flex flex-row items-center">
-        <Image
-          src={icon}
-          alt=""
-          aria-hidden="true"
-          placeholder="blur"
-          className="w-14 h-14 sm:w-20 sm:h-20"
-        />
-        <h1 className="ml-3 text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl">
+      <div className="flex flex-row items-center gap-4">
+        <span className="flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 shrink-0">
+          {icon}
+        </span>
+        <h1 className="text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl">
           {title}
         </h1>
       </div>

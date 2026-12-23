@@ -1,7 +1,5 @@
-import Image from "next/image";
-import projectsImg from "../../assets/images/chest.png";
-import githubSVG from "../../assets/svgs/github.svg";
 import PageHeader from "../PageHeader";
+import { ExternalLinkIcon, GitHubIcon, ProjectsIcon } from "../Icons";
 
 type Project = {
   name: string;
@@ -110,7 +108,7 @@ export default function MyProjects() {
           <PageHeader
             title="Projects"
             description="Open-source contributions, non-profit work, and full-stack web applications I've built."
-            icon={projectsImg}
+            icon={<ProjectsIcon className="w-6 h-6 sm:w-8 sm:h-8" />}
           />
           <div className="grid gap-5 mt-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
@@ -133,31 +131,20 @@ export default function MyProjects() {
                       >
                         {project.name}
                       </h2>
-                      {project.linkType === "github" ? (
-                        <span className="flex items-center justify-center w-8 h-8 bg-slate-100 rounded-full shrink-0 transition-transform group-hover:scale-110">
-                          <Image src={githubSVG} alt="GitHub" />
-                        </span>
-                      ) : (
-                        <span
-                          aria-label="Live site"
-                          className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-200 shrink-0 transition-transform group-hover:scale-110"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                          </svg>
-                        </span>
-                      )}
+                      <span
+                        aria-label={
+                          project.linkType === "github"
+                            ? "GitHub repository"
+                            : "Live site"
+                        }
+                        className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-300 group-hover:text-white group-hover:bg-slate-700 shrink-0 transition-all group-hover:scale-110"
+                      >
+                        {project.linkType === "github" ? (
+                          <GitHubIcon className="w-4 h-4" />
+                        ) : (
+                          <ExternalLinkIcon className="w-4 h-4" />
+                        )}
+                      </span>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
                       {project.description}

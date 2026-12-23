@@ -1,5 +1,5 @@
-import swordImg from "../../assets/images/sword.png";
 import PageHeader from "../PageHeader";
+import { SkillsIcon } from "../Icons";
 import { cloudSkills, languageSkills, SkillItem } from "./skillsData";
 
 const skillSections = [
@@ -33,7 +33,7 @@ export default function Skills() {
           <PageHeader
             title="Skills"
             description="Core languages, frameworks, and cloud platforms I use to ship production software."
-            icon={swordImg}
+            icon={<SkillsIcon className="w-6 h-6 sm:w-8 sm:h-8" />}
           />
           {skillSections.map((section, idx) => (
             <section key={section.title} className={idx === 0 ? "mt-8" : "mt-10"}>
