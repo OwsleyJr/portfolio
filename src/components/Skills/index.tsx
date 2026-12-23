@@ -28,6 +28,8 @@ const Skills: React.FC = () => {
               href="https://www.javascript.com/"
               target="_blank"
               rel="noreferrer"
+              aria-label="JavaScript"
+              title="JavaScript"
               className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
               <i className="devicon-javascript-plain colored" />
@@ -36,6 +38,8 @@ const Skills: React.FC = () => {
               href="https://reactjs.org/"
               target="_blank"
               rel="noreferrer"
+              aria-label="React"
+              title="React"
               className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
               <i className="devicon-react-original colored" />
@@ -44,17 +48,18 @@ const Skills: React.FC = () => {
               href="https://nextjs.org/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Next.js"
+              title="Next.js"
               className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
-              <i
-                className="devicon-nextjs-original text-white"
-                placeholder="blur"
-              ></i>
+              <i className="devicon-nextjs-original text-white" />
             </a>
             <a
               href="https://redux.js.org/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Redux"
+              title="Redux"
               className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
               <i className="devicon-redux-original colored" />
@@ -65,6 +70,8 @@ const Skills: React.FC = () => {
               href="https://nodejs.org/en/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Node.js"
+              title="Node.js"
               className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
               <i className="devicon-nodejs-plain colored" />
@@ -73,6 +80,8 @@ const Skills: React.FC = () => {
               href="https://tailwindcss.com/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Tailwind CSS"
+              title="Tailwind CSS"
               className="mt-2 hover:no-underline text-5xl font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
               <i className="devicon-tailwindcss-plain colored" />
@@ -81,7 +90,9 @@ const Skills: React.FC = () => {
               href="https://expressjs.com/"
               target="_blank"
               rel="noreferrer"
-              className="text-inherit hover:no-underline hover:text-black mt-2 text-5xl transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
+              aria-label="Express"
+              title="Express"
+              className="text-white hover:no-underline hover:text-sky-400 mt-2 text-5xl transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
               <i className="devicon-express-original" />
             </a>
@@ -89,6 +100,8 @@ const Skills: React.FC = () => {
               href="https://sequelize.org/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Sequelize"
+              title="Sequelize"
               className="text-5xl hover:no-underline mt-2 font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl md:mt-4"
             >
               <i className="devicon-sequelize-plain colored"></i>
@@ -102,6 +115,8 @@ const Skills: React.FC = () => {
               href="https://www.heroku.com/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Heroku"
+              title="Heroku"
               className="text-5xl hover:no-underline font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl"
             >
               <i className="devicon-heroku-plain colored" />
@@ -110,6 +125,8 @@ const Skills: React.FC = () => {
               href="https://aws.amazon.com/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Amazon Web Services"
+              title="Amazon Web Services"
               className="text-5xl text-inherit hover:no-underline hover:text-orange-400 font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl"
             >
               <i className="devicon-amazonwebservices-original" />
@@ -119,6 +136,8 @@ const Skills: React.FC = () => {
                 href="https://vercel.com/"
                 target="_blank"
                 rel="noreferrer"
+                aria-label="Vercel"
+                title="Vercel"
                 className="mt-2 transition duration-300 ease-in-out scale-100 hover:scale-105"
               >
                 <Image src={vercelSVG} alt="Vercel icon" fill />
@@ -128,6 +147,8 @@ const Skills: React.FC = () => {
               href="https://firebase.google.com/"
               target="_blank"
               rel="noreferrer"
+              aria-label="Firebase"
+              title="Firebase"
               className="text-5xl hover:no-underline font-black transition duration-300 ease-in-out scale-100 hover:scale-105 md:text-7xl"
             >
               <i className="devicon-firebase-plain colored" />

@@ -19,21 +19,24 @@ const About: React.FC = () => {
           <div>
             <p className="mt-3 sm:mt-2 text-lg font-black leading-6 text-sky-500 cursor-default sm:text-2xl sm:leading-10">
               I work on an open-source project called{" "}
-              <Link
+              <a
                 href="https://github.com/sct/overseerr"
-                className="text-white hover:text-white"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white hover:text-sky-300"
               >
                 Overseerr
-              </Link>{" "}
+              </a>{" "}
               in my free time.
             </p>
           </div>
         </div>
         <div>
-          <Link href="/contact" passHref legacyBehavior>
-            <button className="px-5 py-3 mt-6 text-lg transition duration-300 ease-in-out delay-150 hover:-translate-y-1 hover:scale-105 text-white bg-sky-600 rounded-md shadow-md cursor-pointer sm:py-4 sm:mt-9 sm:text-4xl shadow-black">
-              Contact me!
-            </button>
+          <Link
+            href="/contact"
+            className="inline-block px-5 py-3 mt-6 text-lg transition duration-300 ease-in-out delay-150 hover:-translate-y-1 hover:scale-105 text-white hover:text-white hover:no-underline bg-sky-600 rounded-md shadow-md cursor-pointer sm:py-4 sm:mt-9 sm:text-4xl shadow-black"
+          >
+            Contact me!
           </Link>
         </div>
       </div>

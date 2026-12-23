@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import HamburgerSVG from "../../assets/svgs/hamburger.svg";
 import XSVG from "../../assets/svgs/x.svg";
@@ -15,114 +16,134 @@ const links = [
 ];
 
 const itemVariants = {
-  closed: {
-    opacity: 0,
-  },
-  open: { opacity: 1 },
+  closed: { opacity: 0, y: -6 },
+  open: { opacity: 1, y: 0 },
 };
+
 const sideVariants = {
   closed: {
     transition: {
-      staggerChildren: 0.2,
+      staggerChildren: 0.05,
       staggerDirection: -1,
     },
   },
   open: {
     transition: {
-      staggerChildren: 0.1,
+      staggerChildren: 0.06,
       staggerDirection: 1,
     },
   },
 };
 
 const Navbar = () => {
-  const [show, setshow] = useState(false);
+  const [show, setShow] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setShow(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!show) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShow(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [show]);
 
   return (
-    <div className="h-14 flex flex-col bg-slate-950">
-      <div className="flex flex-row justify-between pt-3">
-        <div className="pl-5">
-          <h1 className="text-2xl font-normal leading-6 bg-gradient-to-r from-cyan-500 to-blue-400 bg-clip-text text-transparent cursor-default">
-            z3hn
-          </h1>
-        </div>
-        <div className="items-center hidden space-x-3 sm:flex sm:justify-end sm:items-end pr-5">
-          <Link
-            href="/"
-            scroll={false}
-            className="text-2xl font-bold leading-6 text-white"
-          >
-            Home
-          </Link>
-          <Link
-            href="/projects"
-            scroll={false}
-            className="text-2xl font-bold leading-6 text-white"
-          >
-            Projects
-          </Link>
-          <Link
-            href="/skills"
-            scroll={false}
-            className="text-2xl font-bold leading-6 text-white"
-          >
-            Skills
-          </Link>
-          <Link
-            href="/contact"
-            scroll={false}
-            className="text-2xl font-bold leading-6 text-white"
-          >
-            Contact
-          </Link>
-        </div>
-        <div
-          id="bgIcon"
-          onClick={() => setshow(!show)}
-          className={`focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800 pr-5 sm:hidden cursor-pointer rounded-md`}
+    <header className="relative z-40 h-14 flex flex-col bg-slate-950">
+      <nav
+        aria-label="Primary navigation"
+        className="flex flex-row items-center justify-between h-full px-5"
+      >
+        <Link
+          href="/"
+          scroll={false}
+          className="text-2xl font-normal leading-6 bg-gradient-to-r from-cyan-500 to-blue-400 bg-clip-text text-transparent hover:no-underline"
         >
-          {!show && <Image src={HamburgerSVG} alt="Hamburger icon" />}
-          {show && <Image src={XSVG} alt="X icon" />}
+          z3hn
+        </Link>
+        <div className="items-center hidden space-x-5 sm:flex sm:justify-end">
+          {links.map(({ name, to, id }) => {
+            const isActive = pathname === to;
+            return (
+              <Link
+                key={id}
+                href={to}
+                scroll={false}
+                aria-current={isActive ? "page" : undefined}
+                className={`text-2xl font-bold leading-6 transition-colors hover:no-underline ${
+                  isActive
+                    ? "text-sky-400"
+                    : "text-white hover:text-sky-400"
+                }`}
+              >
+                {name}
+              </Link>
+            );
+          })}
         </div>
-      </div>
+        <button
+          id="bgIcon"
+          type="button"
+          onClick={() => setShow((prev) => !prev)}
+          aria-expanded={show}
+          aria-controls="MobileNavigation"
+          aria-label={show ? "Close navigation menu" : "Open navigation menu"}
+          className="p-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-950 focus:ring-sky-500 sm:hidden cursor-pointer rounded-md"
+        >
+          {!show ? (
+            <Image src={HamburgerSVG} alt="" aria-hidden="true" />
+          ) : (
+            <Image src={XSVG} alt="" aria-hidden="true" />
+          )}
+        </button>
+      </nav>
       <AnimatePresence>
         {show && (
-          <motion.aside
-            initial={{ width: 0 }}
-            animate={{
-              width: 300,
-            }}
-            exit={{
-              width: 0,
-            }}
-            className="mx-auto flex justify-center"
+          <motion.nav
+            id="MobileNavigation"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="sm:hidden absolute top-14 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg"
           >
             <motion.div
-              id="MobileNavigation"
-              className="sm:hidden mt-4 z-40"
+              className="flex flex-col items-center py-4 space-y-4"
               initial="closed"
               animate="open"
               exit="closed"
               variants={sideVariants}
             >
-              <div className="space-x-4">
-                {links.map(({ name, to, id }) => (
-                  <motion.a
-                    key={id}
-                    href={to}
-                    whileHover={{ scale: 1.1 }}
-                    variants={itemVariants}
-                    className="text-2xl font-bold leading-6 text-white"
-                  >
-                    {name}
-                  </motion.a>
-                ))}
-              </div>
+              {links.map(({ name, to, id }) => {
+                const isActive = pathname === to;
+                return (
+                  <motion.div key={id} variants={itemVariants}>
+                    <Link
+                      href={to}
+                      scroll={false}
+                      onClick={() => setShow(false)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`text-2xl font-bold leading-6 transition-colors hover:no-underline ${
+                        isActive
+                          ? "text-sky-400"
+                          : "text-white hover:text-sky-400"
+                      }`}
+                    >
+                      {name}
+                    </Link>
+                  </motion.div>
+                );
+              })}
             </motion.div>
-          </motion.aside>
+          </motion.nav>
         )}
       </AnimatePresence>
-    </div>
+    </header>
   );
 };
 
