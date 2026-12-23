@@ -6,8 +6,34 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "z3hn.dev",
-  description: "This is my portfolio",
+  metadataBase: new URL("https://z3hn.dev"),
+  title: {
+    default: "Brandon Cohen | Software Engineer",
+    template: "%s | Brandon Cohen",
+  },
+  description:
+    "Portfolio of Brandon Cohen (z3hn), a Senior Software Engineer based in South Florida building full-stack web applications with TypeScript, React, Next.js, and Node.js.",
+  authors: [{ name: "Brandon Cohen", url: "https://z3hn.dev" }],
+  creator: "Brandon Cohen",
+  themeColor: "#020617",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://z3hn.dev",
+    siteName: "z3hn.dev",
+    title: "Brandon Cohen | Software Engineer",
+    description:
+      "Senior Software Engineer based in South Florida building full-stack web applications and contributing to open-source.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Brandon Cohen | Software Engineer",
+    description:
+      "Senior Software Engineer based in South Florida building full-stack web applications and contributing to open-source.",
+  },
 };
 
 const inter = Inter({
@@ -23,9 +49,17 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.className}>
       <body>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-sky-600 focus:text-white focus:font-semibold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <div className="flex flex-col min-h-screen min-w-0 pb-24 sm:pb-0">
           <Navbar />
-          <TransitionLayout>{children}</TransitionLayout>
+          <main id="main-content" className="flex-1">
+            <TransitionLayout>{children}</TransitionLayout>
+          </main>
         </div>
         <SpeedInsights />
       </body>

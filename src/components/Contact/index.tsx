@@ -12,7 +12,8 @@ const Contact: React.FC = () => {
           <div className="flex flex-row items-center">
             <Image
               src={contactImg}
-              alt="contactImage"
+              alt=""
+              aria-hidden="true"
               className="w-16 h-16 sm:w-24 sm:h-24"
               placeholder="blur"
             />
@@ -20,58 +21,68 @@ const Contact: React.FC = () => {
               Contact
             </h1>
           </div>
-          <div className="flex items-center flex-row mt-4 ml-2 md:mt-6">
-            <div className="text-white relative mt-0 sm:mt-1">
-              <Image
-                src={emailImg}
-                alt="emailImage"
-                className="h-9 w-12 sm:w-16 sm:h-12"
-              />
-            </div>
-            <a href="mailto:brandon@z3hn.dev" target="_blank" rel="noreferrer">
-              <p className="ml-2 text-3xl font-black leading-7 text-center text-sky-500 sm:text-4xl 2xl:text-5xl sm:leading-10">
-                Email
-              </p>
-            </a>
-          </div>
-          <div className="flex items-center flex-row mt-3 ml-2 md:mt-4">
-            <div className="text-white relative bg-white">
-              <Image
-                src={githubImg}
-                alt="githubImage"
-                className="w-12 h-12 sm:w-16 sm:h-16"
-                placeholder="blur"
-              />
-            </div>
-            <a
-              href="https://github.com/OwsleyJr"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <p className="ml-2 text-3xl font-black leading-7 text-center text-sky-500 sm:text-4xl 2xl:text-5xl sm:leading-10">
-                Github
-              </p>
-            </a>
-          </div>
-          <div className="flex items-center flex-row mt-3 ml-2 md:mt-4">
-            <div className="text-white relative">
-              <Image
-                src={linkedinImg}
-                alt="linkedinImage"
-                className="w-12 h-12 sm:w-16 sm:h-16"
-                placeholder="blur"
-              />
-            </div>
-            <a
-              href="https://www.linkedin.com/in/cohbrandon/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <p className="ml-2 text-3xl font-black leading-7 text-center text-sky-500 sm:text-4xl 2xl:text-5xl sm:leading-10">
-                LinkedIn
-              </p>
-            </a>
-          </div>
+          <ul className="mt-4 ml-2 space-y-3 md:mt-6 md:space-y-4">
+            <li>
+              <a
+                href="mailto:brandon@z3hn.dev"
+                className="inline-flex items-center hover:no-underline group"
+              >
+                <span className="text-white relative mt-0 sm:mt-1">
+                  <Image
+                    src={emailImg}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-9 w-12 sm:w-16 sm:h-12"
+                  />
+                </span>
+                <span className="ml-2 text-3xl font-black leading-7 text-sky-500 group-hover:text-sky-400 group-hover:underline sm:text-4xl 2xl:text-5xl sm:leading-10">
+                  Email
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/OwsleyJr"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center hover:no-underline group"
+              >
+                <span className="text-white relative bg-white">
+                  <Image
+                    src={githubImg}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-12 h-12 sm:w-16 sm:h-16"
+                    placeholder="blur"
+                  />
+                </span>
+                <span className="ml-2 text-3xl font-black leading-7 text-sky-500 group-hover:text-sky-400 group-hover:underline sm:text-4xl 2xl:text-5xl sm:leading-10">
+                  GitHub
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.linkedin.com/in/cohbrandon/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center hover:no-underline group"
+              >
+                <span className="text-white relative">
+                  <Image
+                    src={linkedinImg}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-12 h-12 sm:w-16 sm:h-16"
+                    placeholder="blur"
+                  />
+                </span>
+                <span className="ml-2 text-3xl font-black leading-7 text-sky-500 group-hover:text-sky-400 group-hover:underline sm:text-4xl 2xl:text-5xl sm:leading-10">
+                  LinkedIn
+                </span>
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </div>
