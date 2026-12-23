@@ -15,7 +15,13 @@ type OpenSourceWork = {
 
 const experiences: Experience[] = [
   {
-    period: "September 2022 to Present",
+    period: "October 2025 to Present",
+    company: "Strike",
+    role: "Software Engineer",
+    highlights: [],
+  },
+  {
+    period: "September 2022 to October 2025",
     company: "New York Life",
     role: "Senior Software Engineer",
     highlights: [
@@ -71,7 +77,7 @@ const openSourceProjects: OpenSourceWork[] = [
     name: "Sheepdog Theatre",
     href: "https://sheepdogtheatre.com/en",
     description:
-      "Built a ticketing full-stack application from scratch to streamline scanning, creation/ editing, and viewing of tickets.",
+      "Built a ticketing full-stack application from scratch to streamline scanning, creation/editing, and viewing of tickets.",
   },
   {
     name: "Sweatdeck",
@@ -83,106 +89,115 @@ const openSourceProjects: OpenSourceWork[] = [
 
 export default function Resume() {
   return (
-    <div className="flex flex-col mx-auto max-w-7xl">
-      <div className="z-0 flex-1 px-4 pt-10 pb-12 md:px-6 md:py-8">
-        <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div className="flex flex-col space-y-4">
-            <h1 className="text-4xl font-extrabold tracking-tight text-left text-gray-100 sm:text-5xl md:text-6xl">
-              <span className="block leading-tight xl:inline">
-                Brandon Cohen
-              </span>
-            </h1>
-            <p className="flex flex-col text-base text-gray-300 sm:text-lg sm:max-w-xl md:text-xl">
-              <span>
-                <span className="mr-2" aria-hidden="true">
-                  🇺🇸
-                </span>
-                <span>Boca Raton, Florida</span>
-              </span>
-              <span>
-                <span className="mr-2" aria-hidden="true">
-                  📨
-                </span>
-                <a href="mailto:brandon@z3hn.dev">brandon@z3hn.dev</a>
-              </span>
-            </p>
+    <div className="mx-auto max-w-4xl px-5 pt-12 pb-16 sm:pt-16">
+      <header className="pb-8 border-b border-slate-800/80 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <div className="flex flex-col space-y-3">
+          <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            Brandon Cohen
+          </h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-slate-400">
+            <span>Boca Raton, Florida</span>
+            <span aria-hidden="true" className="text-slate-700">
+              /
+            </span>
+            <a
+              href="mailto:brandon@z3hn.dev"
+              className="text-slate-200 underline decoration-accent-400/50 underline-offset-4 hover:decoration-accent-400 hover:text-accent-300"
+            >
+              brandon@z3hn.dev
+            </a>
           </div>
-          <PrintButton />
         </div>
+        <PrintButton />
+      </header>
 
-        <section className="mt-12">
-          <h2 className="text-3xl font-extrabold">Skills</h2>
-          <div className="mt-6 info-block">
-            <h3>Languages/Frameworks</h3>
-            <p>
-              JavaScript/Typescript, React/NextJS, Redux, Node.js, Tailwind CSS,
-              Express, Sequelize/SQL, Cypress, Prisma, React Native, Expo
-            </p>
-            <h3>Cloud Technology</h3>
-            <p>
-              Heroku, Netlify, Vercel, Firebase, AWS, Supabase, Sanity,
-              Storyblok, Clerk
+      <section className="mt-10">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-400/80">
+          01 / Skills
+        </h2>
+        <div className="mt-4 space-y-4 info-block">
+          <div>
+            <h3>Languages &amp; Frameworks</h3>
+            <p className="!my-1.5 text-sm sm:text-base leading-relaxed">
+              TypeScript, JavaScript, React, Next.js, Redux, Node.js, Tailwind
+              CSS, Express, PostgreSQL/SQL, Prisma, Sequelize, Playwright,
+              Cypress, Nx, pnpm, React Native, Expo
             </p>
           </div>
-        </section>
+          <div>
+            <h3>Cloud &amp; Platforms</h3>
+            <p className="!my-1.5 text-sm sm:text-base leading-relaxed">
+              Vercel, AWS, Supabase, Firebase, Clerk, Netlify, Heroku, Sanity,
+              Storyblok
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <section className="mt-12">
-          <h2 className="text-3xl font-extrabold">Experience</h2>
+      <section className="mt-12">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-400/80">
+          02 / Experience
+        </h2>
+        <div className="mt-4 space-y-8">
           {experiences.map((exp) => (
-            <div key={exp.company} className="mt-6 info-block">
+            <div key={exp.company} className="info-block">
               <div className="flex flex-col space-y-1">
-                <span className="text-sm text-gray-200">{exp.period}</span>
-                <span className="flex flex-wrap items-center gap-2 text-2xl font-semibold text-gray-100">
+                <span className="font-mono text-xs text-slate-400">
+                  {exp.period}
+                </span>
+                <span className="flex flex-wrap items-center gap-2.5 text-xl sm:text-2xl font-semibold text-white">
                   <span>{exp.company}</span>
                   <span className="cyan-badge">{exp.role}</span>
                 </span>
               </div>
-              <div className="ml-4 prose">
-                <ul className="text-gray-200">
-                  {exp.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
+              {exp.highlights.length > 0 && (
+                <div className="mt-3 ml-4 prose prose-sm sm:prose-base max-w-none">
+                  <ul className="text-slate-300">
+                    {exp.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ))}
-        </section>
+        </div>
+      </section>
 
-        <section className="mt-12">
-          <h2 className="text-3xl font-extrabold">
-            Open-source/Non-Profit Work
-          </h2>
-          <div className="mt-6 prose">
-            <ul className="ml-4 text-gray-200">
-              {openSourceProjects.map((project) => (
-                <li key={project.name}>
-                  <a
-                    href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sky-500"
-                  >
-                    {project.name}
-                  </a>{" "}
-                  - {project.description}
-                </li>
-              ))}
-            </ul>
-            <p className="text-gray-200">
-              You can view my other open-source projects and contributions on my{" "}
-              <a
-                href="https://github.com/OwsleyJr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-500"
-              >
-                GitHub profile
-              </a>
-              .
-            </p>
-          </div>
-        </section>
-      </div>
+      <section className="mt-12">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-400/80">
+          03 / Open-Source &amp; Non-Profit
+        </h2>
+        <div className="mt-4 prose prose-sm sm:prose-base max-w-none">
+          <ul className="ml-4 text-slate-300">
+            {openSourceProjects.map((project) => (
+              <li key={project.name}>
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-100 underline decoration-accent-400/50 underline-offset-4 hover:decoration-accent-400 hover:text-accent-300"
+                >
+                  {project.name}
+                </a>{" "}
+                — {project.description}
+              </li>
+            ))}
+          </ul>
+          <p className="text-slate-400">
+            You can view my other open-source projects and contributions on my{" "}
+            <a
+              href="https://github.com/OwsleyJr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-100 underline decoration-accent-400/50 underline-offset-4 hover:decoration-accent-400 hover:text-accent-300"
+            >
+              GitHub profile
+            </a>
+            .
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

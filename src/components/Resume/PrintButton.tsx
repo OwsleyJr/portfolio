@@ -5,7 +5,7 @@ export default function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="print:hidden inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
+      className="print:hidden inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-medium rounded-md bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-accent-400/35 transition-colors cursor-pointer w-fit"
     >
       <svg
         className="w-4 h-4"
