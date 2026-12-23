@@ -134,21 +134,20 @@ const MyProjects: React.FC = () => {
                 href={project.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group flex flex-col overflow-hidden rounded-xl bg-slate-900/70 border border-slate-800 ${project.accentBorderHover} shadow-lg shadow-black/40 transition duration-200 hover:-translate-y-1 hover:no-underline`}
+                className={`group relative flex flex-col overflow-hidden rounded-xl bg-slate-900/80 border border-slate-800 ${project.accentBorderHover} shadow-lg shadow-black/40 transition duration-200 hover:-translate-y-1 hover:no-underline`}
               >
                 {project.image && (
-                  <div className="relative aspect-video w-full overflow-hidden bg-slate-950 border-b border-slate-800/80">
-                    <Image
-                      src={project.image}
-                      alt={`${project.name} preview`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      placeholder="blur"
-                      className="object-cover transition duration-300 group-hover:scale-105"
-                    />
-                  </div>
+                  <Image
+                    src={project.image}
+                    alt=""
+                    aria-hidden="true"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    placeholder="blur"
+                    className="object-cover scale-105 opacity-35 blur-[3px] transition duration-300 group-hover:opacity-45 group-hover:scale-110"
+                  />
                 )}
-                <div className="flex flex-1 flex-col justify-between p-5">
+                <div className="relative z-10 flex flex-1 flex-col justify-between p-5 bg-gradient-to-b from-slate-950/65 via-slate-950/75 to-slate-950/90">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <h2
@@ -163,7 +162,7 @@ const MyProjects: React.FC = () => {
                       ) : (
                         <span
                           aria-label="Live site"
-                          className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-200 shrink-0 transition-transform group-hover:scale-110"
+                          className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800/90 text-slate-200 shrink-0 transition-transform group-hover:scale-110"
                         >
                           <svg
                             className="w-4 h-4"
@@ -182,7 +181,7 @@ const MyProjects: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+                    <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
                       {project.description}
                     </p>
                   </div>
@@ -191,13 +190,13 @@ const MyProjects: React.FC = () => {
                       {project.techStack.map((tech) => (
                         <span
                           key={tech}
-                          className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-800/90 text-slate-200 border border-slate-700/70"
+                          className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-900/80 text-slate-200 border border-slate-700/80"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
-                    <p className="mt-4 text-xs font-medium text-slate-500">
+                    <p className="mt-4 text-xs font-medium text-slate-400">
                       {project.date}
                     </p>
                   </div>
