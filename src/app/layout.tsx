@@ -6,7 +6,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../styles/globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#0c0a09",
+  themeColor: "#0f1117",
 };
 
 export const metadata: Metadata = {
