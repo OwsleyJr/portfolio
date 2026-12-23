@@ -18,12 +18,11 @@ const About: React.FC = () => {
             !
           </h1>
           <p className="mt-5 text-2xl font-bold leading-snug text-slate-200 cursor-default sm:text-4xl">
-            I build fast, thoughtful web applications out of South Florida{" "}
+            I am a Software Engineer based out of South Florida{" "}
             <span aria-hidden="true">🌴</span>
           </p>
           <p className="mt-4 text-lg leading-relaxed text-slate-400 cursor-default sm:text-xl">
-            In my free time, I contribute to the open-source media request
-            manager{" "}
+            I work on an open-source project called{" "}
             <a
               href="https://github.com/sct/overseerr"
               target="_blank"
@@ -31,8 +30,8 @@ const About: React.FC = () => {
               className="font-semibold text-white underline decoration-sky-500/60 underline-offset-4 hover:text-sky-300"
             >
               Overseerr
-            </a>
-            .
+            </a>{" "}
+            in my free time.
           </p>
           <div className="flex flex-wrap items-center gap-4 mt-8 sm:mt-10">
             <Link
