@@ -12,12 +12,12 @@ function SkillCard({ skill }: { skill: SkillItem }) {
       href={skill.href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group flex flex-col items-center justify-center gap-3 p-4 rounded-xl bg-zinc-950/90 border border-zinc-800/90 hover:border-zinc-600 hover:bg-zinc-900/50 transition duration-200 ${skill.className ?? ""}`}
+      className={`group flex flex-col items-center justify-center gap-3 p-4 rounded-xl bg-slate-900/60 border border-slate-800/90 hover:border-sky-500/50 hover:bg-slate-900/90 transition duration-200 ${skill.className ?? ""}`}
     >
       <div className="transition-transform duration-200 group-hover:scale-105">
         {skill.icon}
       </div>
-      <span className="font-mono text-xs text-zinc-400 group-hover:text-white text-center">
+      <span className="font-mono text-xs text-slate-300 group-hover:text-sky-300 text-center transition-colors">
         {skill.name}
       </span>
     </a>
@@ -34,7 +34,7 @@ export default function Skills() {
       />
       {skillSections.map((section, idx) => (
         <section key={section.title} className={idx === 0 ? "mt-8" : "mt-10"}>
-          <h2 className="font-mono text-xs tracking-widest uppercase text-zinc-500">
+          <h2 className="font-mono text-xs tracking-widest uppercase text-slate-400">
             {section.title}
           </h2>
           <div className="grid grid-cols-2 gap-3 mt-4 sm:grid-cols-3 md:grid-cols-4">

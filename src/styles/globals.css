@@ -10,30 +10,34 @@
   }
 
   body {
-    @apply text-zinc-100 bg-zinc-950 antialiased selection:bg-white/20 selection:text-white;
-    background-image: radial-gradient(
-      rgba(255, 255, 255, 0.06) 1px,
-      transparent 1px
-    );
-    background-size: 24px 24px;
+    @apply text-slate-100 bg-slate-950 antialiased selection:bg-sky-500/30 selection:text-white;
+    background-image:
+      radial-gradient(
+        ellipse 80% 45% at 50% -15%,
+        rgba(56, 189, 248, 0.14),
+        transparent 70%
+      ),
+      radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+    background-repeat: no-repeat, repeat;
   }
 }
 
 @layer components {
   a {
-    @apply text-zinc-100 transition-colors duration-200 hover:text-white;
+    @apply text-slate-100 transition-colors duration-200 hover:text-white;
   }
 
   .info-block h3 {
-    @apply text-xl font-bold text-zinc-100;
+    @apply text-xl font-bold text-slate-100;
   }
 
   .info-block p {
-    @apply my-4 text-zinc-300;
+    @apply my-4 text-slate-300;
   }
 
   .cyan-badge {
-    @apply inline-flex px-2.5 py-0.5 mt-1 text-xs font-mono font-medium leading-5 bg-zinc-800 text-zinc-200 border border-zinc-700 rounded-full cursor-default;
+    @apply inline-flex px-2.5 py-0.5 mt-1 text-xs font-mono font-medium leading-5 bg-sky-500/10 text-sky-300 border border-sky-500/30 rounded-full cursor-default;
   }
 }
 
