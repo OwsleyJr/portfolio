@@ -45,11 +45,11 @@ export default function Contact() {
             href={`mailto:${EMAIL}`}
             className="flex items-center gap-4 min-w-0 flex-1 group"
           >
-            <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-rose-400 group-hover:border-rose-400/40 transition-colors shrink-0">
+            <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 group-hover:text-orange-300 group-hover:border-orange-400/35 transition-colors shrink-0">
               <ContactIcon className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-base font-semibold text-slate-100 group-hover:text-rose-300 transition-colors">
+              <p className="text-base font-semibold text-slate-100 group-hover:text-orange-300 transition-colors">
                 Email
               </p>
               <p className="font-mono text-xs text-slate-400 truncate">
@@ -68,11 +68,11 @@ export default function Contact() {
               className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-slate-900/50 -mx-3 px-3 rounded-md"
             >
               <div className="flex items-center gap-4 min-w-0">
-                <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-rose-400 group-hover:border-rose-400/40 transition-colors shrink-0">
+                <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 group-hover:text-orange-300 group-hover:border-orange-400/35 transition-colors shrink-0">
                   {link.icon}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-slate-100 group-hover:text-rose-300 transition-colors">
+                  <p className="text-base font-semibold text-slate-100 group-hover:text-orange-300 transition-colors">
                     {link.name}
                   </p>
                   <p className="font-mono text-xs text-slate-400 truncate">
@@ -80,7 +80,7 @@ export default function Contact() {
                   </p>
                 </div>
               </div>
-              <ChevronRightIcon className="w-4 h-4 text-slate-500 group-hover:text-rose-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ChevronRightIcon className="w-4 h-4 text-slate-500 group-hover:text-orange-300 group-hover:translate-x-0.5 transition-all shrink-0" />
             </a>
           </li>
         ))}

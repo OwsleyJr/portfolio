@@ -7,10 +7,7 @@ export default function About() {
       <section>
         <h1 className="text-4xl font-bold tracking-tight text-white cursor-default sm:text-6xl leading-[1.08]">
           Hi, I&apos;m{" "}
-          <span className="bg-gradient-to-r from-rose-300 via-rose-400 to-orange-300 bg-clip-text text-transparent">
-            Brandon
-          </span>
-          .
+          <span className="text-orange-400">Brandon</span>.
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-slate-200 cursor-default sm:text-2xl sm:leading-snug max-w-2xl">
           I am a Software Engineer based out of South Florida{" "}
@@ -22,7 +19,7 @@ export default function About() {
             href="https://github.com/sct/overseerr"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-100 underline decoration-rose-400/60 underline-offset-4 hover:decoration-rose-300 hover:text-rose-300"
+            className="text-slate-100 underline decoration-orange-400/50 underline-offset-4 hover:decoration-orange-400 hover:text-orange-300"
           >
             Overseerr
           </a>{" "}
@@ -31,7 +28,7 @@ export default function About() {
         <div className="flex flex-wrap items-center gap-3 mt-8">
           <Link
             href="/contact"
-            className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-slate-950 bg-gradient-to-r from-rose-400 to-orange-300 hover:from-rose-300 hover:to-orange-200 hover:text-slate-950 rounded-md transition-all shadow-lg shadow-rose-950/40"
+            className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-slate-950 bg-orange-400 hover:bg-orange-300 hover:text-slate-950 rounded-md transition-colors"
           >
             Contact me
           </Link>

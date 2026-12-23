@@ -11,7 +11,7 @@ export default function PageHeader({
 }: PageHeaderProps) {
   return (
     <header className="pb-8 border-b border-slate-800/80">
-      <p className="font-mono text-xs tracking-widest uppercase text-rose-400/90">
+      <p className="font-mono text-xs tracking-widest uppercase text-orange-400/80">
         {index}
       </p>
       <h1 className="mt-3 text-4xl font-bold tracking-tight text-white cursor-default sm:text-5xl">

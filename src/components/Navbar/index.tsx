@@ -22,9 +22,9 @@ export default function Navbar() {
         <Link
           href="/"
           scroll={false}
-          className="font-mono text-sm font-semibold tracking-tight text-white hover:text-rose-300 w-fit"
+          className="font-mono text-sm font-semibold tracking-tight text-white hover:text-orange-300 w-fit"
         >
-          z3hn<span className="text-rose-400">.dev</span>
+          z3hn<span className="text-orange-400">.dev</span>
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
@@ -38,7 +38,7 @@ export default function Navbar() {
                 aria-current={isActive ? "page" : undefined}
                 className={`px-2.5 py-1 rounded-md font-mono text-xs transition-colors whitespace-nowrap ${
                   isActive
-                    ? "bg-rose-400/10 text-rose-300 border border-rose-400/30"
+                    ? "bg-orange-400/10 text-orange-300 border border-orange-400/25"
                     : "text-slate-400 hover:text-slate-100 border border-transparent"
                 }`}
               >
