@@ -60,6 +60,35 @@ export default function RootLayout({
           <main id="main-content" className="flex-1">
             <TransitionLayout>{children}</TransitionLayout>
           </main>
+          <footer className="print:hidden border-t border-slate-800/60 mt-auto">
+            <div className="max-w-7xl mx-auto px-5 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+              <p>© {new Date().getFullYear()} Brandon Cohen</p>
+              <div className="flex items-center gap-5">
+                <a
+                  href="https://github.com/OwsleyJr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-400 hover:text-sky-400 hover:no-underline"
+                >
+                  GitHub
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/cohbrandon/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-400 hover:text-sky-400 hover:no-underline"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="mailto:brandon@z3hn.dev"
+                  className="text-slate-400 hover:text-sky-400 hover:no-underline"
+                >
+                  Email
+                </a>
+              </div>
+            </div>
+          </footer>
         </div>
         <SpeedInsights />
       </body>

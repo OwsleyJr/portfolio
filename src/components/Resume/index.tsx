@@ -1,21 +1,32 @@
+import PrintButton from "./PrintButton";
+
 const Resume: React.FC = () => {
   return (
     <div className="flex flex-col mx-auto max-w-7xl">
       <div className="z-0 flex-1 px-4 pt-10 pb-12 md:px-6 md:py-8">
-        <div className="relative z-50 flex flex-col justify-center mx-auto space-y-4">
-          <h1 className="text-4xl font-extrabold tracking-tight text-left text-gray-100 sm:text-5xl md:text-6xl">
-            <span className="block leading-tight xl:inline">Brandon Cohen</span>
-          </h1>
-          <p className="flex flex-col text-base text-gray-300 sm:text-lg sm:max-w-xl sm:mx-auto md:text-xl lg:mx-0">
-            <span>
-              <span className="mr-2">🇺🇸</span>
-              <span>Boca Raton, Florida</span>
-            </span>
-            <span>
-              <span className="mr-2">📨</span>
-              <a href="mailto:brandon@z3hn.dev">brandon@z3hn.dev</a>
-            </span>
-          </p>
+        <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div className="flex flex-col space-y-4">
+            <h1 className="text-4xl font-extrabold tracking-tight text-left text-gray-100 sm:text-5xl md:text-6xl">
+              <span className="block leading-tight xl:inline">
+                Brandon Cohen
+              </span>
+            </h1>
+            <p className="flex flex-col text-base text-gray-300 sm:text-lg sm:max-w-xl md:text-xl">
+              <span>
+                <span className="mr-2" aria-hidden="true">
+                  🇺🇸
+                </span>
+                <span>Boca Raton, Florida</span>
+              </span>
+              <span>
+                <span className="mr-2" aria-hidden="true">
+                  📨
+                </span>
+                <a href="mailto:brandon@z3hn.dev">brandon@z3hn.dev</a>
+              </span>
+            </p>
+          </div>
+          <PrintButton />
         </div>
         <div className="mt-12">
           <h2 className="text-3xl font-extrabold">Skills</h2>

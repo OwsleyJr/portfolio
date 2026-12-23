@@ -11,91 +11,105 @@ import githubSVG from "../../assets/svgs/github.svg";
 type Project = {
   name: string;
   href: string;
+  linkType: "github" | "live";
   description: string;
-  techStack: string;
+  techStack: string[];
   date: string;
-  image: StaticImageData;
-  borderClass: string;
-  titleClass: string;
+  image?: StaticImageData;
+  accentText: string;
+  accentBorderHover: string;
 };
 
 const projects: Project[] = [
   {
     name: "Overseerr",
     href: "https://github.com/sct/overseerr",
+    linkType: "github",
     description:
-      "Overseerr is a free and open source software application for managing requests for your media library.",
-    techStack:
-      "TypeScript, React/NextJS, Node.js, TailwindCSS, Express, Plex API",
-    date: "August 16, 2020",
+      "Free and open-source software application for managing requests and media discovery for your Plex library.",
+    techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS", "Express"],
+    date: "August 2020",
     image: osImg,
-    borderClass: "border-purple-500",
-    titleClass: "text-purple-500",
+    accentText: "text-purple-400",
+    accentBorderHover: "hover:border-purple-500/60",
+  },
+  {
+    name: "Sheepdog Theatre",
+    href: "https://sheepdogtheatre.com/en",
+    linkType: "live",
+    description:
+      "Full-stack ticketing platform built from scratch to streamline ticket creation, editing, viewing, and live scanning.",
+    techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Supabase", "Vercel"],
+    date: "Non-Profit",
+    accentText: "text-emerald-400",
+    accentBorderHover: "hover:border-emerald-500/60",
   },
   {
     name: "Sweatdeck",
     href: "https://github.com/Charmander-Cluster/sweatdeck",
+    linkType: "github",
     description:
-      "Sweatdeck is a full stack web application to log your workouts along with one of your Spotify playlists.",
-    techStack:
-      "Javascript, React/Redux, Node.js, Spotify API, PWA, Express, Firebase, TailwindCSS",
-    date: "January 27, 2022",
+      "Full-stack PWA to log cardio and strength workouts paired directly with your Spotify playlists.",
+    techStack: ["JavaScript", "React", "Redux", "Spotify API", "Firebase"],
+    date: "January 2022",
     image: sweatdeckImg,
-    borderClass: "border-teal-500",
-    titleClass: "text-teal-500",
+    accentText: "text-teal-400",
+    accentBorderHover: "hover:border-teal-500/60",
   },
   {
     name: "JSON Parser",
     href: "https://github.com/OwsleyJr/json-parser-app",
+    linkType: "github",
     description:
-      "A JSON Parsing app I built that provides you with beautiful responsive cards and allows you to input custom JSON data.",
-    techStack:
-      "Javascript, React/NextJS, CSS, Styled Components, Framer-Motion",
-    date: "May 6, 2022",
+      "Interactive JSON parsing app that turns custom JSON input into clean, responsive visual cards.",
+    techStack: ["JavaScript", "Next.js", "Styled Components", "Framer Motion"],
+    date: "May 2022",
     image: jsonImg,
-    borderClass: "border-red-500",
-    titleClass: "text-red-500",
-  },
-  {
-    name: "Graceshopper",
-    href: "https://github.com/Prime-Directive-Detectives/GraceShopper",
-    description:
-      "An e-commerce app built and designed in just a week to showcase my coding abilities.",
-    techStack: "Javascript, React, TailwindCSS, Swiper.js, Stripe, Heroku",
-    date: "January 19, 2022",
-    image: graceshopperImg,
-    borderClass: "border-amber-500",
-    titleClass: "text-amber-500",
+    accentText: "text-rose-400",
+    accentBorderHover: "hover:border-rose-500/60",
   },
   {
     name: "Home-UI",
     href: "https://github.com/OwsleyJr/Home-UI",
+    linkType: "github",
     description:
-      "Home-UI is a custom built Home assistant frontend tailored to your specific UI and home automation needs.",
-    techStack:
-      "TypeScript, React/NextJS, Node.js, TailwindCSS, Home Assistant",
-    date: "January 25, 2022",
+      "Custom-built Home Assistant frontend tailored for fast, personalized smart-home control.",
+    techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS"],
+    date: "January 2022",
     image: homeuiImg,
-    borderClass: "border-cyan-500",
-    titleClass: "text-cyan-500",
+    accentText: "text-cyan-400",
+    accentBorderHover: "hover:border-cyan-500/60",
+  },
+  {
+    name: "Graceshopper",
+    href: "https://github.com/Prime-Directive-Detectives/GraceShopper",
+    linkType: "github",
+    description:
+      "Full-stack e-commerce storefront designed and shipped in a one-week sprint with Stripe checkout.",
+    techStack: ["JavaScript", "React", "Tailwind CSS", "Stripe", "Heroku"],
+    date: "January 2022",
+    image: graceshopperImg,
+    accentText: "text-amber-400",
+    accentBorderHover: "hover:border-amber-500/60",
   },
   {
     name: "Portfolio",
     href: "https://github.com/OwsleyJr/portfolio",
+    linkType: "github",
     description:
-      "My portfolio was created to showcase my projects and skills with a fast and beautiful design.",
-    techStack: "TypeScript, React/NextJS, TailwindCSS, Framer Motion, Vercel",
-    date: "February 15, 2022",
+      "Personal portfolio showcasing projects, skills, and experience with a fast, responsive Next.js design.",
+    techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Framer Motion"],
+    date: "February 2022",
     image: portfolioImg,
-    borderClass: "border-blue-500",
-    titleClass: "text-blue-500",
+    accentText: "text-sky-400",
+    accentBorderHover: "hover:border-sky-500/60",
   },
 ];
 
 const MyProjects: React.FC = () => {
   return (
     <div className="flex flex-col mx-auto max-w-7xl">
-      <div className="z-0 flex-1 px-4 pt-10 md:px-6 md:py-20">
+      <div className="z-0 flex-1 px-4 pt-10 pb-12 md:px-6 md:py-16">
         <div className="container mx-auto">
           <div className="flex flex-row items-center">
             <Image
@@ -103,53 +117,95 @@ const MyProjects: React.FC = () => {
               alt=""
               aria-hidden="true"
               placeholder="blur"
-              className="w-16 h-16 sm:w-24 sm:h-24"
+              className="w-14 h-14 sm:w-20 sm:h-20"
             />
-            <h1 className="ml-2 text-5xl font-black leading-7 text-center text-white cursor-default sm:text-8xl sm:leading-10">
+            <h1 className="ml-3 text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl">
               Projects
             </h1>
           </div>
-          <div className="grid gap-6 mt-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 md:mt-6">
+          <p className="mt-3 text-base text-slate-400 sm:text-lg max-w-2xl">
+            Open-source contributions, non-profit work, and full-stack web
+            applications I&apos;ve built.
+          </p>
+          <div className="grid gap-6 mt-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
               <a
                 key={project.name}
                 href={project.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative overflow-hidden rounded-lg transition duration-300 ease-in-out delay-150 sm:hover:-translate-y-1 sm:hover:scale-105 hover:no-underline"
+                className={`group flex flex-col overflow-hidden rounded-xl bg-slate-900/70 border border-slate-800 ${project.accentBorderHover} shadow-lg shadow-black/40 transition duration-200 hover:-translate-y-1 hover:no-underline`}
               >
-                <Image
-                  src={project.image}
-                  alt=""
-                  aria-hidden="true"
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  placeholder="blur"
-                  className="object-cover"
-                />
-                <div
-                  className={`relative z-10 flex flex-col justify-between w-full h-full px-4 py-5 border-2 ${project.borderClass} rounded-lg shadow-lg backdrop-brightness-50 backdrop-blur-sm shadow-black`}
-                >
+                <div className="relative aspect-video w-full overflow-hidden bg-slate-950 border-b border-slate-800/80">
+                  {project.image ? (
+                    <Image
+                      src={project.image}
+                      alt={`${project.name} preview`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      placeholder="blur"
+                      className="object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 px-6">
+                      <span className="text-2xl font-black tracking-tight text-emerald-400/90 text-center">
+                        {project.name}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
-                    <h2
-                      className={`mb-3 text-3xl font-extrabold ${project.titleClass}`}
-                    >
-                      {project.name}
-                    </h2>
-                    <p className="font-bold text-gray-100 sm:text-lg">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2
+                        className={`text-2xl font-extrabold tracking-tight ${project.accentText}`}
+                      >
+                        {project.name}
+                      </h2>
+                      {project.linkType === "github" ? (
+                        <span className="flex items-center justify-center w-8 h-8 bg-slate-100 rounded-full shrink-0 transition-transform group-hover:scale-110">
+                          <Image src={githubSVG} alt="GitHub" />
+                        </span>
+                      ) : (
+                        <span
+                          aria-label="Live site"
+                          className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-200 shrink-0 transition-transform group-hover:scale-110"
+                        >
+                          <svg
+                            className="w-4 h-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                            <polyline points="15 3 21 3 21 9" />
+                            <line x1="10" y1="14" x2="21" y2="3" />
+                          </svg>
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
                       {project.description}
                     </p>
-                    <p className="mt-2 font-bold text-gray-100 sm:text-lg">
-                      Tech stack: {project.techStack}
-                    </p>
                   </div>
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between text-gray-100">
-                      <p className="font-bold text-md">{project.date}</p>
-                      <div className="flex items-center justify-center w-8 h-8 bg-gray-100 rounded-full">
-                        <Image src={githubSVG} alt="GitHub" />
-                      </div>
+                  <div className="mt-5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-800/90 text-slate-200 border border-slate-700/70"
+                        >
+                          {tech}
+                        </span>
+                      ))}
                     </div>
+                    <p className="mt-4 text-xs font-medium text-slate-500">
+                      {project.date}
+                    </p>
                   </div>
                 </div>
               </a>

@@ -101,7 +101,7 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/60">
+      <header className="print:hidden sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/60">
         <nav
           aria-label="Primary navigation"
           className="flex flex-row items-center justify-between h-14 px-5 max-w-7xl mx-auto"
@@ -139,7 +139,7 @@ const Navbar = () => {
       <nav
         id="MobileNavigation"
         aria-label="Mobile navigation"
-        className="fixed inset-x-4 bottom-4 z-50 sm:hidden pointer-events-none"
+        className="print:hidden fixed inset-x-4 bottom-4 z-50 sm:hidden pointer-events-none"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="pointer-events-auto mx-auto max-w-sm grid grid-cols-4 items-center p-1.5 rounded-full bg-slate-900/85 backdrop-blur-xl border border-slate-800/90 shadow-2xl shadow-black/70">

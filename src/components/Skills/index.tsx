@@ -9,15 +9,32 @@ type SkillItem = {
   icon: React.ReactNode;
 };
 
-const iconClass = "w-12 h-12 md:w-[72px] md:h-[72px]";
+const iconClass = "w-10 h-10 sm:w-12 sm:h-12";
 
 const languageSkills: SkillItem[] = [
+  {
+    name: "TypeScript",
+    href: "https://www.typescriptlang.org/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <rect width="124" height="124" x="2" y="2" rx="14" fill="#3178C6" />
+        <path
+          fill="#ffffff"
+          d="M54.5 64.5H39.8V106H28.3V64.5H13.6V54.8h40.9v9.7zm14.3 39.7c-4.7-1-9.4-3-12.5-5.6v-11c3.4 3.1 8.1 5.6 13.7 6.3 5.5.7 9.6-.8 9.6-4.5 0-3-2.5-4.8-9.2-7.5-9.7-3.9-14.9-8.3-14.9-16.5 0-9.1 7.2-15.6 18.8-15.6 5.6 0 9.9 1.1 13.4 3.1v10.5c-3.5-2.3-7.6-3.9-12.6-3.9-4.9 0-7.7 1.8-7.7 4.4 0 2.7 2.2 4.4 8.8 7 10.6 4.2 15.5 8.8 15.5 17 0 10.1-7.8 16.9-20.3 16.9-1 0-1.9-.1-2.6-.1z"
+        />
+      </svg>
+    ),
+  },
   {
     name: "JavaScript",
     href: "https://www.javascript.com/",
     icon: (
       <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
-        <path fill="#F0DB4F" d="M2 1v125h125V1H2zm66.1 106.5c0 12.1-7.1 17.6-17.5 17.6-9.4 0-14.8-4.9-17.6-10.7l9.6-5.8c1.8 3.3 3.5 6 7.6 6 3.9 0 6.3-1.5 6.3-7.4V65.6h11.6v41.9zm27.6 17.6c-11.2 0-18.5-5.3-22-12.3l9.6-5.5c2.5 4.1 5.8 7.2 11.6 7.2 4.9 0 8-2.4 8-5.8 0-4-3.2-5.4-8.6-7.8l-3-1.3c-8.5-3.6-14.2-8.2-14.2-17.8 0-8.8 6.7-15.6 17.3-15.6 7.5 0 12.9 2.6 16.8 9.5l-9.2 5.9c-2-3.6-4.2-5.1-7.6-5.1-3.5 0-5.7 2.2-5.7 5.1 0 3.6 2.2 5 7.3 7.2l3 1.3c10 4.3 15.7 8.7 15.7 18.5 0 10.6-8.3 16.5-19 16.5z" />
+        <rect width="124" height="124" x="2" y="2" rx="14" fill="#F0DB4F" />
+        <path
+          fill="#020617"
+          d="M68.1 107.5c0 12.1-7.1 17.6-17.5 17.6-9.4 0-14.8-4.9-17.6-10.7l9.6-5.8c1.8 3.3 3.5 6 7.6 6 3.9 0 6.3-1.5 6.3-7.4V65.6h11.6v41.9zm27.6 17.6c-11.2 0-18.5-5.3-22-12.3l9.6-5.5c2.5 4.1 5.8 7.2 11.6 7.2 4.9 0 8-2.4 8-5.8 0-4-3.2-5.4-8.6-7.8l-3-1.3c-8.5-3.6-14.2-8.2-14.2-17.8 0-8.8 6.7-15.6 17.3-15.6 7.5 0 12.9 2.6 16.8 9.5l-9.2 5.9c-2-3.6-4.2-5.1-7.6-5.1-3.5 0-5.7 2.2-5.7 5.1 0 3.6 2.2 5 7.3 7.2l3 1.3c10 4.3 15.7 8.7 15.7 18.5 0 10.6-8.3 16.5-19 16.5z"
+        />
       </svg>
     ),
   },
@@ -89,7 +106,7 @@ const languageSkills: SkillItem[] = [
   {
     name: "Express",
     href: "https://expressjs.com/",
-    className: "text-white hover:text-sky-400",
+    className: "text-white",
     icon: (
       <svg
         className={iconClass}
@@ -98,6 +115,39 @@ const languageSkills: SkillItem[] = [
         aria-hidden="true"
       >
         <path d="M126.7 98.4c-4.5 1.2-7.3-.1-9.9-3.7l-17.9-24.9-2.6-3.5-20.5 28.4c-2.6 3.6-5.4 4.9-9.9 3.7l25.8-35.3L68 31.8c4.4-1.2 7.2.2 9.6 3.7l18.3 25.4 18.2-25.4c2.4-3.5 5.3-4.9 9.7-3.7L100.3 63l26.4 35.4zM1.9 61.3c.9-4.5 1.5-9.2 3.4-13.5 5.4-12.6 15.8-18.8 29.5-17.4 13.4 1.3 22.3 9.7 24.4 23.1.5 3.1.6 6.3.9 9.7H8.1c-.4 14.3 5.2 24.4 15.9 28.6 11.3 4.4 24.1-.4 28.3-11.2.9-2.2 1.8-2.9 4.2-2.2 1.1.3 2.3.5 3.6.8-2.6 11.9-11.5 19.6-24 20.5-14.6 1-27.7-6.8-31.9-20.1-1-3.1-1.5-6.3-2.3-9.5v-8.8zm6.4-4h44.4c-.3-12.9-8.3-21.5-20.3-21.7-13.2-.2-23.2 8.7-24.1 21.7z" />
+      </svg>
+    ),
+  },
+  {
+    name: "PostgreSQL",
+    href: "https://www.postgresql.org/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path
+          fill="#336791"
+          d="M93.5 22.6C85.6 15.2 74.5 12 64 12c-10.5 0-21.6 3.2-29.5 10.6C24.2 32.3 20 46.8 20 62c0 17.6 8.3 33.4 22.6 42.3 4.4 2.7 9.6 4.4 14.8 5.2v9.5c0 3.3 2.7 6 6 6h1.2c3.3 0 6-2.7 6-6v-9.5c5.2-.8 10.4-2.5 14.8-5.2C99.7 95.4 108 79.6 108 62c0-15.2-4.2-29.7-14.5-39.4z"
+        />
+        <ellipse cx="48" cy="54" rx="6" ry="8" fill="#ffffff" />
+        <ellipse cx="80" cy="54" rx="6" ry="8" fill="#ffffff" />
+        <path
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="6"
+          strokeLinecap="round"
+          d="M52 78c4 6 20 6 24 0"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Prisma",
+    href: "https://www.prisma.io/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path
+          fill="#ffffff"
+          d="M107.6 97.9L70.1 13.3c-1.8-4.1-7.4-4.4-9.6-.5L20.8 81.9c-1.5 2.7-.8 6.1 1.6 8l29.7 23.6c2 1.6 4.7 2 7.1 1.2l44.1-13.8c3.6-1.1 5.6-5.2 4.3-8.7zM65.8 31.1l26.1 61.1-31.9 10 5.8-71.1z"
+        />
       </svg>
     ),
   },
@@ -112,10 +162,34 @@ const languageSkills: SkillItem[] = [
           fill="#ffffff"
           d="M64 26L28 46.8v34.4L64 102l36-20.8V46.8L64 26zm0 11.5l25.8 14.9v23.2L64 90.5 38.2 75.6V52.4L64 37.5z"
         />
+        <path fill="#ffffff" d="M46 58h36v6H46zm0 11h36v6H46z" />
+      </svg>
+    ),
+  },
+  {
+    name: "Cypress",
+    href: "https://www.cypress.io/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <circle cx="64" cy="64" r="56" fill="#1B1E2E" stroke="#69D3A7" strokeWidth="6" />
         <path
           fill="#ffffff"
-          d="M46 58h36v6H46zm0 11h36v6H46z"
+          d="M55.6 82.6c-11.2 0-19.3-8.1-19.3-19.1s8.1-19.1 19.3-19.1c7.2 0 13.1 3.6 16.2 9.4l-7.8 4.4c-1.8-3.2-4.8-5.1-8.5-5.1-6.2 0-10.4 4.5-10.4 10.4s4.2 10.4 10.4 10.4c3.9 0 6.9-1.9 8.7-5.3l7.8 4.3c-3.2 6.1-9.1 9.7-16.4 9.7zm26.1 15.8l-3.9-7.1c3.4-1.5 5.4-4 6.7-7.7l-11.6-32h9.6l6.7 21.1 6.4-21.1h9.3L93.1 84.3c-2.6 7.5-6.2 11.8-11.4 14.1z"
         />
+      </svg>
+    ),
+  },
+  {
+    name: "React Native",
+    href: "https://reactnative.dev/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <rect x="34" y="10" width="60" height="108" rx="12" fill="none" stroke="#61DAFB" strokeWidth="6" />
+        <circle cx="64" cy="60" r="6" fill="#61DAFB" />
+        <ellipse cx="64" cy="60" rx="22" ry="9" fill="none" stroke="#61DAFB" strokeWidth="3.5" />
+        <ellipse cx="64" cy="60" rx="22" ry="9" fill="none" stroke="#61DAFB" strokeWidth="3.5" transform="rotate(60 64 60)" />
+        <ellipse cx="64" cy="60" rx="22" ry="9" fill="none" stroke="#61DAFB" strokeWidth="3.5" transform="rotate(120 64 60)" />
+        <circle cx="64" cy="104" r="3.5" fill="#61DAFB" />
       </svg>
     ),
   },
@@ -123,22 +197,18 @@ const languageSkills: SkillItem[] = [
 
 const cloudSkills: SkillItem[] = [
   {
-    name: "Heroku",
-    href: "https://www.heroku.com/",
+    name: "Vercel",
+    href: "https://vercel.com/",
     icon: (
-      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
-        <rect x="16" y="6" width="96" height="116" rx="12" fill="#430098" />
-        <path
-          fill="#ffffff"
-          d="M42 102V26h11v31c5-2.6 13-5.2 21-5.2 8.2 0 14 4.1 14 14.5V102H77V69.5c0-4.4-2.1-6.5-6.6-6.5-5.6 0-12.5 2.5-17.4 5V102H42zm33-63l10-13h-12L63 39h12zM42 102l11-11v11H42z"
-        />
-      </svg>
+      <div className="h-10 w-10 sm:h-12 sm:w-12 relative">
+        <Image src={vercelSVG} alt="" aria-hidden="true" fill />
+      </div>
     ),
   },
   {
-    name: "Amazon Web Services",
+    name: "AWS",
     href: "https://aws.amazon.com/",
-    className: "text-white hover:text-orange-400",
+    className: "text-white",
     icon: (
       <svg
         className={iconClass}
@@ -159,12 +229,19 @@ const cloudSkills: SkillItem[] = [
     ),
   },
   {
-    name: "Vercel",
-    href: "https://vercel.com/",
+    name: "Supabase",
+    href: "https://supabase.com/",
     icon: (
-      <div className="h-12 w-12 md:h-[72px] md:w-[72px] relative">
-        <Image src={vercelSVG} alt="" aria-hidden="true" fill />
-      </div>
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path
+          fill="#3ECF8E"
+          d="M74.4 117.7c-3 3.8-9.1 1.7-9.2-3.2l-1-66.9h44.3c8 0 12.5 9.2 7.5 15.5l-41.6 54.6z"
+        />
+        <path
+          fill="#249361"
+          d="M53.6 10.3c3-3.8 9.1-1.7 9.2 3.2l1 66.9H19.5c-8 0-12.5-9.2-7.5-15.5L53.6 10.3z"
+        />
+      </svg>
     ),
   },
   {
@@ -187,59 +264,102 @@ const cloudSkills: SkillItem[] = [
       </svg>
     ),
   },
+  {
+    name: "Clerk",
+    href: "https://clerk.com/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <circle cx="64" cy="64" r="56" fill="#6C47FF" />
+        <circle cx="64" cy="64" r="20" fill="#ffffff" />
+        <path
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="12"
+          strokeLinecap="round"
+          d="M88 40a34 34 0 100 48"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "Netlify",
+    href: "https://www.netlify.com/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <path
+          fill="#00C7B7"
+          d="M64 8L120 64 64 120 8 64 64 8zm0 20L28 64l36 36 36-36-36-36z"
+        />
+        <circle cx="64" cy="64" r="10" fill="#ffffff" />
+      </svg>
+    ),
+  },
+  {
+    name: "Heroku",
+    href: "https://www.heroku.com/",
+    icon: (
+      <svg className={iconClass} viewBox="0 0 128 128" aria-hidden="true">
+        <rect x="16" y="6" width="96" height="116" rx="12" fill="#430098" />
+        <path
+          fill="#ffffff"
+          d="M42 102V26h11v31c5-2.6 13-5.2 21-5.2 8.2 0 14 4.1 14 14.5V102H77V69.5c0-4.4-2.1-6.5-6.6-6.5-5.6 0-12.5 2.5-17.4 5V102H42zm33-63l10-13h-12L63 39h12zM42 102l11-11v11H42z"
+        />
+      </svg>
+    ),
+  },
 ];
+
+const SkillCard = ({ skill }: { skill: SkillItem }) => (
+  <a
+    href={skill.href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={`group flex flex-col items-center justify-center gap-3 p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-900 transition duration-200 hover:-translate-y-0.5 hover:no-underline ${skill.className ?? ""}`}
+  >
+    <div className="transition-transform duration-200 group-hover:scale-110">
+      {skill.icon}
+    </div>
+    <span className="text-sm font-semibold text-slate-200 group-hover:text-white text-center">
+      {skill.name}
+    </span>
+  </a>
+);
 
 const Skills: React.FC = () => {
   return (
     <div className="flex flex-col mx-auto max-w-7xl">
-      <div className="z-0 flex-1 px-4 pt-10 md:px-6 md:py-20">
+      <div className="z-0 flex-1 px-4 pt-10 pb-12 md:px-6 md:py-16">
         <div className="container mx-auto">
           <div className="flex flex-row items-center">
             <Image
               src={swordImg}
               alt=""
               aria-hidden="true"
-              className="w-16 h-16 sm:w-24 sm:h-24"
+              className="w-14 h-14 sm:w-20 sm:h-20"
               placeholder="blur"
             />
-            <h1 className="ml-2 text-5xl font-black leading-7 text-center text-white cursor-default sm:text-8xl sm:leading-10">
+            <h1 className="ml-3 text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl">
               Skills
             </h1>
           </div>
-          <h2 className="mt-4 text-3xl font-black leading-7 text-sky-500 cursor-default sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl 2xl:text-6xl md:mt-6 md:leading-10">
-            Languages/Frameworks
+          <p className="mt-3 text-base text-slate-400 sm:text-lg max-w-2xl">
+            Core languages, frameworks, and cloud platforms I use to ship
+            production software.
+          </p>
+          <h2 className="mt-8 text-2xl font-extrabold text-sky-400 cursor-default sm:text-3xl">
+            Languages &amp; Frameworks
           </h2>
-          <div className="grid grid-cols-4 gap-5 mt-4 w-fit md:mt-6">
+          <div className="grid grid-cols-2 gap-4 mt-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {languageSkills.map((skill) => (
-              <a
-                key={skill.name}
-                href={skill.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={skill.name}
-                title={skill.name}
-                className={`inline-flex items-center justify-center hover:no-underline transition duration-300 ease-in-out scale-100 hover:scale-105 ${skill.className ?? ""}`}
-              >
-                {skill.icon}
-              </a>
+              <SkillCard key={skill.name} skill={skill} />
             ))}
           </div>
-          <h2 className="mt-6 text-3xl font-black text-sky-500 cursor-default sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl 2xl:text-6xl md:leading-10">
-            Cloud Technology
+          <h2 className="mt-10 text-2xl font-extrabold text-sky-400 cursor-default sm:text-3xl">
+            Cloud &amp; Platforms
           </h2>
-          <div className="flex flex-row items-center gap-5 mt-4">
+          <div className="grid grid-cols-2 gap-4 mt-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {cloudSkills.map((skill) => (
-              <a
-                key={skill.name}
-                href={skill.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={skill.name}
-                title={skill.name}
-                className={`inline-flex items-center justify-center hover:no-underline transition duration-300 ease-in-out scale-100 hover:scale-105 ${skill.className ?? ""}`}
-              >
-                {skill.icon}
-              </a>
+              <SkillCard key={skill.name} skill={skill} />
             ))}
           </div>
         </div>
