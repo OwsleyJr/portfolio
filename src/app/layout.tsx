@@ -65,7 +65,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <div className="flex flex-col min-h-screen min-w-0 pb-24 sm:pb-0">
+        <div className="flex flex-col min-h-screen min-w-0">
           <Navbar />
           <main id="main-content" className="flex-1">
             <TransitionLayout>{children}</TransitionLayout>
