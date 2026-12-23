@@ -10,9 +10,6 @@ const About: React.FC = () => {
       />
       <div className="relative z-10 flex-1 px-5 pt-12 pb-10 md:px-20 md:py-24">
         <div className="max-w-3xl">
-          <p className="inline-flex items-center gap-2 px-3 py-1 mb-5 text-xs font-semibold tracking-wide uppercase rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
-            Senior Software Engineer • South Florida
-          </p>
           <h1 className="text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl md:text-8xl leading-[1.05]">
             Hi, I'm{" "}
             <span className="bg-gradient-to-r from-cyan-400 to-sky-500 bg-clip-text text-transparent">

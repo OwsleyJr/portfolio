@@ -60,7 +60,7 @@ export default function RootLayout({
           <main id="main-content" className="flex-1">
             <TransitionLayout>{children}</TransitionLayout>
           </main>
-          <footer className="print:hidden border-t border-slate-800/60 mt-auto">
+          <footer className="hidden sm:block print:hidden border-t border-slate-800/60 mt-auto">
             <div className="max-w-7xl mx-auto px-5 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
               <p>© {new Date().getFullYear()} Brandon Cohen</p>
               <div className="flex items-center gap-5">

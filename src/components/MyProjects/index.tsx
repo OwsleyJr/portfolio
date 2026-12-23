@@ -147,10 +147,22 @@ const MyProjects: React.FC = () => {
                       className="object-cover transition duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 px-6">
-                      <span className="text-2xl font-black tracking-tight text-emerald-400/90 text-center">
-                        {project.name}
-                      </span>
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-950/80 via-slate-900 to-slate-950">
+                      <svg
+                        className="w-12 h-12 text-emerald-400/70 transition-transform duration-300 group-hover:scale-110"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2v2z" />
+                        <path d="M13 5v2" />
+                        <path d="M13 17v2" />
+                        <path d="M13 11v2" />
+                      </svg>
                     </div>
                   )}
                 </div>

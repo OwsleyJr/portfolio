@@ -75,12 +75,18 @@ const Contact: React.FC = () => {
                     <p className="text-sm text-slate-400 truncate">@OwsleyJr</p>
                   </div>
                 </div>
-                <span
+                <svg
+                  className="w-5 h-5 text-slate-500 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   aria-hidden="true"
-                  className="text-slate-500 group-hover:text-sky-400 transition-colors text-lg"
                 >
-                  ↗
-                </span>
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </a>
             </li>
             <li>
@@ -109,12 +115,18 @@ const Contact: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                <span
+                <svg
+                  className="w-5 h-5 text-slate-500 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   aria-hidden="true"
-                  className="text-slate-500 group-hover:text-sky-400 transition-colors text-lg"
                 >
-                  ↗
-                </span>
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </a>
             </li>
           </ul>
