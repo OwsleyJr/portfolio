@@ -53,10 +53,10 @@ const Navbar = () => {
   }, [show]);
 
   return (
-    <header className="relative z-40 h-14 flex flex-col bg-slate-950">
+    <header className="relative z-40 bg-slate-950">
       <nav
         aria-label="Primary navigation"
-        className="flex flex-row items-center justify-between h-full px-5"
+        className="flex flex-row items-center justify-between h-14 px-5"
       >
         <Link
           href="/"
@@ -92,7 +92,7 @@ const Navbar = () => {
           aria-expanded={show}
           aria-controls="MobileNavigation"
           aria-label={show ? "Close navigation menu" : "Open navigation menu"}
-          className="p-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-950 focus:ring-sky-500 sm:hidden cursor-pointer rounded-md"
+          className="p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-sky-500 sm:hidden cursor-pointer rounded-md"
         >
           {!show ? (
             <Image src={HamburgerSVG} alt="" aria-hidden="true" />
@@ -106,14 +106,14 @@ const Navbar = () => {
           <motion.nav
             id="MobileNavigation"
             aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="sm:hidden absolute top-14 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+            className="sm:hidden overflow-hidden"
           >
             <motion.div
-              className="flex flex-col items-center py-4 space-y-4"
+              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 py-3 px-4"
               initial="closed"
               animate="open"
               exit="closed"
@@ -122,13 +122,17 @@ const Navbar = () => {
               {links.map(({ name, to, id }) => {
                 const isActive = pathname === to;
                 return (
-                  <motion.div key={id} variants={itemVariants}>
+                  <motion.div
+                    key={id}
+                    variants={itemVariants}
+                    whileHover={{ scale: 1.05 }}
+                  >
                     <Link
                       href={to}
                       scroll={false}
                       onClick={() => setShow(false)}
                       aria-current={isActive ? "page" : undefined}
-                      className={`text-2xl font-bold leading-6 transition-colors hover:no-underline ${
+                      className={`text-xl font-bold leading-6 transition-colors hover:no-underline ${
                         isActive
                           ? "text-sky-400"
                           : "text-white hover:text-sky-400"
