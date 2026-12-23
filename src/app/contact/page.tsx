@@ -1,4 +1,4 @@
-import { Metadata, NextPage } from "next";
+import { Metadata } from "next";
 import Contact from "../../components/Contact";
 
 export const metadata: Metadata = {
@@ -10,8 +10,6 @@ export const metadata: Metadata = {
   },
 };
 
-const ContactPage: NextPage = () => {
+export default function ContactPage() {
   return <Contact />;
-};
-
-export default ContactPage;
+}

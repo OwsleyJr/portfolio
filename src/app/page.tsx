@@ -1,8 +1,5 @@
-import { NextPage } from "next";
 import About from "../components/About";
 
-const Page: NextPage = () => {
+export default function Page() {
   return <About />;
-};
-
-export default Page;
+}

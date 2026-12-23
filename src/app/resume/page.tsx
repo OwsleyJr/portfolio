@@ -1,4 +1,4 @@
-import { Metadata, NextPage } from "next";
+import { Metadata } from "next";
 import Resume from "../../components/Resume";
 
 export const metadata: Metadata = {
@@ -10,8 +10,6 @@ export const metadata: Metadata = {
   },
 };
 
-const ResumePage: NextPage = () => {
+export default function ResumePage() {
   return <Resume />;
-};
-
-export default ResumePage;
+}

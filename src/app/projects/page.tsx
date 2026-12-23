@@ -1,4 +1,4 @@
-import { Metadata, NextPage } from "next";
+import { Metadata } from "next";
 import MyProjects from "../../components/MyProjects";
 
 export const metadata: Metadata = {
@@ -10,8 +10,6 @@ export const metadata: Metadata = {
   },
 };
 
-const ProjectsPage: NextPage = () => {
+export default function ProjectsPage() {
   return <MyProjects />;
-};
-
-export default ProjectsPage;
+}

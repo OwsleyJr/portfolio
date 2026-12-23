@@ -1,6 +1,7 @@
 import Image from "next/image";
 import projectsImg from "../../assets/images/chest.png";
 import githubSVG from "../../assets/svgs/github.svg";
+import PageHeader from "../PageHeader";
 
 type Project = {
   name: string;
@@ -101,27 +102,16 @@ const projects: Project[] = [
   },
 ];
 
-const MyProjects: React.FC = () => {
+export default function MyProjects() {
   return (
     <div className="flex flex-col mx-auto max-w-7xl">
       <div className="z-0 flex-1 px-4 pt-10 pb-12 md:px-6 md:py-16">
         <div className="container mx-auto">
-          <div className="flex flex-row items-center">
-            <Image
-              src={projectsImg}
-              alt=""
-              aria-hidden="true"
-              placeholder="blur"
-              className="w-14 h-14 sm:w-20 sm:h-20"
-            />
-            <h1 className="ml-3 text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl">
-              Projects
-            </h1>
-          </div>
-          <p className="mt-3 text-base text-slate-400 sm:text-lg max-w-2xl">
-            Open-source contributions, non-profit work, and full-stack web
-            applications I&apos;ve built.
-          </p>
+          <PageHeader
+            title="Projects"
+            description="Open-source contributions, non-profit work, and full-stack web applications I've built."
+            icon={projectsImg}
+          />
           <div className="grid gap-5 mt-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
               <a
@@ -196,6 +186,4 @@ const MyProjects: React.FC = () => {
       </div>
     </div>
   );
-};
-
-export default MyProjects;
+}

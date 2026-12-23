@@ -8,7 +8,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@tailwindcss/forms": "0.5.3",
     "@tailwindcss/typography": "0.5.9",
     "@vercel/speed-insights": "^2.1.1",
     "framer-motion": "^15.0.3",

@@ -1,7 +1,6 @@
-/* eslint-disable react/no-unescaped-entities */
 import Link from "next/link";
 
-const About: React.FC = () => {
+export default function About() {
   return (
     <div className="relative flex flex-col mx-auto max-w-7xl">
       <div
@@ -11,7 +10,7 @@ const About: React.FC = () => {
       <div className="relative z-10 flex-1 px-5 pt-12 pb-10 md:px-20 md:py-24">
         <div className="max-w-3xl">
           <h1 className="text-5xl font-black tracking-tight text-white cursor-default sm:text-7xl md:text-8xl leading-[1.05]">
-            Hi, I'm{" "}
+            Hi, I&apos;m{" "}
             <span className="bg-gradient-to-r from-cyan-400 to-sky-500 bg-clip-text text-transparent">
               Brandon
             </span>
@@ -51,6 +50,4 @@ const About: React.FC = () => {
       </div>
     </div>
   );
-};
-
-export default About;
+}
