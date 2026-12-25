@@ -14,7 +14,7 @@ export default function FocusSection() {
           What I focus on
         </h2>
         <p className="text-sm sm:text-base text-zinc-600 dark:text-slate-400">
-          The areas where I spend most of my engineering time.
+          Where I spend most of my time day to day.
         </p>
       </div>
 

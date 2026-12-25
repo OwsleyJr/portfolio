@@ -279,30 +279,30 @@ export const allSkills: SkillMeta[] = skillGroups.flatMap((g) => g.skills);
 export const focusAreas: FocusArea[] = [
   {
     id: "consumer-web",
-    title: "Consumer Web & UI Systems",
+    title: "Frontend & UI",
     description:
-      "Fast, accessible React and Next.js interfaces with strong component architecture and design-system discipline.",
+      "I like building fast, clean React and Next.js apps with reusable components that are actually nice to work with.",
     tools: ["TypeScript", "React", "Next.js", "Tailwind CSS"],
   },
   {
     id: "full-stack",
-    title: "Full-Stack Product Delivery",
+    title: "Full-Stack Features",
     description:
-      "Owning features end-to-end from requirements and data modeling to APIs, auth, and production rollout.",
+      "I enjoy taking a feature all the way through, from figuring out what we're building to setting up the database, APIs, auth, and shipping it.",
     tools: ["Node.js", "PostgreSQL", "Prisma", "Supabase"],
   },
   {
     id: "reliability",
-    title: "Monorepo & E2E Reliability",
+    title: "Testing & Tooling",
     description:
-      "Shipping confidently with automated Playwright test suites, shared workspace tooling, and fast CI feedback loops.",
+      "I lean on Playwright tests, shared monorepo setups, and quick CI checks so I can ship changes without worrying about breaking things.",
     tools: ["Nx", "pnpm", "Playwright", "Vercel"],
   },
   {
     id: "ai-native",
-    title: "AI-Native Engineering",
+    title: "AI Workflows",
     description:
-      "Pairing agentic coding workflows with pragmatic engineering judgment — and building interfaces for humans and agents.",
+      "I use AI coding tools every day to move faster, and I'm having fun figuring out how to build sites and apps that work well for both people and agents.",
     tools: ["AI SDK", "LLMs", "Agent Workflows"],
   },
 ];
