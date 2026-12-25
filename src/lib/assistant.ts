@@ -27,7 +27,7 @@ export type AssistantReply = {
 
 export const SUGGESTED_PROMPTS = [
   "Tell me about yourself",
-  "Your experience at Strike & NYL",
+  "What's your work experience?",
   "Show me your TypeScript projects",
   "What's your tech stack?",
   "How can I reach you?",
@@ -92,7 +92,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
           cards: [{ type: "projects", items: [project] }],
           followUps: [
             "Show me your TypeScript projects",
-            "Your experience at Strike & NYL",
+            "What's your work experience?",
             "How can I reach you?",
           ],
           source: "local",
@@ -242,7 +242,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       cards: [],
       followUps: [
         "Tell me about yourself",
-        "Your experience at Strike & NYL",
+        "What's your work experience?",
         "Show me your TypeScript projects",
       ],
       source: "local",
@@ -280,7 +280,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       cards: [{ type: "contact" }],
       followUps: [
         "Tell me about yourself",
-        "Your experience at Strike & NYL",
+        "What's your work experience?",
         "Show me your TypeScript projects",
       ],
       source: "local",
@@ -328,7 +328,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       cards: [{ type: "skills", items: allSkills, highlighted }],
       followUps: [
         "Show me your TypeScript projects",
-        "Your experience at Strike & NYL",
+        "What's your work experience?",
         "How can I reach you?",
       ],
       source: "local",
@@ -381,7 +381,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     cards: [],
     followUps: [
       "Tell me about yourself",
-      "Your experience at Strike & NYL",
+      "What's your work experience?",
       "Show me your TypeScript projects",
       "How can I reach you?",
     ],
