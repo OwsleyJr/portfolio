@@ -4,7 +4,7 @@ import { AssistantCard } from "../../lib/assistant";
 import CopyEmailButton from "../Contact/CopyEmailButton";
 import {
   ContactIcon,
-  ExternalLinkIcon,
+  ArrowUpRightIcon,
   GitHubIcon,
   LinkedInIcon,
 } from "../Icons";
@@ -90,7 +90,7 @@ export default function AssistantCards({
                       {project.linkType === "github" ? (
                         <GitHubIcon className="w-3.5 h-3.5" />
                       ) : (
-                        <ExternalLinkIcon className="w-3.5 h-3.5" />
+                        <ArrowUpRightIcon className="w-3.5 h-3.5" />
                       )}
                       {project.date}
                     </span>
@@ -202,7 +202,7 @@ export default function AssistantCards({
                   {profile.domain}/resume · Print / Save PDF ready
                 </p>
               </div>
-              <ExternalLinkIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
+              <ArrowUpRightIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
             </Link>
           );
         }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ProjectFilter, projectFilters, projects } from "../../data/portfolio";
-import { ExternalLinkIcon, GitHubIcon } from "../Icons";
+import { ArrowUpRightIcon, GitHubIcon } from "../Icons";
 
 export default function ProjectsSection() {
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>("All");
@@ -88,11 +88,11 @@ export default function ProjectsSection() {
                   {project.date}
                 </p>
               </div>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-500 group-hover:text-accent-600 group-hover:border-accent-600/30 dark:text-slate-400 dark:group-hover:text-accent-400 dark:group-hover:border-accent-400/30 transition-colors shrink-0">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-500 group-hover:text-accent-600 group-hover:border-accent-600/30 group-hover:bg-accent-600/10 dark:text-slate-400 dark:group-hover:text-accent-400 dark:group-hover:border-accent-400/30 dark:group-hover:bg-accent-400/10 transition-colors shrink-0">
                 {project.linkType === "github" ? (
                   <GitHubIcon className="w-4 h-4" />
                 ) : (
-                  <ExternalLinkIcon className="w-4 h-4" />
+                  <ArrowUpRightIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 )}
               </span>
             </div>

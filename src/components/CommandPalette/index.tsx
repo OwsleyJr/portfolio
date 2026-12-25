@@ -13,7 +13,7 @@ import {
   CloseIcon,
   ContactIcon,
   CopyIcon,
-  ExternalLinkIcon,
+  ArrowUpRightIcon,
   GitHubIcon,
   LinkedInIcon,
   MoonIcon,
@@ -192,7 +192,7 @@ export default function CommandPalette() {
         label: "Open raw /llms.txt",
         group: "Links",
         keywords: "markdown plain text agent spec",
-        icon: <ExternalLinkIcon className="w-4 h-4" />,
+        icon: <ArrowUpRightIcon className="w-4 h-4" />,
         run: () => {
           window.open("/llms.txt", "_blank", "noopener,noreferrer");
           closeCommand();

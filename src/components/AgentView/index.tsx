@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { estimateTokenCount, generateLlmsTxt } from "../../data/portfolio";
-import { CheckIcon, CopyIcon, ExternalLinkIcon, TerminalIcon } from "../Icons";
+import { CheckIcon, CopyIcon, ArrowUpRightIcon, TerminalIcon } from "../Icons";
 import { useWorkspace } from "../WorkspaceProvider";
 
 const URL_REGEX = /(https?:\/\/[^\s)]+)/g;
@@ -189,7 +189,7 @@ export default function AgentView() {
               className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0f1117] px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:text-slate-200 hover:border-accent-600/40 dark:hover:border-accent-400/40 transition-colors"
             >
               <span>Raw</span>
-              <ExternalLinkIcon className="w-3 h-3" />
+              <ArrowUpRightIcon className="w-3 h-3" />
             </a>
           </div>
         </div>
