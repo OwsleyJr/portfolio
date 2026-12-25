@@ -27,7 +27,7 @@ export default function Resume() {
           </div>
         </div>
         <a
-          href="/Brandon_Cohen_Resume.pdf"
+          href="/resume.pdf?download=1"
           download="Brandon_Cohen_Resume.pdf"
           className="print:hidden inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-medium rounded-md bg-stone-100 hover:bg-stone-200 text-zinc-800 border border-stone-300 hover:border-accent-600/40 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:border-accent-400/40 transition-colors cursor-pointer w-fit"
         >

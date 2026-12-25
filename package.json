@@ -8,6 +8,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "@tailwindcss/typography": "0.5.9",
     "@vercel/speed-insights": "^2.1.1",
     "ai": "^7.1.20",
