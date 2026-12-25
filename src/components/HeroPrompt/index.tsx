@@ -79,9 +79,7 @@ export default function HeroPrompt() {
         <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-stone-200/80 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/40">
           <div className="flex items-center gap-2 min-w-0 font-mono text-[11px] text-zinc-500 dark:text-slate-400">
             <span className="inline-flex h-2 w-2 rounded-full bg-accent-600 dark:bg-accent-400 shrink-0" />
-            <span className="truncate">
-              brandon (ai) · ask me anything
-            </span>
+            <span className="truncate">brandon (ai)</span>
           </div>
           <button
             type="button"
