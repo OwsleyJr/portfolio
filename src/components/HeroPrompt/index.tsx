@@ -113,13 +113,34 @@ export default function HeroPrompt() {
               type="submit"
               disabled={!input.trim() || isLoading}
               aria-label={isLoading ? "Thinking" : "Send prompt"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-400 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-400 text-white transition-colors shrink-0 ${
+                isLoading
+                  ? "cursor-wait"
+                  : "cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              }`}
             >
               {isLoading ? (
-                <span
+                <svg
+                  className="h-4 w-4 animate-spin text-white"
+                  viewBox="0 0 24 24"
+                  fill="none"
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 rounded-full border-2 border-white/35 border-t-white animate-spin"
-                />
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                  />
+                  <path
+                    d="M21 12a9 9 0 0 0-9-9"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                </svg>
               ) : (
                 <ArrowUpIcon className="w-4 h-4" />
               )}
