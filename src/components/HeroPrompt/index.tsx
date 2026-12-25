@@ -3,11 +3,8 @@
 import { FormEvent, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "../../data/portfolio";
-import {
-  AssistantReply,
-  resolvePortfolioQuery,
-  SUGGESTED_PROMPTS,
-} from "../../lib/assistant";
+import { askPortfolio } from "../../lib/askClient";
+import { AssistantReply, SUGGESTED_PROMPTS } from "../../lib/assistant";
 import AssistantCards from "../Assistant/AssistantCards";
 import { useStreamingReply } from "../Assistant/useStreamingReply";
 import {
@@ -18,24 +15,6 @@ import {
   TerminalIcon,
 } from "../Icons";
 import { useWorkspace } from "../WorkspaceProvider";
-
-async function askPortfolio(prompt: string): Promise<AssistantReply> {
-  if (process.env.NEXT_PUBLIC_USE_API_ASK === "true") {
-    try {
-      const res = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: prompt }),
-      });
-      if (res.ok) {
-        return (await res.json()) as AssistantReply;
-      }
-    } catch {
-      // Fall back to local engine if the network call fails
-    }
-  }
-  return resolvePortfolioQuery(prompt);
-}
 
 export default function HeroPrompt() {
   const { openCommand } = useWorkspace();
@@ -48,13 +27,16 @@ export default function HeroPrompt() {
 
   const runQuery = async (raw: string) => {
     const query = raw.trim();
-    if (!query) return;
+    if (!query || isLoading) return;
 
     setInput(query);
     setIsLoading(true);
-    const result = await askPortfolio(query);
-    setReply(result);
-    setIsLoading(false);
+    try {
+      const result = await askPortfolio(query);
+      setReply(result);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -151,6 +133,21 @@ export default function HeroPrompt() {
 
         {/* Expandable reply tray */}
         <AnimatePresence initial={false}>
+          {isLoading && !reply && (
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="overflow-hidden border-t border-stone-200/80 dark:border-slate-800/80 bg-white dark:bg-[#151821]"
+            >
+              <div className="p-4 sm:p-5 flex items-center gap-2 font-mono text-xs text-zinc-500 dark:text-slate-400">
+                <span className="inline-flex h-2 w-2 rounded-full bg-accent-600 dark:bg-accent-400 animate-pulse" />
+                <span>Thinking…</span>
+              </div>
+            </motion.div>
+          )}
           {reply && (
             <motion.div
               key={reply.id}

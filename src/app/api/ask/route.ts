@@ -1,5 +1,18 @@
+import { generateText } from "ai";
 import { NextResponse } from "next/server";
+import { generateLlmsTxt } from "../../../data/portfolio";
 import { resolvePortfolioQuery } from "../../../lib/assistant";
+
+const SYSTEM_INSTRUCTIONS = `You are the concise portfolio assistant on Brandon Cohen's (z3hn.dev) website.
+Answer the visitor's question using ONLY the grounded profile below.
+Rules:
+- Keep replies crisp and direct (2 to 4 sentences max, plain text, no markdown headers or bullet lists).
+- Never invent experience, dates, metrics, or URLs that are not in the profile.
+- Never mention or link to /resume.
+- If the visitor asks something outside the profile, politely explain that you only answer questions grounded in Brandon's portfolio profile.
+
+Profile:
+${generateLlmsTxt()}`;
 
 export async function POST(req: Request) {
   let query = "";
@@ -12,7 +25,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    query = body.query.slice(0, 500);
+    query = body.query.trim().slice(0, 500);
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON payload." },
@@ -20,10 +33,37 @@ export async function POST(req: Request) {
     );
   }
 
-  // Single-switch seam for enabling live Vercel AI Gateway later:
-  // When AI_GATEWAY_MODEL is configured (e.g. "google/gemini-2.5-flash-lite")
-  // and Vercel OIDC / AI_GATEWAY_API_KEY is active, swap in `ai`'s `streamText`
-  // or `generateText` grounded in `generateLlmsTxt()` here.
-  const reply = resolvePortfolioQuery(query);
-  return NextResponse.json(reply);
+  const localReply = resolvePortfolioQuery(query);
+  const model = process.env.AI_GATEWAY_MODEL?.trim();
+
+  if (!model || !query) {
+    return NextResponse.json(localReply);
+  }
+
+  try {
+    const { text } = await generateText({
+      model,
+      instructions: SYSTEM_INSTRUCTIONS,
+      prompt: query,
+      maxOutputTokens: 220,
+      temperature: 0.3,
+      timeout: 8000,
+    });
+
+    const trimmed = text.trim();
+    if (!trimmed) {
+      return NextResponse.json(localReply);
+    }
+
+    return NextResponse.json({
+      ...localReply,
+      toolLabel: model,
+      text: trimmed,
+      source: "gateway" as const,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown gateway error";
+    console.warn(`[api/ask] AI Gateway fallback to local engine: ${message}`);
+    return NextResponse.json(localReply);
+  }
 }

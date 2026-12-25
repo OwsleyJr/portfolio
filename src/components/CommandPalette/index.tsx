@@ -4,11 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "../../data/portfolio";
-import {
-  AssistantReply,
-  resolvePortfolioQuery,
-  SUGGESTED_PROMPTS,
-} from "../../lib/assistant";
+import { askPortfolio } from "../../lib/askClient";
+import { AssistantReply, SUGGESTED_PROMPTS } from "../../lib/assistant";
 import AssistantCards from "../Assistant/AssistantCards";
 import { useStreamingReply } from "../Assistant/useStreamingReply";
 import {
@@ -53,6 +50,7 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [reply, setReply] = useState<AssistantReply | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -63,6 +61,7 @@ export default function CommandPalette() {
       setQuery(commandInitialQuery);
       setSelectedIndex(0);
       setReply(null);
+      setIsLoading(false);
       setCopiedNotice(false);
       window.setTimeout(() => {
         inputRef.current?.focus();
@@ -216,11 +215,17 @@ export default function CommandPalette() {
     );
   }, [actions, trimmed]);
 
-  const askAssistant = (promptText: string) => {
+  const askAssistant = async (promptText: string) => {
     const clean = promptText.trim();
-    if (!clean) return;
+    if (!clean || isLoading) return;
     setQuery(clean);
-    setReply(resolvePortfolioQuery(clean));
+    setIsLoading(true);
+    try {
+      const result = await askPortfolio(clean);
+      setReply(result);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Show an explicit "Ask AI" row whenever user types something
@@ -333,7 +338,12 @@ export default function CommandPalette() {
 
             {/* Body */}
             <div className="overflow-y-auto flex-1 p-2">
-              {reply ? (
+              {isLoading && !reply ? (
+                <div className="p-4 flex items-center gap-2 font-mono text-xs text-zinc-500 dark:text-slate-400">
+                  <span className="inline-flex h-2 w-2 rounded-full bg-accent-600 dark:bg-accent-400 animate-pulse" />
+                  <span>Thinking…</span>
+                </div>
+              ) : reply ? (
                 <div className="p-3 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <button
