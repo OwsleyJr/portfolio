@@ -313,7 +313,7 @@ export default function CommandPalette() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask me anything or run a command…"
+                placeholder="Ask me or run a command…"
                 className="flex-1 min-w-0 bg-transparent text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
               />
               {trimmed && reply && (
