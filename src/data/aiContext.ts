@@ -16,6 +16,9 @@ export const personalContext = {
     "I value direct, friendly, low-ego collaboration across engineering, product, and design.",
   ],
   interests: [
+    "Tennis, fitness, and reading.",
+    "Playing guitar.",
+    "Big on travel - I've been to South America, Europe, and Asia, including living in Japan for 3 years.",
     "Self-hosting and smart-home tinkering (Home Assistant, Plex ecosystem).",
     "Exploring AI tooling, developer workflows, and building practical side projects.",
   ],
@@ -25,11 +28,11 @@ export const personalContext = {
       answer:
         "Before becoming a software engineer, I worked in IT (Arlene Segal Designs) and technical support/community management (Technic), then completed Fullstack Academy's software engineering immersive before joining New York Life and later Strike.",
     },
-    // Add more Q&A pairs here anytime:
-    // {
-    //   topic: "Outside of work",
-    //   answer: "...",
-    // },
+    {
+      topic: "Outside of work",
+      answer:
+        "I love tennis, fitness, reading, and playing guitar. I'm also big on travel - I've visited South America, Europe, and Asia, and lived in Japan for 3 years.",
+    },
   ],
 };
 
