@@ -97,7 +97,13 @@ export default function Navbar() {
           {/* Theme toggle */}
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              toggleTheme({
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+              });
+            }}
             aria-label={
               mounted
                 ? theme === "dark"

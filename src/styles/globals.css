@@ -11,7 +11,7 @@
   }
 
   body {
-    @apply text-zinc-900 antialiased selection:bg-accent-600/20 selection:text-zinc-950 transition-colors duration-200;
+    @apply text-zinc-900 antialiased selection:bg-accent-600/20 selection:text-zinc-950;
     background-color: #faf9f6;
     background-image:
       radial-gradient(
@@ -37,6 +37,28 @@
     background-size: 100% 100%, 24px 24px;
     background-repeat: no-repeat, repeat;
   }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 260ms ease, color 260ms ease,
+    border-color 260ms ease, fill 260ms ease, stroke 260ms ease !important;
 }
 
 @layer components {

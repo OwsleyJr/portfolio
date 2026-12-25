@@ -7,14 +7,22 @@ import {
   useEffect,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 export type ThemeMode = "light" | "dark";
 export type ViewMode = "human" | "agent";
+export type ThemeTransitionOrigin = { x: number; y: number };
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (callback: () => void) => {
+    ready: Promise<void>;
+  };
+};
 
 type WorkspaceContextValue = {
   theme: ThemeMode;
   mounted: boolean;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: ThemeTransitionOrigin) => void;
   setTheme: (next: ThemeMode) => void;
   viewMode: ViewMode;
   setViewMode: (next: ViewMode) => void;
@@ -60,9 +68,61 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  }, [setTheme, theme]);
+  const toggleTheme = useCallback(
+    (origin?: ThemeTransitionOrigin) => {
+      const next: ThemeMode = theme === "dark" ? "light" : "dark";
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (prefersReducedMotion) {
+        setTheme(next);
+        return;
+      }
+
+      const doc = document as DocumentWithViewTransition;
+      if (typeof doc.startViewTransition === "function") {
+        const x = origin?.x ?? window.innerWidth / 2;
+        const y = origin?.y ?? 28;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        const transition = doc.startViewTransition(() => {
+          flushSync(() => {
+            setTheme(next);
+          });
+        });
+
+        void transition.ready.then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 420,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        });
+        return;
+      }
+
+      // Fallback for browsers without View Transitions API
+      const root = document.documentElement;
+      root.classList.add("theme-transition");
+      setTheme(next);
+      window.setTimeout(() => {
+        root.classList.remove("theme-transition");
+      }, 280);
+    },
+    [setTheme, theme]
+  );
 
   const setViewMode = useCallback((next: ViewMode) => {
     setViewModeState(next);
