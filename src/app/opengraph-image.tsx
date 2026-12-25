@@ -127,7 +127,7 @@ export default function OpenGraphImage() {
                 backgroundColor: "#f87158",
               }}
             />
-            <span>Ask about Strike, Overseerr, TypeScript projects…</span>
+            <span>Ask me about Strike, my projects, or stack…</span>
           </div>
           <div
             style={{

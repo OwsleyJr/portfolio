@@ -26,11 +26,11 @@ export type AssistantReply = {
 };
 
 export const SUGGESTED_PROMPTS = [
-  "Summarize Brandon",
-  "Experience at Strike & NYL",
-  "Show TypeScript projects",
-  "What's his tech stack?",
-  "How to reach him",
+  "Tell me about yourself",
+  "Your experience at Strike & NYL",
+  "Show me your TypeScript projects",
+  "What's your tech stack?",
+  "How can I reach you?",
 ] as const;
 
 let replyCounter = 0;
@@ -55,17 +55,17 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
   if (!q) {
     return {
       id: makeId("empty"),
-      query: "Summarize Brandon",
+      query: "Tell me about yourself",
       toolLabel: "get_profile_summary",
-      text: `Brandon Cohen (${profile.handle}) is a Software Engineer based in ${profile.location}, currently at Strike helping build better money on Bitcoin after three years as a Senior Software Engineer at New York Life. He focuses on TypeScript, React, and Next.js web applications.`,
+      text: `I'm Brandon Cohen (${profile.handle}), a Software Engineer based in ${profile.location}. I'm currently at Strike helping build better money on Bitcoin, after three years as a Senior Software Engineer at New York Life, focusing on TypeScript, React, and Next.js web apps.`,
       cards: [
         { type: "experience", items: careerHighlights },
         { type: "projects", items: projects.filter((p) => p.featured) },
       ],
       followUps: [
-        "Show TypeScript projects",
-        "What's his tech stack?",
-        "How to reach him",
+        "Show me your TypeScript projects",
+        "What's your tech stack?",
+        "How can I reach you?",
       ],
       source: "local",
     };
@@ -91,9 +91,9 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
           text: project.details,
           cards: [{ type: "projects", items: [project] }],
           followUps: [
-            "Show TypeScript projects",
-            "Experience at Strike & NYL",
-            "How to reach him",
+            "Show me your TypeScript projects",
+            "Your experience at Strike & NYL",
+            "How can I reach you?",
           ],
           source: "local",
         };
@@ -126,19 +126,19 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
 
     let items = careerHighlights;
     let text =
-      "Brandon is currently a Software Engineer at Strike (Oct 2025 – Present), owning consumer web apps across TypeScript, React, and Next.js in an Nx monorepo with Playwright testing. Previously, he spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025), leading multi-phase frontend/full-stack deliveries including Client Switch.";
+      "I'm currently a Software Engineer at Strike (Oct 2025 – Present), owning consumer web apps across TypeScript, React, and Next.js in an Nx monorepo with Playwright testing. Before that, I spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025), leading multi-phase frontend and full-stack deliveries including Client Switch.";
 
     if (asksForResume) {
       text =
-        "Here's a quick summary of Brandon's background: he's currently a Software Engineer at Strike (Oct 2025 – Present) working on consumer web apps in TypeScript, React, and Next.js, and previously spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025). You can view or save a PDF of his full resume below.";
+        "Here's a quick summary of my background: I'm currently a Software Engineer at Strike (Oct 2025 – Present) working on consumer web apps in TypeScript, React, and Next.js, and previously spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025). You can view or save a PDF of my full resume below.";
     } else if (mentionsStrike && !mentionsNyl) {
       items = careerHighlights.filter((c) => c.id === "strike");
       text =
-        "Since October 2025, Brandon has been a Software Engineer at Strike, where he owns consumer web experiences built with TypeScript, React, and Next.js inside an Nx monorepo using pnpm and Playwright for E2E testing.";
+        "Since October 2025, I've been a Software Engineer at Strike, where I own consumer web experiences built with TypeScript, React, and Next.js inside an Nx monorepo using pnpm and Playwright for E2E testing.";
     } else if (mentionsNyl && !mentionsStrike) {
       items = careerHighlights.filter((c) => c.id === "new-york-life");
       text =
-        "From September 2022 to October 2025, Brandon was a Senior Software Engineer at New York Life. He specialized in reusable React, Redux, and MaterialUI code, led multi-phase projects end-to-end, resolved critical production bugs, and built core features like Client Switch.";
+        "From September 2022 to October 2025, I was a Senior Software Engineer at New York Life. I specialized in reusable React, Redux, and MaterialUI code, led multi-phase projects end-to-end, resolved critical production bugs, and built core features like Client Switch.";
     }
 
     const cards: AssistantCard[] = asksForResume
@@ -152,9 +152,9 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       text,
       cards,
       followUps: [
-        "Show TypeScript projects",
-        "What's his tech stack?",
-        "How to reach him",
+        "Show me your TypeScript projects",
+        "What's your tech stack?",
+        "How can I reach you?",
       ],
       source: "local",
     };
@@ -201,8 +201,8 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
 
     const summary =
       label === "all"
-        ? `Here are the ${matched.length} curated projects on ${profile.domain}, led by Overseerr and Sheepdog Theatre.`
-        : `Found ${matched.length} ${label} project${matched.length === 1 ? "" : "s"} matching your query.`;
+        ? `Here are the ${matched.length} projects I've highlighted on ${profile.domain}, led by Overseerr and Sheepdog Theatre.`
+        : `Here are the ${matched.length} ${label} project${matched.length === 1 ? "" : "s"} I've worked on.`;
 
     return {
       id: makeId(query),
@@ -213,7 +213,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       followUps: [
         "Tell me about Overseerr",
         "Tell me about Sheepdog Theatre",
-        "What's his tech stack?",
+        "What's your tech stack?",
       ],
       source: "local",
     };
@@ -238,12 +238,12 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       id: makeId(query),
       query,
       toolLabel: "describe_architecture",
-      text: `This portfolio is built as a Human + Agent hybrid. All UI sections, the Agent Markdown view, /llms.txt, and this assistant read from a single typed data source (src/data/portfolio.ts). Right now the assistant runs a fast deterministic local engine at zero cost — wired cleanly behind /api/ask so live Vercel AI Gateway streaming can be toggled on later.`,
+      text: `I built this site as a Human + Agent hybrid. All UI sections, the Agent Markdown view, /llms.txt, and this AI chat read from a single typed data source (src/data/portfolio.ts), powered by Vercel AI Gateway with an automatic local fallback.`,
       cards: [],
       followUps: [
-        "Summarize Brandon",
-        "Experience at Strike & NYL",
-        "Show TypeScript projects",
+        "Tell me about yourself",
+        "Your experience at Strike & NYL",
+        "Show me your TypeScript projects",
       ],
       source: "local",
     };
@@ -275,13 +275,13 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       query,
       toolLabel: "get_contact_info",
       text: locationFocus
-        ? `Brandon is based in ${profile.city} (${profile.location}). You can reach him anytime via email at ${profile.email}, GitHub (${profile.github.handle}), or LinkedIn.`
-        : `The fastest way to reach Brandon is by email at ${profile.email}. You can also connect on GitHub (${profile.github.handle}) or LinkedIn (${profile.linkedin.handle}).`,
+        ? `I'm based in ${profile.city} (${profile.location}). You can reach me anytime via email at ${profile.email}, GitHub (${profile.github.handle}), or LinkedIn.`
+        : `The fastest way to reach me is by email at ${profile.email}. You can also connect on GitHub (${profile.github.handle}) or LinkedIn (${profile.linkedin.handle}).`,
       cards: [{ type: "contact" }],
       followUps: [
-        "Summarize Brandon",
-        "Experience at Strike & NYL",
-        "Show TypeScript projects",
+        "Tell me about yourself",
+        "Your experience at Strike & NYL",
+        "Show me your TypeScript projects",
       ],
       source: "local",
     };
@@ -317,8 +317,8 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     const highlighted = matchedSkills.map((s) => s.name);
     const text =
       highlighted.length > 0
-        ? `Yes — Brandon works with ${highlighted.join(", ")}. Here's the full stack grouped across languages, frameworks, and cloud platforms.`
-        : "Brandon's core stack centers on TypeScript, React, Next.js, Node.js, Tailwind CSS, PostgreSQL/Prisma, Playwright, and Nx monorepos managed with pnpm, deployed on Vercel, AWS, Supabase, and Firebase.";
+        ? `Yep — I work with ${highlighted.join(", ")}. Here's my full stack across languages, frameworks, and cloud platforms.`
+        : "My core stack centers on TypeScript, React, Next.js, Node.js, Tailwind CSS, PostgreSQL/Prisma, Playwright, and Nx monorepos managed with pnpm, deployed on Vercel, AWS, Supabase, and Firebase.";
 
     return {
       id: makeId(query),
@@ -327,9 +327,9 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       text,
       cards: [{ type: "skills", items: allSkills, highlighted }],
       followUps: [
-        "Show TypeScript projects",
-        "Experience at Strike & NYL",
-        "How to reach him",
+        "Show me your TypeScript projects",
+        "Your experience at Strike & NYL",
+        "How can I reach you?",
       ],
       source: "local",
     };
@@ -342,6 +342,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       "summary",
       "about",
       "who",
+      "yourself",
       "brandon",
       "z3hn",
       "hi",
@@ -357,15 +358,15 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       id: makeId(query),
       query,
       toolLabel: "get_profile_summary",
-      text: `Brandon Cohen (${profile.handle}) is a Software Engineer based in ${profile.location}. He is currently at Strike helping build better money on Bitcoin, after three years as a Senior Software Engineer at New York Life.`,
+      text: `I'm Brandon Cohen (${profile.handle}), a Software Engineer based in ${profile.location}. I'm currently at Strike helping build better money on Bitcoin, after three years as a Senior Software Engineer at New York Life.`,
       cards: [
         { type: "experience", items: careerHighlights },
         { type: "projects", items: projects.filter((p) => p.featured) },
       ],
       followUps: [
-        "What's his tech stack?",
-        "Show TypeScript projects",
-        "How to reach him",
+        "What's your tech stack?",
+        "Show me your TypeScript projects",
+        "How can I reach you?",
       ],
       source: "local",
     };
@@ -376,13 +377,13 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     id: makeId(query),
     query,
     toolLabel: "search_index",
-    text: `I only answer questions grounded in Brandon's indexed portfolio profile (his experience at Strike and New York Life, curated projects, tech stack, and contact details). Try one of the prompts below to explore.`,
+    text: `I only answer questions grounded in my portfolio profile (my work at Strike and New York Life, projects, tech stack, and contact info). Try one of the prompts below to explore.`,
     cards: [],
     followUps: [
-      "Summarize Brandon",
-      "Experience at Strike & NYL",
-      "Show TypeScript projects",
-      "How to reach him",
+      "Tell me about yourself",
+      "Your experience at Strike & NYL",
+      "Show me your TypeScript projects",
+      "How can I reach you?",
     ],
     source: "local",
   };

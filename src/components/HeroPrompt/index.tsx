@@ -80,7 +80,7 @@ export default function HeroPrompt() {
           <div className="flex items-center gap-2 min-w-0 font-mono text-[11px] text-zinc-500 dark:text-slate-400">
             <span className="inline-flex h-2 w-2 rounded-full bg-accent-600 dark:bg-accent-400 shrink-0" />
             <span className="truncate">
-              {profile.handle} assistant · indexed profile
+              brandon (ai) · ask me anything
             </span>
           </div>
           <button
@@ -102,8 +102,8 @@ export default function HeroPrompt() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about Strike, Overseerr, stack…"
-              aria-label="Ask Brandon's portfolio assistant"
+              placeholder="Ask me about Strike, my projects, stack…"
+              aria-label="Ask Brandon (AI)"
               className="flex-1 min-w-0 bg-transparent text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
             />
             <button

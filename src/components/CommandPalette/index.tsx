@@ -313,7 +313,7 @@ export default function CommandPalette() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask AI or run a command…"
+                placeholder="Ask me anything or run a command…"
                 className="flex-1 min-w-0 bg-transparent text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
               />
               {trimmed && reply && (
@@ -407,7 +407,7 @@ export default function CommandPalette() {
                     >
                       <SparklesIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
                       <span className="flex-1 truncate">
-                        Ask AI:{" "}
+                        Ask Brandon (AI):{" "}
                         <span className="font-medium">&ldquo;{query.trim()}&rdquo;</span>
                       </span>
                       <kbd className="font-mono text-[10px] text-zinc-400 dark:text-slate-500">
