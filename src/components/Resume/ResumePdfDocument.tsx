@@ -16,7 +16,6 @@ import {
 
 Font.registerHyphenationCallback((word) => [word]);
 import {
-  careerHighlights,
   openSourceProjects,
   profile,
   resumeEducation,
@@ -396,10 +395,6 @@ function ProjectBadge({ name }: { name: string }) {
 }
 
 export function ResumePdfDocument({ phone }: { phone?: string }) {
-  const summaryByCompany = new Map(
-    careerHighlights.map((c) => [c.company, c.summary])
-  );
-
   const featuredOpenSource = openSourceProjects.filter(
     (p) => p.name === "Sheepdog Theatre" || p.name === "Overseerr"
   );
@@ -489,54 +484,46 @@ export function ResumePdfDocument({ phone }: { phone?: string }) {
             <Text style={styles.mainHeading}>About</Text>
             <View style={styles.aboutRow}>
               <CodeBadge />
-              <Text style={styles.aboutText}>
-                {profile.description} Focused on building clean, reliable consumer
-                web applications end-to-end from architecture through deployment,
-                with a background across enterprise web platforms, open-source
-                software, and self-hosted infrastructure.
-              </Text>
+              <Text style={styles.aboutText}>{profile.resumeAbout}</Text>
             </View>
           </View>
 
           <View style={styles.mainSection}>
             <Text style={styles.mainHeading}>Work Experience</Text>
-            {resumeExperiences.map((exp, idx) => {
-              const fallbackSummary = summaryByCompany.get(exp.company);
-              const bullets =
-                exp.highlights.length > 0
-                  ? exp.highlights
-                  : fallbackSummary
-                    ? [fallbackSummary]
-                    : [];
-
-              return (
-                <View
-                  key={exp.company}
-                  style={
-                    idx === resumeExperiences.length - 1
-                      ? styles.entryLast
-                      : styles.entry
-                  }
-                >
-                  <View style={styles.entryTopRow}>
-                    <CompanyBadge company={exp.company} />
-                    <View style={styles.entryBody}>
-                      <View style={styles.entryHeader}>
-                        <Text style={styles.entryCompany}>{exp.company}</Text>
-                        <Text style={styles.entryDate}>{exp.period}</Text>
-                      </View>
-                      <Text style={styles.entryRole}>{exp.role}</Text>
-                      {bullets.map((item) => (
-                        <View key={item} style={styles.bulletRow}>
-                          <Text style={styles.bulletDot}>•</Text>
-                          <Text style={styles.bulletText}>{item}</Text>
-                        </View>
-                      ))}
+            {resumeExperiences.map((exp, idx) => (
+              <View
+                key={exp.company}
+                style={
+                  idx === resumeExperiences.length - 1
+                    ? styles.entryLast
+                    : styles.entry
+                }
+              >
+                <View style={styles.entryTopRow}>
+                  <CompanyBadge company={exp.company} />
+                  <View style={styles.entryBody}>
+                    <View style={styles.entryHeader}>
+                      <Text style={styles.entryCompany}>{exp.company}</Text>
+                      <Text style={styles.entryDate}>{exp.period}</Text>
                     </View>
+                    <Text
+                      style={[
+                        styles.entryRole,
+                        exp.highlights.length === 0 ? { marginBottom: 0 } : {},
+                      ]}
+                    >
+                      {exp.role}
+                    </Text>
+                    {exp.highlights.map((item) => (
+                      <View key={item} style={styles.bulletRow}>
+                        <Text style={styles.bulletDot}>•</Text>
+                        <Text style={styles.bulletText}>{item}</Text>
+                      </View>
+                    ))}
                   </View>
                 </View>
-              );
-            })}
+              </View>
+            ))}
           </View>
 
           <View style={styles.mainSection}>

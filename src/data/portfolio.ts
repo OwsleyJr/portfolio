@@ -70,6 +70,8 @@ export const profile = {
   strikeUrl: "https://strike.me",
   description:
     "Software Engineer based in South Florida, currently at Strike helping build better money on Bitcoin.",
+  resumeAbout:
+    "I'm a software engineer based in South Florida, currently at Strike. I love building web apps and taking ideas from scratch all the way to production. Outside of work I'm usually tinkering with new tools, running my own Plex server, or contributing to open-source projects like Overseerr.",
 } as const;
 
 export const careerHighlights: CareerHighlight[] = [
