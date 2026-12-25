@@ -2,11 +2,11 @@ import {
   Circle,
   Document,
   Font,
+  Image,
   Line,
   Link,
   Page,
   Path,
-  Polyline,
   Rect,
   StyleSheet,
   Svg,
@@ -23,6 +23,7 @@ import {
   resumeExperiences,
   skillGroups,
 } from "../../data/portfolio";
+import { RESUME_ICONS } from "./resumeIconData";
 
 const ACCENT = "#d94e34";
 const INK = "#09090b";
@@ -185,13 +186,18 @@ const styles = StyleSheet.create({
     marginTop: 1,
     marginBottom: 4,
   },
+  iconSlot: {
+    width: 28,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    marginTop: 1,
+  },
   badge: {
     width: 24,
     height: 24,
     borderRadius: 6,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 1,
   },
   badgeText: {
     fontSize: 8,
@@ -302,21 +308,12 @@ function LinkedInIcon() {
 
 function CodeBadge() {
   return (
-    <View style={[styles.badge, { backgroundColor: "#fef2ee", borderWidth: 1, borderColor: "#f8c4b4" }]}>
-      <Svg width={13} height={13} viewBox="0 0 24 24">
-        <Polyline
-          points="16 18 22 12 16 6"
-          stroke={ACCENT}
-          strokeWidth={2.2}
-          fill="none"
-        />
-        <Polyline
-          points="8 6 2 12 8 18"
-          stroke={ACCENT}
-          strokeWidth={2.2}
-          fill="none"
-        />
-      </Svg>
+    <View style={styles.iconSlot}>
+      {/* eslint-disable-next-line jsx-a11y/alt-text */}
+      <Image
+        src={RESUME_ICONS.aboutTools}
+        style={{ width: 23, height: 24, objectFit: "contain" }}
+      />
     </View>
   );
 }
@@ -324,37 +321,42 @@ function CodeBadge() {
 function CompanyBadge({ company }: { company: string }) {
   if (company === "Strike") {
     return (
-      <View style={[styles.badge, { backgroundColor: "#18181b" }]}>
-        <Svg width={13} height={13} viewBox="0 0 24 24">
-          <Path
-            d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"
-            fill="#f87158"
-          />
-        </Svg>
+      <View style={styles.iconSlot}>
+        <View style={[styles.badge, { backgroundColor: "#18181b" }]}>
+          <Svg width={13} height={13} viewBox="0 0 24 24">
+            <Path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#ffffff" />
+          </Svg>
+        </View>
       </View>
     );
   }
   if (company === "New York Life") {
     return (
-      <View style={[styles.badge, { backgroundColor: "#0079c1" }]}>
-        <Text style={styles.badgeText}>NYL</Text>
+      <View style={styles.iconSlot}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+        <Image
+          src={RESUME_ICONS.newYorkLife}
+          style={{ width: 25, height: 25, objectFit: "contain" }}
+        />
       </View>
     );
   }
   if (company === "Arlene Segal Designs") {
     return (
-      <View style={[styles.badge, { backgroundColor: "#52525b" }]}>
-        <Svg width={12} height={12} viewBox="0 0 24 24">
-          <Rect x="2" y="3" width="20" height="14" rx="2" stroke="#ffffff" strokeWidth={2} fill="none" />
-          <Line x1="8" y1="21" x2="16" y2="21" stroke="#ffffff" strokeWidth={2} />
-          <Line x1="12" y1="17" x2="12" y2="21" stroke="#ffffff" strokeWidth={2} />
-        </Svg>
+      <View style={styles.iconSlot}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+        <Image
+          src={RESUME_ICONS.arleneSegal}
+          style={{ width: 22, height: 28, objectFit: "contain" }}
+        />
       </View>
     );
   }
   return (
-    <View style={[styles.badge, { backgroundColor: "#3f3f46" }]}>
-      <Text style={styles.badgeText}>{company.slice(0, 2).toUpperCase()}</Text>
+    <View style={styles.iconSlot}>
+      <View style={[styles.badge, { backgroundColor: "#3f3f46" }]}>
+        <Text style={styles.badgeText}>{company.slice(0, 2).toUpperCase()}</Text>
+      </View>
     </View>
   );
 }
@@ -362,34 +364,31 @@ function CompanyBadge({ company }: { company: string }) {
 function ProjectBadge({ name }: { name: string }) {
   if (name === "Overseerr") {
     return (
-      <View style={[styles.badge, { backgroundColor: "#4f46e5" }]}>
-        <Svg width={13} height={13} viewBox="0 0 24 24">
-          <Path
-            d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-            fill="#c7d2fe"
-          />
-        </Svg>
+      <View style={styles.iconSlot}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+        <Image
+          src={RESUME_ICONS.overseerr}
+          style={{ width: 24, height: 24, objectFit: "contain" }}
+        />
       </View>
     );
   }
   if (name === "Sheepdog Theatre") {
     return (
-      <View style={[styles.badge, { backgroundColor: "#27272a" }]}>
-        <Svg width={13} height={13} viewBox="0 0 24 24">
-          <Path
-            d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"
-            stroke="#ffffff"
-            strokeWidth={2}
-            fill="none"
-          />
-          <Line x1="13" y1="5" x2="13" y2="19" stroke="#f87158" strokeWidth={2} />
-        </Svg>
+      <View style={styles.iconSlot}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+        <Image
+          src={RESUME_ICONS.sheepdogTheatre}
+          style={{ width: 28, height: 20, objectFit: "contain" }}
+        />
       </View>
     );
   }
   return (
-    <View style={[styles.badge, { backgroundColor: "#3f3f46" }]}>
-      <Text style={styles.badgeText}>{name.slice(0, 2).toUpperCase()}</Text>
+    <View style={styles.iconSlot}>
+      <View style={[styles.badge, { backgroundColor: "#3f3f46" }]}>
+        <Text style={styles.badgeText}>{name.slice(0, 2).toUpperCase()}</Text>
+      </View>
     </View>
   );
 }
