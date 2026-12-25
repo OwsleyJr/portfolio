@@ -1,0 +1,229 @@
+"use client";
+
+import { FormEvent, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { profile } from "../../data/portfolio";
+import {
+  AssistantReply,
+  resolvePortfolioQuery,
+  SUGGESTED_PROMPTS,
+} from "../../lib/assistant";
+import AssistantCards from "../Assistant/AssistantCards";
+import { useStreamingReply } from "../Assistant/useStreamingReply";
+import {
+  ArrowUpIcon,
+  CloseIcon,
+  CommandIcon,
+  SparklesIcon,
+  TerminalIcon,
+} from "../Icons";
+import { useWorkspace } from "../WorkspaceProvider";
+
+async function askPortfolio(prompt: string): Promise<AssistantReply> {
+  if (process.env.NEXT_PUBLIC_USE_API_ASK === "true") {
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: prompt }),
+      });
+      if (res.ok) {
+        return (await res.json()) as AssistantReply;
+      }
+    } catch {
+      // Fall back to local engine if the network call fails
+    }
+  }
+  return resolvePortfolioQuery(prompt);
+}
+
+export default function HeroPrompt() {
+  const { openCommand } = useWorkspace();
+  const [input, setInput] = useState("");
+  const [reply, setReply] = useState<AssistantReply | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const { displayedText, isStreaming, showCards } = useStreamingReply(reply);
+
+  const runQuery = async (raw: string) => {
+    const query = raw.trim();
+    if (!query) return;
+
+    setInput(query);
+    setIsLoading(true);
+    const result = await askPortfolio(query);
+    setReply(result);
+    setIsLoading(false);
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void runQuery(input);
+  };
+
+  const handleClear = () => {
+    setReply(null);
+    setInput("");
+    inputRef.current?.focus();
+  };
+
+  return (
+    <section className="pt-14 pb-12 sm:pt-20 sm:pb-16">
+      <div className="space-y-4">
+        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-5xl">
+          Hi, I&apos;m Brandon.
+        </h1>
+        <div className="space-y-1.5 text-lg sm:text-xl text-zinc-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+          <p>I am a Software Engineer based out of South Florida 🌴</p>
+          <p>
+            I work on an open-source project called{" "}
+            <a
+              href={profile.overseerrUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-zinc-900 dark:text-slate-100 underline decoration-accent-600/50 dark:decoration-accent-400/50 underline-offset-4 hover:decoration-accent-600 dark:hover:decoration-accent-400 hover:text-accent-600 dark:hover:text-accent-400"
+            >
+              Overseerr
+            </a>{" "}
+            in my free time.
+          </p>
+        </div>
+      </div>
+
+      {/* Inline AI workspace prompt card */}
+      <div className="mt-9 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] shadow-sm shadow-stone-900/5 dark:shadow-black/30 overflow-hidden">
+        {/* Status bar */}
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-stone-200/80 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/40">
+          <div className="flex items-center gap-2 min-w-0 font-mono text-[11px] text-zinc-500 dark:text-slate-400">
+            <span className="inline-flex h-2 w-2 rounded-full bg-accent-600 dark:bg-accent-400 shrink-0" />
+            <span className="truncate">
+              {profile.handle} assistant · indexed profile
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => openCommand("")}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-stone-200 dark:border-slate-700/80 bg-white dark:bg-[#0f1117] px-2 py-0.5 font-mono text-[10px] text-zinc-500 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors cursor-pointer shrink-0"
+          >
+            <CommandIcon className="w-3 h-3" />
+            <span>K for commands</span>
+          </button>
+        </div>
+
+        {/* Prompt form */}
+        <form onSubmit={handleSubmit} className="p-3 sm:p-4">
+          <div className="flex items-center gap-2 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/80 dark:bg-[#0f1117] px-3 py-2 focus-within:border-accent-600/60 dark:focus-within:border-accent-400/60 focus-within:ring-2 focus-within:ring-accent-600/10 dark:focus-within:ring-accent-400/10 transition-all">
+            <SparklesIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about Strike, Overseerr, stack…"
+              aria-label="Ask Brandon's portfolio assistant"
+              className="flex-1 min-w-0 bg-transparent text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || isLoading}
+              aria-label="Send prompt"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-400 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowUpIcon className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Suggested chips */}
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {SUGGESTED_PROMPTS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => void runQuery(chip)}
+                className="rounded-full border border-stone-200 dark:border-slate-800 bg-stone-50 hover:bg-stone-100 hover:border-accent-600/40 dark:bg-slate-900/70 dark:hover:bg-slate-800 dark:hover:border-accent-400/40 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        </form>
+
+        {/* Expandable reply tray */}
+        <AnimatePresence initial={false}>
+          {reply && (
+            <motion.div
+              key={reply.id}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="overflow-hidden border-t border-stone-200/80 dark:border-slate-800/80 bg-white dark:bg-[#151821]"
+            >
+              <div className="p-4 sm:p-5 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="inline-flex items-center gap-1.5 rounded-md bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-800 px-2 py-0.5 font-mono text-[11px] text-zinc-500 dark:text-slate-400">
+                      <TerminalIcon className="w-3 h-3 text-accent-600 dark:text-accent-400 shrink-0" />
+                      <span className="truncate">{reply.toolLabel}</span>
+                    </div>
+                    <p className="text-xs text-zinc-500 dark:text-slate-400 truncate">
+                      Prompt: &ldquo;{reply.query}&rdquo;
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    aria-label="Clear assistant reply"
+                    className="inline-flex items-center gap-1 rounded-md border border-stone-200 dark:border-slate-800 px-2 py-1 font-mono text-[11px] text-zinc-500 hover:text-zinc-900 hover:bg-stone-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                  >
+                    <CloseIcon className="w-3 h-3" />
+                    <span>Clear</span>
+                  </button>
+                </div>
+
+                <p className="text-sm sm:text-[15px] leading-relaxed text-zinc-800 dark:text-slate-200">
+                  {displayedText}
+                  {isStreaming && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-block w-1.5 h-4 ml-1 align-middle bg-accent-600 dark:bg-accent-400 animate-pulse"
+                    />
+                  )}
+                </p>
+
+                {showCards && reply.cards.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <AssistantCards cards={reply.cards} />
+                  </motion.div>
+                )}
+
+                {showCards && reply.followUps.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-stone-200/70 dark:border-slate-800/70">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400 dark:text-slate-500 mr-1">
+                      Follow-up
+                    </span>
+                    {reply.followUps.map((next) => (
+                      <button
+                        key={next}
+                        type="button"
+                        onClick={() => void runQuery(next)}
+                        className="rounded-full border border-stone-200 dark:border-slate-800 hover:border-accent-600/40 dark:hover:border-accent-400/40 bg-stone-50 dark:bg-slate-900/60 px-2.5 py-1 text-xs text-zinc-600 hover:text-accent-600 dark:text-slate-300 dark:hover:text-accent-400 transition-colors cursor-pointer"
+                      >
+                        {next}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}

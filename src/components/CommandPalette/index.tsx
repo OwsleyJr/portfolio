@@ -1,0 +1,488 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { profile } from "../../data/portfolio";
+import {
+  AssistantReply,
+  resolvePortfolioQuery,
+  SUGGESTED_PROMPTS,
+} from "../../lib/assistant";
+import AssistantCards from "../Assistant/AssistantCards";
+import { useStreamingReply } from "../Assistant/useStreamingReply";
+import {
+  ArrowUpIcon,
+  CloseIcon,
+  ContactIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  MoonIcon,
+  ProjectsIcon,
+  SearchIcon,
+  SkillsIcon,
+  SparklesIcon,
+  SunIcon,
+  TerminalIcon,
+} from "../Icons";
+import { useWorkspace } from "../WorkspaceProvider";
+
+type CommandAction = {
+  id: string;
+  label: string;
+  group: "Navigate" | "Actions" | "Links";
+  keywords: string;
+  icon: React.ReactNode;
+  run: () => void;
+};
+
+export default function CommandPalette() {
+  const router = useRouter();
+  const {
+    theme,
+    toggleTheme,
+    viewMode,
+    setViewMode,
+    commandOpen,
+    commandInitialQuery,
+    closeCommand,
+  } = useWorkspace();
+
+  const [query, setQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [reply, setReply] = useState<AssistantReply | null>(null);
+  const [copiedNotice, setCopiedNotice] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const { displayedText, isStreaming, showCards } = useStreamingReply(reply);
+
+  useEffect(() => {
+    if (commandOpen) {
+      setQuery(commandInitialQuery);
+      setSelectedIndex(0);
+      setReply(null);
+      setCopiedNotice(false);
+      window.setTimeout(() => {
+        inputRef.current?.focus();
+      }, 20);
+    }
+  }, [commandOpen, commandInitialQuery]);
+
+  useEffect(() => {
+    if (!commandOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [commandOpen]);
+
+  const jumpToSection = (sectionId: string) => {
+    setViewMode("human");
+    closeCommand();
+    if (window.location.pathname !== "/") {
+      router.push(`/#${sectionId}`);
+      return;
+    }
+    window.setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+    }, 30);
+  };
+
+  const actions = useMemo<CommandAction[]>(
+    () => [
+      {
+        id: "nav-projects",
+        label: "Jump to Projects",
+        group: "Navigate",
+        keywords: "work apps overseerr sheepdog sweatdeck",
+        icon: <ProjectsIcon className="w-4 h-4" />,
+        run: () => jumpToSection("projects"),
+      },
+      {
+        id: "nav-skills",
+        label: "Jump to Skills",
+        group: "Navigate",
+        keywords: "stack tech languages tools typescript react",
+        icon: <SkillsIcon className="w-4 h-4" />,
+        run: () => jumpToSection("skills"),
+      },
+      {
+        id: "nav-contact",
+        label: "Jump to Contact",
+        group: "Navigate",
+        keywords: "email reach connect hire",
+        icon: <ContactIcon className="w-4 h-4" />,
+        run: () => jumpToSection("contact"),
+      },
+      {
+        id: "act-copy-email",
+        label: copiedNotice ? "Copied brandon@z3hn.dev!" : "Copy email address",
+        group: "Actions",
+        keywords: "mail clipboard brandon@z3hn.dev",
+        icon: <CopyIcon className="w-4 h-4" />,
+        run: () => {
+          void navigator.clipboard?.writeText(profile.email).catch(() => {});
+          setCopiedNotice(true);
+          window.setTimeout(() => {
+            setCopiedNotice(false);
+            closeCommand();
+          }, 600);
+        },
+      },
+      {
+        id: "act-view-mode",
+        label:
+          viewMode === "human"
+            ? "Switch to Agent view (llms.txt)"
+            : "Switch to Human view",
+        group: "Actions",
+        keywords: "markdown agent human mode toggle llms.txt",
+        icon: <TerminalIcon className="w-4 h-4" />,
+        run: () => {
+          setViewMode(viewMode === "human" ? "agent" : "human");
+          if (window.location.pathname !== "/") {
+            router.push(viewMode === "human" ? "/?view=agent" : "/");
+          }
+          closeCommand();
+        },
+      },
+      {
+        id: "act-theme",
+        label:
+          theme === "dark" ? "Switch to Light theme" : "Switch to Dark theme",
+        group: "Actions",
+        keywords: "dark light mode theme appearance color",
+        icon:
+          theme === "dark" ? (
+            <SunIcon className="w-4 h-4" />
+          ) : (
+            <MoonIcon className="w-4 h-4" />
+          ),
+        run: () => {
+          toggleTheme();
+          closeCommand();
+        },
+      },
+      {
+        id: "link-github",
+        label: `Open GitHub (${profile.github.handle})`,
+        group: "Links",
+        keywords: "code repos open source",
+        icon: <GitHubIcon className="w-4 h-4" />,
+        run: () => {
+          window.open(profile.github.url, "_blank", "noopener,noreferrer");
+          closeCommand();
+        },
+      },
+      {
+        id: "link-linkedin",
+        label: `Open LinkedIn (${profile.linkedin.handle})`,
+        group: "Links",
+        keywords: "social profile career",
+        icon: <LinkedInIcon className="w-4 h-4" />,
+        run: () => {
+          window.open(profile.linkedin.url, "_blank", "noopener,noreferrer");
+          closeCommand();
+        },
+      },
+      {
+        id: "link-llms",
+        label: "Open raw /llms.txt",
+        group: "Links",
+        keywords: "markdown plain text agent spec",
+        icon: <ExternalLinkIcon className="w-4 h-4" />,
+        run: () => {
+          window.open("/llms.txt", "_blank", "noopener,noreferrer");
+          closeCommand();
+        },
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [theme, viewMode, copiedNotice]
+  );
+
+  const trimmed = query.trim().toLowerCase();
+
+  const filteredActions = useMemo(() => {
+    if (!trimmed) return actions;
+    return actions.filter(
+      (a) =>
+        a.label.toLowerCase().includes(trimmed) ||
+        a.keywords.toLowerCase().includes(trimmed) ||
+        a.group.toLowerCase().includes(trimmed)
+    );
+  }, [actions, trimmed]);
+
+  const askAssistant = (promptText: string) => {
+    const clean = promptText.trim();
+    if (!clean) return;
+    setQuery(clean);
+    setReply(resolvePortfolioQuery(clean));
+  };
+
+  // Show an explicit "Ask AI" row whenever user types something
+  const totalItems = trimmed ? filteredActions.length + 1 : filteredActions.length;
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [trimmed]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (reply) {
+        setReply(null);
+      } else {
+        closeCommand();
+      }
+      return;
+    }
+
+    if (reply) {
+      if (e.key === "Enter" && query.trim()) {
+        e.preventDefault();
+        askAssistant(query);
+      }
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev + 1) % Math.max(1, totalItems));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex(
+        (prev) => (prev - 1 + Math.max(1, totalItems)) % Math.max(1, totalItems)
+      );
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (trimmed && selectedIndex === 0) {
+        askAssistant(query);
+        return;
+      }
+      const actionIdx = trimmed ? selectedIndex - 1 : selectedIndex;
+      const target = filteredActions[actionIdx];
+      if (target) {
+        target.run();
+      } else if (trimmed) {
+        askAssistant(query);
+      }
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {commandOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command palette and AI assistant"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          onClick={closeCommand}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/40 dark:bg-black/65 backdrop-blur-sm px-4 pt-[12vh] pb-8"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] shadow-2xl shadow-zinc-950/20 dark:shadow-black/60 overflow-hidden flex flex-col max-h-[76vh]"
+          >
+            {/* Input row */}
+            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-stone-200 dark:border-slate-800">
+              {reply ? (
+                <SparklesIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
+              ) : (
+                <SearchIcon className="w-4 h-4 text-zinc-400 dark:text-slate-500 shrink-0" />
+              )}
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask AI or run a command…"
+                className="flex-1 min-w-0 bg-transparent text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
+              />
+              {trimmed && reply && (
+                <button
+                  type="button"
+                  onClick={() => askAssistant(query)}
+                  aria-label="Ask follow-up question"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-accent-600 dark:bg-accent-500 text-white cursor-pointer shrink-0"
+                >
+                  <ArrowUpIcon className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={closeCommand}
+                aria-label="Close command palette"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-stone-100 dark:text-slate-500 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              >
+                <CloseIcon className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="overflow-y-auto flex-1 p-2">
+              {reply ? (
+                <div className="p-3 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReply(null);
+                        setQuery("");
+                        inputRef.current?.focus();
+                      }}
+                      className="font-mono text-xs text-zinc-500 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
+                    >
+                      ← Back to commands
+                    </button>
+                    <span className="inline-flex items-center gap-1 rounded bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:text-slate-400">
+                      <TerminalIcon className="w-3 h-3 text-accent-600 dark:text-accent-400" />
+                      {reply.toolLabel}
+                    </span>
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-zinc-800 dark:text-slate-200">
+                    {displayedText}
+                    {isStreaming && (
+                      <span
+                        aria-hidden="true"
+                        className="inline-block w-1.5 h-4 ml-1 align-middle bg-accent-600 dark:bg-accent-400 animate-pulse"
+                      />
+                    )}
+                  </p>
+
+                  {showCards && reply.cards.length > 0 && (
+                    <AssistantCards cards={reply.cards} compact />
+                  )}
+
+                  {showCards && reply.followUps.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-stone-200/80 dark:border-slate-800/80">
+                      {reply.followUps.map((next) => (
+                        <button
+                          key={next}
+                          type="button"
+                          onClick={() => askAssistant(next)}
+                          className="rounded-full border border-stone-200 dark:border-slate-800 hover:border-accent-600/40 dark:hover:border-accent-400/40 bg-stone-50 dark:bg-slate-900/60 px-2.5 py-1 text-xs text-zinc-600 hover:text-accent-600 dark:text-slate-300 dark:hover:text-accent-400 transition-colors cursor-pointer"
+                        >
+                          {next}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {/* Ask AI primary action when typing */}
+                  {trimmed && (
+                    <button
+                      type="button"
+                      onClick={() => askAssistant(query)}
+                      className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors cursor-pointer ${
+                        selectedIndex === 0
+                          ? "bg-accent-600/10 text-accent-700 dark:bg-accent-400/10 dark:text-accent-300"
+                          : "text-zinc-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800/70"
+                      }`}
+                    >
+                      <SparklesIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
+                      <span className="flex-1 truncate">
+                        Ask AI:{" "}
+                        <span className="font-medium">&ldquo;{query.trim()}&rdquo;</span>
+                      </span>
+                      <kbd className="font-mono text-[10px] text-zinc-400 dark:text-slate-500">
+                        ↵
+                      </kbd>
+                    </button>
+                  )}
+
+                  {/* Quick prompts when empty */}
+                  {!trimmed && (
+                    <div className="px-2 pt-1 pb-2 border-b border-stone-200/70 dark:border-slate-800/70">
+                      <p className="mb-2 px-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+                        Quick questions
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {SUGGESTED_PROMPTS.slice(0, 4).map((prompt) => (
+                          <button
+                            key={prompt}
+                            type="button"
+                            onClick={() => askAssistant(prompt)}
+                            className="inline-flex items-center gap-1 rounded-full border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/60 hover:border-accent-600/40 dark:hover:border-accent-400/40 px-2.5 py-1 text-xs text-zinc-600 hover:text-zinc-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
+                          >
+                            <SparklesIcon className="w-3 h-3 text-accent-600 dark:text-accent-400" />
+                            <span>{prompt}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Commands list */}
+                  {filteredActions.length > 0 && (
+                    <div className="space-y-0.5 pt-1">
+                      <p className="px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+                        Commands
+                      </p>
+                      {filteredActions.map((action, idx) => {
+                        const listIdx = trimmed ? idx + 1 : idx;
+                        const active = selectedIndex === listIdx;
+                        return (
+                          <button
+                            key={action.id}
+                            type="button"
+                            onMouseEnter={() => setSelectedIndex(listIdx)}
+                            onClick={action.run}
+                            className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
+                              active
+                                ? "bg-stone-100 dark:bg-slate-800/80 text-zinc-950 dark:text-white"
+                                : "text-zinc-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/60"
+                            }`}
+                          >
+                            <span
+                              className={
+                                active
+                                  ? "text-accent-600 dark:text-accent-400"
+                                  : "text-zinc-400 dark:text-slate-500"
+                              }
+                            >
+                              {action.icon}
+                            </span>
+                            <span className="flex-1 truncate">{action.label}</span>
+                            <span className="font-mono text-[10px] text-zinc-400 dark:text-slate-500">
+                              {action.group}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Footer hints */}
+            <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-stone-200/80 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/40 font-mono text-[10px] text-zinc-500 dark:text-slate-500">
+              <div className="flex items-center gap-3">
+                <span>↑↓ navigate</span>
+                <span>↵ select</span>
+                <span>esc close</span>
+              </div>
+              <span>{profile.domain}</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

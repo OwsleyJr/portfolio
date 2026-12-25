@@ -1,12 +1,15 @@
 module.exports = {
-  content: ["./src/components/**/*.{ts,tsx}", "./src/app/**/*.{ts,tsx}"],
+  darkMode: "class",
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         accent: {
           300: "#fca590",
           400: "#f87158",
-          500: "#ef573d",
+          500: "#e05238",
+          600: "#d94e34",
+          700: "#b83b24",
         },
       },
       fontFamily: {

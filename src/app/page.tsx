@@ -1,5 +1,5 @@
-import About from "../components/About";
+import PortfolioCanvas from "../components/PortfolioCanvas";
 
 export default function Page() {
-  return <About />;
+  return <PortfolioCanvas />;
 }
