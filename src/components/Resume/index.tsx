@@ -4,7 +4,6 @@ import {
   resumeEducation,
   resumeExperiences,
 } from "../../data/portfolio";
-import PrintButton from "./PrintButton";
 
 export default function Resume() {
   return (
@@ -27,7 +26,27 @@ export default function Resume() {
             </a>
           </div>
         </div>
-        <PrintButton />
+        <a
+          href="/Brandon_Cohen_Resume.pdf"
+          download="Brandon_Cohen_Resume.pdf"
+          className="print:hidden inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-medium rounded-md bg-stone-100 hover:bg-stone-200 text-zinc-800 border border-stone-300 hover:border-accent-600/40 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:border-accent-400/40 transition-colors cursor-pointer w-fit"
+        >
+          <svg
+            className="w-4 h-4 text-accent-600 dark:text-accent-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download PDF
+        </a>
       </header>
 
       <section className="mt-10">

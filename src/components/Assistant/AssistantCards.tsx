@@ -196,10 +196,10 @@ export default function AssistantCards({
             >
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">
-                  View &amp; Print Resume
+                  View &amp; Download Resume
                 </p>
                 <p className="font-mono text-[11px] text-zinc-500 dark:text-slate-400 truncate">
-                  {profile.domain}/resume · Print / Save PDF ready
+                  {profile.domain}/resume · Download 1-page PDF
                 </p>
               </div>
               <ArrowUpRightIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
