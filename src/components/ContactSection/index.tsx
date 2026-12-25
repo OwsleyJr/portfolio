@@ -32,7 +32,7 @@ export default function ContactSection() {
             href={`mailto:${profile.email}`}
             className="group flex items-center gap-3.5 min-w-0"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent-600/20 dark:border-accent-400/20 bg-accent-600/10 dark:bg-accent-400/10 text-accent-600 dark:text-accent-400 shrink-0">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-700 dark:text-slate-200 group-hover:border-accent-600/30 group-hover:text-accent-600 dark:group-hover:border-accent-400/30 dark:group-hover:text-accent-400 transition-colors shrink-0">
               <ContactIcon className="w-5 h-5" />
             </span>
             <div className="min-w-0">

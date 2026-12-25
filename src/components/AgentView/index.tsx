@@ -164,10 +164,10 @@ export default function AgentView() {
             <button
               type="button"
               onClick={handleCopy}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
                 copied
                   ? "bg-accent-600/10 text-accent-700 border-accent-600/30 dark:bg-accent-400/10 dark:text-accent-300 dark:border-accent-400/30"
-                  : "bg-white dark:bg-[#0f1117] text-zinc-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:border-accent-600/40 dark:hover:border-accent-400/40"
+                  : "bg-white dark:bg-[#0f1117] text-zinc-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:text-accent-600 hover:border-accent-600/30 hover:bg-accent-600/10 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10"
               }`}
             >
               {copied ? (
@@ -186,7 +186,7 @@ export default function AgentView() {
               href="/llms.txt"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0f1117] px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:text-slate-200 hover:border-accent-600/40 dark:hover:border-accent-400/40 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0f1117] px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:text-slate-200 hover:text-accent-600 hover:border-accent-600/30 hover:bg-accent-600/10 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10 transition-colors"
             >
               <span>Raw</span>
               <ArrowUpRightIcon className="w-3 h-3" />

@@ -156,7 +156,7 @@ export default function AssistantCards({
                   href={`mailto:${profile.email}`}
                   className="inline-flex items-center gap-2.5 min-w-0 text-sm font-medium text-zinc-900 dark:text-slate-100 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
                 >
-                  <ContactIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
+                  <ContactIcon className="w-4 h-4 shrink-0" />
                   <span className="truncate font-mono text-xs sm:text-sm">
                     {profile.email}
                   </span>
