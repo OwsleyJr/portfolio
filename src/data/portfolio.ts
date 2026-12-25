@@ -60,9 +60,9 @@ export const profile = {
     handle: "in/cohbrandon",
   },
   headline: "I am a Software Engineer based out of South Florida",
-  overseerrUrl: "https://github.com/sct/overseerr",
+  strikeUrl: "https://strike.me",
   description:
-    "Software Engineer based in South Florida building consumer web applications with TypeScript, React, Next.js, and Node.js, and contributing to open-source.",
+    "Software Engineer based in South Florida, currently at Strike helping build better money on Bitcoin.",
 } as const;
 
 export const careerHighlights: CareerHighlight[] = [
@@ -176,7 +176,7 @@ export const projects: Project[] = [
     description:
       "Free and open-source software application for managing requests and media discovery for your Plex library.",
     details:
-      "Overseerr is an open-source media request and discovery tool for Plex ecosystems built with TypeScript, Next.js, Node.js, Tailwind CSS, and Express. Brandon contributes to it in his free time.",
+      "Overseerr is an open-source media request and discovery tool for Plex ecosystems built with TypeScript, Next.js, Node.js, Tailwind CSS, and Express. Brandon has contributed to the project as an open-source contributor.",
     techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS", "Express"],
     categories: ["Open Source", "Full-Stack", "TypeScript"],
     date: "Aug 2020",
@@ -307,7 +307,7 @@ export function generateLlmsTxt(): string {
     "",
     "## About",
     "",
-    `${profile.name} is a Software Engineer based in ${profile.location}. In his free time he contributes to the open-source project Overseerr (${profile.overseerrUrl}).`,
+    `${profile.name} is a Software Engineer based in ${profile.location}. Currently at Strike (${profile.strikeUrl}), helping build better money on Bitcoin.`,
     "",
     "## Experience",
     "",

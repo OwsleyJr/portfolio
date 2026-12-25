@@ -77,16 +77,16 @@ export default function HeroPrompt() {
         <div className="space-y-1.5 text-lg sm:text-xl text-zinc-600 dark:text-slate-300 leading-relaxed max-w-2xl">
           <p>I am a Software Engineer based out of South Florida 🌴</p>
           <p>
-            I work on an open-source project called{" "}
+            Currently at{" "}
             <a
-              href={profile.overseerrUrl}
+              href={profile.strikeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-zinc-900 dark:text-slate-100 underline decoration-accent-600/50 dark:decoration-accent-400/50 underline-offset-4 hover:decoration-accent-600 dark:hover:decoration-accent-400 hover:text-accent-600 dark:hover:text-accent-400"
             >
-              Overseerr
-            </a>{" "}
-            in my free time.
+              Strike
+            </a>
+            , helping build better money on Bitcoin.
           </p>
         </div>
       </div>

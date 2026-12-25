@@ -56,7 +56,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       id: makeId("empty"),
       query: "Summarize Brandon",
       toolLabel: "get_profile_summary",
-      text: `Brandon Cohen (${profile.handle}) is a Software Engineer based in ${profile.location}, currently at Strike after three years as a Senior Software Engineer at New York Life. He focuses on TypeScript, React, and Next.js web applications and contributes to Overseerr.`,
+      text: `Brandon Cohen (${profile.handle}) is a Software Engineer based in ${profile.location}, currently at Strike helping build better money on Bitcoin after three years as a Senior Software Engineer at New York Life. He focuses on TypeScript, React, and Next.js web applications.`,
       cards: [
         { type: "experience", items: careerHighlights },
         { type: "projects", items: projects.filter((p) => p.featured) },
@@ -348,7 +348,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       id: makeId(query),
       query,
       toolLabel: "get_profile_summary",
-      text: `Brandon Cohen (${profile.handle}) is a Software Engineer based in ${profile.location}. He currently owns consumer web applications at Strike after three years as a Senior Software Engineer at New York Life, and contributes to Overseerr in his free time.`,
+      text: `Brandon Cohen (${profile.handle}) is a Software Engineer based in ${profile.location}. He is currently at Strike helping build better money on Bitcoin, after three years as a Senior Software Engineer at New York Life.`,
       cards: [
         { type: "experience", items: careerHighlights },
         { type: "projects", items: projects.filter((p) => p.featured) },

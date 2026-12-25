@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | Brandon Cohen",
   },
   description:
-    "Portfolio of Brandon Cohen (z3hn), a Software Engineer based in South Florida building consumer web applications with TypeScript, React, Next.js, and Node.js.",
+    "Portfolio of Brandon Cohen (z3hn), a Software Engineer based in South Florida, currently at Strike helping build better money on Bitcoin.",
   authors: [{ name: "Brandon Cohen", url: "https://z3hn.dev" }],
   creator: "Brandon Cohen",
   alternates: {
@@ -34,13 +34,13 @@ export const metadata: Metadata = {
     siteName: "z3hn.dev",
     title: "Brandon Cohen | Software Engineer",
     description:
-      "Software Engineer based in South Florida building consumer web applications and contributing to open-source.",
+      "Software Engineer based in South Florida, currently at Strike helping build better money on Bitcoin.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Brandon Cohen | Software Engineer",
     description:
-      "Software Engineer based in South Florida building consumer web applications and contributing to open-source.",
+      "Software Engineer based in South Florida, currently at Strike helping build better money on Bitcoin.",
   },
 };
 
