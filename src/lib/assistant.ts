@@ -317,8 +317,8 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     const highlighted = matchedSkills.map((s) => s.name);
     const text =
       highlighted.length > 0
-        ? `Yep — I work with ${highlighted.join(", ")}. Here's my full stack across languages, frameworks, and cloud platforms.`
-        : "My core stack centers on TypeScript, React, Next.js, Node.js, Tailwind CSS, PostgreSQL/Prisma, Playwright, and Nx monorepos managed with pnpm, deployed on Vercel, AWS, Supabase, and Firebase.";
+        ? `Yep, I work with ${highlighted.join(", ")}. Here's the rest of my stack too.`
+        : "My core stack is mostly TypeScript, React, Next.js, Node.js, Tailwind CSS, PostgreSQL/Prisma, Playwright, and Nx monorepos with pnpm, deployed on Vercel, AWS, Supabase, and Firebase.";
 
     return {
       id: makeId(query),
