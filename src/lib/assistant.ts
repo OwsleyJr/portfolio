@@ -12,7 +12,8 @@ export type AssistantCard =
   | { type: "projects"; items: Project[] }
   | { type: "experience"; items: CareerHighlight[] }
   | { type: "skills"; items: SkillMeta[]; highlighted: string[] }
-  | { type: "contact" };
+  | { type: "contact" }
+  | { type: "resume" };
 
 export type AssistantReply = {
   id: string;
@@ -119,6 +120,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       "client switch",
     ])
   ) {
+    const asksForResume = hasAny(q, ["resume", "cv"]);
     const mentionsStrike = q.includes("strike");
     const mentionsNyl = hasAny(q, ["new york life", "nyl", "client switch"]);
 
@@ -126,7 +128,10 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     let text =
       "Brandon is currently a Software Engineer at Strike (Oct 2025 – Present), owning consumer web apps across TypeScript, React, and Next.js in an Nx monorepo with Playwright testing. Previously, he spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025), leading multi-phase frontend/full-stack deliveries including Client Switch.";
 
-    if (mentionsStrike && !mentionsNyl) {
+    if (asksForResume) {
+      text =
+        "Here's a quick summary of Brandon's background: he's currently a Software Engineer at Strike (Oct 2025 – Present) working on consumer web apps in TypeScript, React, and Next.js, and previously spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025). You can view or save a PDF of his full resume below.";
+    } else if (mentionsStrike && !mentionsNyl) {
       items = careerHighlights.filter((c) => c.id === "strike");
       text =
         "Since October 2025, Brandon has been a Software Engineer at Strike, where he owns consumer web experiences built with TypeScript, React, and Next.js inside an Nx monorepo using pnpm and Playwright for E2E testing.";
@@ -136,12 +141,16 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
         "From September 2022 to October 2025, Brandon was a Senior Software Engineer at New York Life. He specialized in reusable React, Redux, and MaterialUI code, led multi-phase projects end-to-end, resolved critical production bugs, and built core features like Client Switch.";
     }
 
+    const cards: AssistantCard[] = asksForResume
+      ? [{ type: "resume" }, { type: "experience", items }]
+      : [{ type: "experience", items }];
+
     return {
       id: makeId(query),
       query,
-      toolLabel: "lookup_experience",
+      toolLabel: asksForResume ? "get_resume" : "lookup_experience",
       text,
-      cards: [{ type: "experience", items }],
+      cards,
       followUps: [
         "Show TypeScript projects",
         "What's his tech stack?",

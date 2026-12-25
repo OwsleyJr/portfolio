@@ -363,7 +363,7 @@ export default function CommandPalette() {
                     </span>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-zinc-800 dark:text-slate-200">
+                  <p className="text-sm leading-relaxed text-zinc-800 dark:text-slate-200 whitespace-pre-line">
                     {displayedText}
                     {isStreaming && (
                       <span

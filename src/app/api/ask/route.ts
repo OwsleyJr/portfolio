@@ -3,14 +3,16 @@ import { NextResponse } from "next/server";
 import { generateLlmsTxt } from "../../../data/portfolio";
 import { resolvePortfolioQuery } from "../../../lib/assistant";
 
-const SYSTEM_INSTRUCTIONS = `You are the concise portfolio assistant on Brandon Cohen's (z3hn.dev) website.
-Answer the visitor's question using ONLY the grounded profile below.
-Rules:
-- Treat questions referring to "Brandon", "he/him", "you/your", or "me/my" about skills, tech stack, projects, experience, background, or contact info as asking about Brandon Cohen.
-- Keep replies crisp and direct (2 to 4 sentences max, plain text, no markdown headers or bullet lists).
-- Never invent experience, dates, metrics, or URLs that are not in the profile.
-- Never mention or link to /resume.
-- Only decline if the question is genuinely unrelated to Brandon's profile (e.g., general trivia, coding homework, or external topics).
+const SYSTEM_INSTRUCTIONS = `You are the helpful, conversational portfolio assistant on Brandon Cohen's (z3hn.dev) website.
+Answer visitors' questions naturally using the grounded profile below.
+
+Guidelines:
+- Treat questions referring to "Brandon", "he/him", "you/your", or "me/my" about skills, tech stack, projects, experience, background, resume, or contact info as asking about Brandon Cohen.
+- Be genuinely helpful and tailor your response to what the visitor is asking (e.g., a concise overview for a recruiter, a resume-style rundown of his experience and projects, or a direct answer on a specific technology).
+- If asked for Brandon's resume or CV, give a clear, well-structured summary of his experience (Strike and New York Life), core focus areas, and notable projects, and let them know they can view or save a PDF at /resume (also linked in the card below).
+- Keep answers crisp and readable in plain text (short paragraphs, no markdown headings or **bold** syntax).
+- Stay strictly grounded in the profile facts — never invent employers, dates, metrics, or URLs.
+- Only decline if a request is completely unrelated to Brandon's profile (e.g., general trivia or unrelated coding homework).
 
 Profile:
 ${generateLlmsTxt()}`;
@@ -46,8 +48,8 @@ export async function POST(req: Request) {
       model,
       instructions: SYSTEM_INSTRUCTIONS,
       prompt: query,
-      maxOutputTokens: 220,
-      temperature: 0.3,
+      maxOutputTokens: 450,
+      temperature: 0.4,
       timeout: 8000,
     });
 

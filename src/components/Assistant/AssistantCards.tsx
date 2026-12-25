@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { profile } from "../../data/portfolio";
 import { AssistantCard } from "../../lib/assistant";
 import CopyEmailButton from "../Contact/CopyEmailButton";
@@ -183,6 +184,26 @@ export default function AssistantCards({
                 </a>
               </div>
             </div>
+          );
+        }
+
+        if (card.type === "resume") {
+          return (
+            <Link
+              key={`resume-${cardIdx}`}
+              href="/resume"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-accent-600/30 dark:border-accent-400/30 bg-accent-600/5 dark:bg-accent-400/5 hover:border-accent-600/60 dark:hover:border-accent-400/60 px-4 py-3 transition-colors"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">
+                  View &amp; Print Resume
+                </p>
+                <p className="font-mono text-[11px] text-zinc-500 dark:text-slate-400 truncate">
+                  {profile.domain}/resume · Print / Save PDF ready
+                </p>
+              </div>
+              <ExternalLinkIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
+            </Link>
           );
         }
 

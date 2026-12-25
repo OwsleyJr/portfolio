@@ -179,7 +179,7 @@ export default function HeroPrompt() {
                   </button>
                 </div>
 
-                <p className="text-sm sm:text-[15px] leading-relaxed text-zinc-800 dark:text-slate-200">
+                <p className="text-sm sm:text-[15px] leading-relaxed text-zinc-800 dark:text-slate-200 whitespace-pre-line">
                   {displayedText}
                   {isStreaming && (
                     <span
