@@ -43,6 +43,13 @@ export type SkillMeta = {
   keywords?: string[];
 };
 
+export type FocusArea = {
+  id: string;
+  title: string;
+  description: string;
+  tools: string[];
+};
+
 export const profile = {
   name: "Brandon Cohen",
   handle: "z3hn",
@@ -278,11 +285,49 @@ export const skillGroups: {
 
 export const allSkills: SkillMeta[] = skillGroups.flatMap((g) => g.skills);
 
+export const focusAreas: FocusArea[] = [
+  {
+    id: "consumer-web",
+    title: "Consumer Web & UI Systems",
+    description:
+      "Fast, accessible React and Next.js interfaces with strong component architecture and design-system discipline.",
+    tools: ["TypeScript", "React", "Next.js", "Tailwind CSS"],
+  },
+  {
+    id: "full-stack",
+    title: "Full-Stack Product Delivery",
+    description:
+      "Owning features end-to-end from requirements and data modeling to APIs, auth, and production rollout.",
+    tools: ["Node.js", "PostgreSQL", "Prisma", "Supabase"],
+  },
+  {
+    id: "reliability",
+    title: "Monorepo & E2E Reliability",
+    description:
+      "Shipping confidently with automated Playwright test suites, shared workspace tooling, and fast CI feedback loops.",
+    tools: ["Nx", "pnpm", "Playwright", "Vercel"],
+  },
+  {
+    id: "ai-native",
+    title: "AI-Native Engineering",
+    description:
+      "Pairing agentic coding workflows with pragmatic engineering judgment — and building interfaces for humans and agents.",
+    tools: ["AI SDK", "LLMs", "Agent Workflows"],
+  },
+];
+
 export function generateLlmsTxt(): string {
   const experienceLines = careerHighlights
     .map(
       (exp) =>
         `- **${exp.company}** — ${exp.role} (${exp.period})\n  ${exp.summary}`
+    )
+    .join("\n");
+
+  const focusLines = focusAreas
+    .map(
+      (area) =>
+        `- **${area.title}:** ${area.description} (${area.tools.join(", ")})`
     )
     .join("\n");
 
@@ -312,6 +357,10 @@ export function generateLlmsTxt(): string {
     "## Experience",
     "",
     experienceLines,
+    "",
+    "## Focus Areas",
+    "",
+    focusLines,
     "",
     "## Selected Projects",
     "",

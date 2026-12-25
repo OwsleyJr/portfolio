@@ -10,7 +10,7 @@ const nextConfig = {
       },
       {
         source: "/skills",
-        destination: "/#skills",
+        destination: "/#experience",
         permanent: true,
       },
       {
