@@ -27,7 +27,7 @@ export default function ContactSection() {
 
       <div className="mt-8 space-y-3">
         {/* Email full-width card */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] p-5 shadow-sm shadow-stone-900/5 dark:shadow-none">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] p-5 shadow-sm shadow-stone-900/5 dark:shadow-none">
           <a
             href={`mailto:${profile.email}`}
             className="group flex items-center gap-3.5 min-w-0"
