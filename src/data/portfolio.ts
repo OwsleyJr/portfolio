@@ -317,11 +317,20 @@ export const focusAreas: FocusArea[] = [
 ];
 
 export function generateLlmsTxt(): string {
-  const experienceLines = careerHighlights
-    .map(
-      (exp) =>
-        `- **${exp.company}** — ${exp.role} (${exp.period})\n  ${exp.summary}`
-    )
+  const highlightSummaryByCompany = new Map(
+    careerHighlights.map((c) => [c.company, c.summary])
+  );
+
+  const experienceLines = resumeExperiences
+    .map((exp) => {
+      const header = `- **${exp.company}** — ${exp.role} (${exp.period})`;
+      if (exp.highlights.length > 0) {
+        const bullets = exp.highlights.map((h) => `  - ${h}`).join("\n");
+        return `${header}\n${bullets}`;
+      }
+      const summary = highlightSummaryByCompany.get(exp.company);
+      return summary ? `${header}\n  - ${summary}` : header;
+    })
     .join("\n");
 
   const focusLines = focusAreas
@@ -344,6 +353,12 @@ export function generateLlmsTxt(): string {
         `- **${group.title}:** ${group.skills.map((s) => s.name).join(", ")}`
     )
     .join("\n");
+
+  const interestLines = [
+    "- Tennis, fitness, reading, and playing guitar",
+    "- Travel (South America, Europe, Asia — lived in Japan for 3 years)",
+    "- Self-hosting, smart-home tinkering (Home Assistant, Plex), and AI developer workflows",
+  ].join("\n");
 
   return [
     `# ${profile.name} (${profile.handle})`,
@@ -369,6 +384,10 @@ export function generateLlmsTxt(): string {
     "## Technical Skills",
     "",
     skillLines,
+    "",
+    "## Interests",
+    "",
+    interestLines,
     "",
     "## Contact",
     "",

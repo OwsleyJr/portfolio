@@ -1,8 +1,8 @@
 import { profile } from "../../data/portfolio";
 import CopyEmailButton from "../Contact/CopyEmailButton";
 import {
+  ArrowUpRightIcon,
   ContactIcon,
-  ExternalLinkIcon,
   GitHubIcon,
   LinkedInIcon,
 } from "../Icons";
@@ -56,7 +56,7 @@ export default function ContactSection() {
             className="group flex items-center justify-between gap-3 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] hover:border-accent-600/40 dark:hover:border-accent-400/40 p-5 shadow-sm shadow-stone-900/5 dark:shadow-none transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-700 dark:text-slate-200 shrink-0">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-700 dark:text-slate-200 group-hover:border-accent-600/30 group-hover:text-accent-600 dark:group-hover:border-accent-400/30 dark:group-hover:text-accent-400 transition-colors shrink-0">
                 <GitHubIcon className="w-5 h-5" />
               </span>
               <div className="min-w-0">
@@ -68,7 +68,9 @@ export default function ContactSection() {
                 </p>
               </div>
             </div>
-            <ExternalLinkIcon className="w-4 h-4 text-zinc-400 group-hover:text-accent-600 dark:text-slate-500 dark:group-hover:text-accent-400 transition-colors shrink-0" />
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-500 group-hover:text-accent-600 group-hover:border-accent-600/30 group-hover:bg-accent-600/10 dark:text-slate-400 dark:group-hover:text-accent-400 dark:group-hover:border-accent-400/30 dark:group-hover:bg-accent-400/10 transition-colors shrink-0">
+              <ArrowUpRightIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
           </a>
 
           <a
@@ -78,7 +80,7 @@ export default function ContactSection() {
             className="group flex items-center justify-between gap-3 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] hover:border-accent-600/40 dark:hover:border-accent-400/40 p-5 shadow-sm shadow-stone-900/5 dark:shadow-none transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-700 dark:text-slate-200 shrink-0">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-700 dark:text-slate-200 group-hover:border-accent-600/30 group-hover:text-accent-600 dark:group-hover:border-accent-400/30 dark:group-hover:text-accent-400 transition-colors shrink-0">
                 <LinkedInIcon className="w-5 h-5" />
               </span>
               <div className="min-w-0">
@@ -90,7 +92,9 @@ export default function ContactSection() {
                 </p>
               </div>
             </div>
-            <ExternalLinkIcon className="w-4 h-4 text-zinc-400 group-hover:text-accent-600 dark:text-slate-500 dark:group-hover:text-accent-400 transition-colors shrink-0" />
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-500 group-hover:text-accent-600 group-hover:border-accent-600/30 group-hover:bg-accent-600/10 dark:text-slate-400 dark:group-hover:text-accent-400 dark:group-hover:border-accent-400/30 dark:group-hover:bg-accent-400/10 transition-colors shrink-0">
+              <ArrowUpRightIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
           </a>
         </div>
       </div>

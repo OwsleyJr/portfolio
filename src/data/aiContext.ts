@@ -1,4 +1,4 @@
-import { generateLlmsTxt, resumeExperiences } from "./portfolio";
+import { generateLlmsTxt } from "./portfolio";
 
 /**
  * Behind-the-scenes context fed ONLY to /api/ask on the server.
@@ -36,25 +36,8 @@ export const personalContext = {
   ],
 };
 
-function formatFullResumeHistory(): string {
-  return resumeExperiences
-    .map((exp) => {
-      const header = `- **${exp.company}** — ${exp.role} (${exp.period})`;
-      if (exp.highlights.length === 0) return header;
-      const bullets = exp.highlights.map((h) => `  - ${h}`).join("\n");
-      return `${header}\n${bullets}`;
-    })
-    .join("\n");
-}
-
 export function buildAssistantContext(): string {
-  const sections: string[] = [
-    generateLlmsTxt().trim(),
-    "",
-    "## Full Career History (from resume)",
-    "",
-    formatFullResumeHistory(),
-  ];
+  const sections: string[] = [generateLlmsTxt().trim()];
 
   if (personalContext.engineeringStyle.length > 0) {
     sections.push(
