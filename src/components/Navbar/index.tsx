@@ -7,7 +7,7 @@ import { useWorkspace } from "../WorkspaceProvider";
 
 const navItems = [
   { label: "Projects", href: "/#projects" },
-  { label: "Experience", href: "/#experience" },
+  { label: "Focus", href: "/#focus" },
   { label: "Contact", href: "/#contact" },
 ];
 

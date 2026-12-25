@@ -101,12 +101,12 @@ export default function CommandPalette() {
         run: () => jumpToSection("projects"),
       },
       {
-        id: "nav-experience",
-        label: "Jump to Experience & Focus",
+        id: "nav-focus",
+        label: "Jump to Focus",
         group: "Navigate",
-        keywords: "experience career strike nyl focus skills stack tech tools",
+        keywords: "focus areas skills stack tech tools experience",
         icon: <SkillsIcon className="w-4 h-4" />,
-        run: () => jumpToSection("experience"),
+        run: () => jumpToSection("focus"),
       },
       {
         id: "nav-contact",

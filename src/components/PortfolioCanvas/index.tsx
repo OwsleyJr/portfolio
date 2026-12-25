@@ -2,7 +2,7 @@
 
 import AgentView from "../AgentView";
 import ContactSection from "../ContactSection";
-import ExperienceSection from "../ExperienceSection";
+import FocusSection from "../FocusSection";
 import HeroPrompt from "../HeroPrompt";
 import ProjectsSection from "../ProjectsSection";
 import { useWorkspace } from "../WorkspaceProvider";
@@ -18,7 +18,7 @@ export default function PortfolioCanvas() {
         <>
           <HeroPrompt />
           <ProjectsSection />
-          <ExperienceSection />
+          <FocusSection />
           <ContactSection />
         </>
       )}
