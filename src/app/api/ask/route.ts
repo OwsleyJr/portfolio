@@ -1,4 +1,5 @@
 import { generateText } from "ai";
+import { checkBotId } from "botid/server";
 import { NextResponse } from "next/server";
 import { generateLlmsTxt } from "../../../data/portfolio";
 import { resolvePortfolioQuery } from "../../../lib/assistant";
@@ -18,6 +19,13 @@ Profile:
 ${generateLlmsTxt()}`;
 
 export async function POST(req: Request) {
+  if (process.env.VERCEL === "1") {
+    const verification = await checkBotId();
+    if (verification.isBot) {
+      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+    }
+  }
+
   let query = "";
 
   try {
