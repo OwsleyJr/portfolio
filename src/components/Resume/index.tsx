@@ -1,6 +1,7 @@
 import {
   openSourceProjects,
   profile,
+  resumeEducation,
   resumeExperiences,
 } from "../../data/portfolio";
 import PrintButton from "./PrintButton";
@@ -114,6 +115,36 @@ export default function Resume() {
             </a>
             .
           </p>
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+          04 / Education
+        </h2>
+        <div className="mt-4 space-y-6">
+          {resumeEducation.map((edu) => (
+            <div key={edu.company} className="info-block">
+              <div className="flex flex-col space-y-1">
+                <span className="font-mono text-xs text-zinc-500 dark:text-slate-400">
+                  {edu.period}
+                </span>
+                <span className="flex flex-wrap items-center gap-2.5 text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-white">
+                  <span>{edu.company}</span>
+                  <span className="cyan-badge">{edu.role}</span>
+                </span>
+              </div>
+              {edu.highlights.length > 0 && (
+                <div className="mt-3 ml-4 prose prose-sm sm:prose-base max-w-none">
+                  <ul className="text-zinc-700 dark:text-slate-300">
+                    {edu.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </section>
     </div>

@@ -88,7 +88,7 @@ export const careerHighlights: CareerHighlight[] = [
     role: "Senior Software Engineer",
     period: "September 2022 to October 2025",
     summary:
-      "Frontend-oriented full-stack engineer building reusable React, Redux, and MaterialUI systems, leading multi-phase deliveries, resolving production bugs, and shipping core features such as Client Switch.",
+      "Frontend-oriented full-stack engineer building reusable React, Redux, and MaterialUI systems, leading multi-phase deliveries, resolving critical production bugs, and shipping core features including a proprietary PDF viewer and Client Switch.",
     tags: ["React", "Redux", "MaterialUI", "Full-Stack"],
   },
 ];
@@ -105,21 +105,10 @@ export const resumeExperiences: ResumeExperience[] = [
     company: "New York Life",
     role: "Senior Software Engineer",
     highlights: [
-      "Frontend-oriented full-stack software engineer that specialized in crafting efficient and reusable frontend code using React, Redux, and MaterialUI.",
+      "Frontend-oriented full-stack software engineer specializing in efficient and reusable frontend code using React, Redux, and MaterialUI.",
       "Led the successful delivery of a multi-phase project, overseeing all aspects of development from initial requirements gathering to deployment.",
       "Regularly identified and resolved critical production bugs that were impacting existing services.",
-      "Responsible for building core platform features such as the Client Switch, enabling agents to seamlessly switch clients on-demand.",
-    ],
-  },
-  {
-    period: "November 2021 to February 2022",
-    company: "Fullstack Academy",
-    role: "Software Engineer",
-    highlights: [
-      "Fullstack Academy’s Full-Time Software Engineering Immersive is a 17-week preparation course for software engineer roles at top-tier technology companies.",
-      "Through an advanced curriculum and project-based structure, students learn today’s cutting edge development technologies. The JavaScript-driven curriculum provides immersion in the latest web technologies.",
-      "Front-End Skills: Javascript, React, Redux, HTML, CSS",
-      "Back-End Skills: Node.js, Express, PostgreSQL, Sequelize",
+      "Developed core platform features, including a proprietary PDF viewer enabling business teams to view and edit PDFs and a Client Switch tool for switching clients on-demand.",
     ],
   },
   {
@@ -133,37 +122,37 @@ export const resumeExperiences: ResumeExperience[] = [
       "Implement, manage, and monitor devices across the network, backing up all essential data daily.",
     ],
   },
+];
+
+export const resumeEducation: ResumeExperience[] = [
   {
-    period: "March 2012 to May 2015",
-    company: "Technic",
-    role: "Support Manager",
+    period: "November 2021 to February 2022",
+    company: "Fullstack Academy",
+    role: "Software Engineering Immersive",
     highlights: [
-      "Developed and managed project schedules, including performing production tasks directly or with a team member.",
-      "Identified and provided technical support for the use of any new website and modpack features.",
-      "Frequently collaborated with team members to find solutions for improving the user experience.",
-      "Effectively managed and maintained a quality discussion board by clearly communicating between users and team members.",
+      "17-week full-time software engineering bootcamp focused on JavaScript, React, Redux, Node.js, Express, PostgreSQL, and Sequelize.",
     ],
   },
 ];
 
 export const openSourceProjects: OpenSourceSummary[] = [
   {
-    name: "Overseerr",
-    href: "https://github.com/sct/overseerr",
-    description:
-      "Request management and media discovery tool for the Plex ecosystem.",
-  },
-  {
     name: "Sheepdog Theatre",
     href: "https://sheepdogtheatre.com/en",
     description:
-      "Built a ticketing full-stack application from scratch to streamline scanning, creation/editing, and viewing of tickets.",
+      "Tokyo-based international theatre ensemble — built a full-stack ticketing application from scratch to streamline scanning, creation/editing, and viewing of tickets.",
+  },
+  {
+    name: "Overseerr",
+    href: "https://github.com/sct/overseerr",
+    description:
+      "Open-source media request and discovery tool for Plex — developed multiple features including an availability sync integrating media availability status between Plex and Overseerr.",
   },
   {
     name: "Sweatdeck",
     href: "https://github.com/Charmander-Cluster/sweatdeck",
     description:
-      "Sweatdeck is a full stack RESTful web application to log your cardio and strength workouts along with one of your Spotify playlists.",
+      "Full-stack RESTful web application to log cardio and strength workouts along with your Spotify playlists.",
   },
 ];
 
@@ -333,6 +322,15 @@ export function generateLlmsTxt(): string {
     })
     .join("\n");
 
+  const educationLines = resumeEducation
+    .map(
+      (edu) =>
+        `- **${edu.company}** — ${edu.role} (${edu.period})${
+          edu.highlights[0] ? `\n  - ${edu.highlights[0]}` : ""
+        }`
+    )
+    .join("\n");
+
   const focusLines = focusAreas
     .map(
       (area) =>
@@ -372,6 +370,10 @@ export function generateLlmsTxt(): string {
     "## Experience",
     "",
     experienceLines,
+    "",
+    "## Education",
+    "",
+    educationLines,
     "",
     "## Focus Areas",
     "",
