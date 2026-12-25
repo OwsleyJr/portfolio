@@ -6,6 +6,7 @@ import { profile } from "../../data/portfolio";
 import { askPortfolio } from "../../lib/askClient";
 import { AssistantReply, SUGGESTED_PROMPTS } from "../../lib/assistant";
 import AssistantCards from "../Assistant/AssistantCards";
+import AssistantThinking from "../Assistant/AssistantThinking";
 import { useStreamingReply } from "../Assistant/useStreamingReply";
 import {
   ArrowUpIcon,
@@ -20,6 +21,7 @@ export default function HeroPrompt() {
   const { openCommand } = useWorkspace();
   const [input, setInput] = useState("");
   const [reply, setReply] = useState<AssistantReply | null>(null);
+  const [pendingQuery, setPendingQuery] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -30,12 +32,14 @@ export default function HeroPrompt() {
     if (!query || isLoading) return;
 
     setInput("");
+    setPendingQuery(query);
     setIsLoading(true);
     try {
       const result = await askPortfolio(query);
       setReply(result);
     } finally {
       setIsLoading(false);
+      setPendingQuery("");
     }
   };
 
@@ -46,6 +50,7 @@ export default function HeroPrompt() {
 
   const handleClear = () => {
     setReply(null);
+    setPendingQuery("");
     setInput("");
     inputRef.current?.focus();
   };
@@ -107,10 +112,17 @@ export default function HeroPrompt() {
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
-              aria-label="Send prompt"
+              aria-label={isLoading ? "Thinking" : "Send prompt"}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-400 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
             >
-              <ArrowUpIcon className="w-4 h-4" />
+              {isLoading ? (
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 rounded-full border-2 border-white/35 border-t-white animate-spin"
+                />
+              ) : (
+                <ArrowUpIcon className="w-4 h-4" />
+              )}
             </button>
           </div>
 
@@ -120,8 +132,9 @@ export default function HeroPrompt() {
               <button
                 key={chip}
                 type="button"
+                disabled={isLoading}
                 onClick={() => void runQuery(chip)}
-                className="rounded-full border border-stone-200 dark:border-slate-800 bg-stone-50 hover:bg-stone-100 hover:border-accent-600/40 dark:bg-slate-900/70 dark:hover:bg-slate-800 dark:hover:border-accent-400/40 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
+                className="rounded-full border border-stone-200 dark:border-slate-800 bg-stone-50 hover:bg-stone-100 hover:border-accent-600/40 dark:bg-slate-900/70 dark:hover:bg-slate-800 dark:hover:border-accent-400/40 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {chip}
               </button>
@@ -130,8 +143,8 @@ export default function HeroPrompt() {
         </form>
 
         {/* Expandable reply tray */}
-        <AnimatePresence initial={false}>
-          {isLoading && !reply && (
+        <AnimatePresence mode="wait" initial={false}>
+          {isLoading ? (
             <motion.div
               key="loading"
               initial={{ opacity: 0, height: 0 }}
@@ -140,13 +153,9 @@ export default function HeroPrompt() {
               transition={{ duration: 0.16, ease: "easeOut" }}
               className="overflow-hidden border-t border-stone-200/80 dark:border-slate-800/80 bg-white dark:bg-[#151821]"
             >
-              <div className="p-4 sm:p-5 flex items-center gap-2 font-mono text-xs text-zinc-500 dark:text-slate-400">
-                <span className="inline-flex h-2 w-2 rounded-full bg-accent-600 dark:bg-accent-400 animate-pulse" />
-                <span>Thinking…</span>
-              </div>
+              <AssistantThinking query={pendingQuery} />
             </motion.div>
-          )}
-          {reply && (
+          ) : reply ? (
             <motion.div
               key={reply.id}
               initial={{ opacity: 0, height: 0 }}
@@ -216,7 +225,7 @@ export default function HeroPrompt() {
                 )}
               </div>
             </motion.div>
-          )}
+          ) : null}
         </AnimatePresence>
       </div>
     </section>

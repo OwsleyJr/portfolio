@@ -7,6 +7,7 @@ import { profile } from "../../data/portfolio";
 import { askPortfolio } from "../../lib/askClient";
 import { AssistantReply, SUGGESTED_PROMPTS } from "../../lib/assistant";
 import AssistantCards from "../Assistant/AssistantCards";
+import AssistantThinking from "../Assistant/AssistantThinking";
 import { useStreamingReply } from "../Assistant/useStreamingReply";
 import {
   ArrowUpIcon,
@@ -50,6 +51,7 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [reply, setReply] = useState<AssistantReply | null>(null);
+  const [pendingQuery, setPendingQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,6 +63,7 @@ export default function CommandPalette() {
       setQuery(commandInitialQuery);
       setSelectedIndex(0);
       setReply(null);
+      setPendingQuery("");
       setIsLoading(false);
       setCopiedNotice(false);
       window.setTimeout(() => {
@@ -219,12 +222,14 @@ export default function CommandPalette() {
     const clean = promptText.trim();
     if (!clean || isLoading) return;
     setQuery("");
+    setPendingQuery(clean);
     setIsLoading(true);
     try {
       const result = await askPortfolio(clean);
       setReply(result);
     } finally {
       setIsLoading(false);
+      setPendingQuery("");
     }
   };
 
@@ -338,11 +343,8 @@ export default function CommandPalette() {
 
             {/* Body */}
             <div className="overflow-y-auto flex-1 p-2">
-              {isLoading && !reply ? (
-                <div className="p-4 flex items-center gap-2 font-mono text-xs text-zinc-500 dark:text-slate-400">
-                  <span className="inline-flex h-2 w-2 rounded-full bg-accent-600 dark:bg-accent-400 animate-pulse" />
-                  <span>Thinking…</span>
-                </div>
+              {isLoading ? (
+                <AssistantThinking query={pendingQuery} compact />
               ) : reply ? (
                 <div className="p-3 space-y-4">
                   <div className="flex items-center justify-between gap-2">
