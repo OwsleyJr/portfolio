@@ -29,7 +29,7 @@ export default function HeroPrompt() {
     const query = raw.trim();
     if (!query || isLoading) return;
 
-    setInput(query);
+    setInput("");
     setIsLoading(true);
     try {
       const result = await askPortfolio(query);

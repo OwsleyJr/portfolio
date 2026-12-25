@@ -218,7 +218,7 @@ export default function CommandPalette() {
   const askAssistant = async (promptText: string) => {
     const clean = promptText.trim();
     if (!clean || isLoading) return;
-    setQuery(clean);
+    setQuery("");
     setIsLoading(true);
     try {
       const result = await askPortfolio(clean);
