@@ -50,7 +50,7 @@ module.exports = (phase) => {
     process.env.TURBOPACK ||
     !TWIN_COMPILER_INPUT ||
     createHash("sha256").update(TWIN_COMPILER_INPUT).digest("hex") !==
-      "bc19a1a2bfe620771b48f026893d7ebef5578c2fde401a1d2be89ea916edbe42"
+      "57e4ce0b6e34592330353d758a7371fb10e3e188dbabaec119dc83657901a4f3"
   ) {
     throw new Error(
       "Private builds require the pinned input via yarn build (webpack)",

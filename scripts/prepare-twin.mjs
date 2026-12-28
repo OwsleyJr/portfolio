@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
 // Reviewed together. Never load code, README files or evaluations from the private repo.
-const ref = "d6606b280631cb44a106a818fe823edaa703ea67";
+const ref = "10905ca4ffc7dbafff80d53b8fb04bc495ee22b7";
 const digest =
-  "d2df863172e521a9df78170ced65ab2f827025f7bb2b9edc4df03ce140141450";
+  "f14f436c4f4d550c4f5178d4a043b40441ec261621d84b731b32a22551750857";
 const base = "https://api.github.com/repos/OwsleyJr/portfolio-twin/contents/";
 export async function loadTwin(env, request = fetch) {
   const { TWIN_MODE: mode, TWIN_TOKEN: token, VERCEL_ENV: stage } = env;

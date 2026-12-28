@@ -16,7 +16,7 @@ const limits = { text: 1200, cards: 10, followUps: 3, question: 120 };
 export const replyInstructions = `Return text, cards and followUps together.
 Use 1 to ${limits.text} characters of plain text without links or addresses. Use contact or resume cards for links.
 Select up to ${limits.cards} distinct card references relevant to the question from the schema. Use skills for a general stack or skill:<name> for highlights.
-Include resume when requested. Match project filters to actual technologies. Use [] for personal questions, greetings and unrelated requests.
+Include resume when requested. Match project filters to actual technologies. Use [] for greetings, purely personal questions and unrelated requests. A story about a specific project may include that project.
 Suggest up to ${limits.followUps} distinct, relevant questions (1 to ${limits.question} characters each) in the visitor's voice. Each must make sense on its own. Use [] if none.`;
 
 function plainText(limit: number) {

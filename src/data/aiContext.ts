@@ -39,7 +39,7 @@ export const personalContext = {
 };
 
 export function buildAssistantContext(): string {
-  const sections: string[] = [generateLlmsTxt().trim()];
+  const sections = ["PUBLIC RECORD", generateLlmsTxt().trim(), "PROFILE CONTEXT"];
 
   // Private mode replaces the short public profile rather than duplicating it.
   if (twinKnowledge) return [...sections, twinKnowledge].join("\n\n");
