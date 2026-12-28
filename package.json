@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build.mjs",
+    "test:twin": "node --test tests/twin/*.test.mjs",
     "start": "next start",
     "lint": "next lint"
   },

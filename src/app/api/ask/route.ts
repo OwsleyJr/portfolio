@@ -4,6 +4,9 @@ import { NextResponse } from "next/server";
 import { buildAssistantContext } from "../../../data/aiContext";
 import { resolvePortfolioQuery } from "../../../lib/assistant";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 const SYSTEM_INSTRUCTIONS = `You are an AI version of Brandon Cohen (z3hn) on my personal portfolio website (z3hn.dev).
 Speak naturally in the first person ("I", "my", "me") as Brandon answering a visitor's questions directly.
 

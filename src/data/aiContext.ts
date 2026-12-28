@@ -1,3 +1,5 @@
+import "server-only";
+import { twinKnowledge } from "../lib/twin/knowledge";
 import { generateLlmsTxt } from "./portfolio";
 
 /**
@@ -38,6 +40,9 @@ export const personalContext = {
 
 export function buildAssistantContext(): string {
   const sections: string[] = [generateLlmsTxt().trim()];
+
+  // Private mode replaces the short public profile rather than duplicating it.
+  if (twinKnowledge) return [...sections, twinKnowledge].join("\n\n");
 
   if (personalContext.engineeringStyle.length > 0) {
     sections.push(
