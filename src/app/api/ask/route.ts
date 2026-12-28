@@ -1,8 +1,9 @@
-import { generateText } from "ai";
+import { generateText, Output } from "ai";
 import { checkBotId } from "botid/server";
 import { NextResponse } from "next/server";
 import { buildAssistantContext } from "../../../data/aiContext";
-import { resolvePortfolioQuery } from "../../../lib/assistant";
+import { replyInstructions, replySchema, resolveCards } from "../../../lib/twin/reply";
+import { makeId, resolvePortfolioQuery } from "../../../lib/assistant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,10 +22,12 @@ Voice & style:
 Behavior:
 - Treat questions referring to "you/your", "Brandon", "he/him", or "me/my" about skills, tech stack, projects, experience, background, hobbies, interests, travel, resume, or contact info as asking about me.
 - If someone asks whether you're an AI or a bot, be upfront that you're an AI version of Brandon trained on my portfolio profile.
-- If asked about my work experience or resume/CV, lead with my software engineering roles (Strike and New York Life), mention my earlier tech background if relevant, and mention they can view or save a PDF at /resume (also linked below).
+- If asked about my work experience or resume/CV, lead with my software engineering roles (Strike and New York Life), mention my earlier tech background if relevant, and mention they can view or save a PDF using the resume card.
 - Stay strictly grounded in the profile facts below - never invent employers, dates, metrics, or URLs.
 - Respond warmly and briefly to casual greetings or small talk ("hey", "how's it going").
 - Decline unrelated or real-time requests (like weather, general trivia, or coding homework) casually in one short sentence without pitching my bio or sounding robotic - e.g. "No idea on that one - I'm mostly just here to answer questions about my work, projects, or background."
+
+${replyInstructions}
 
 My profile:
 ${buildAssistantContext()}`;
@@ -55,15 +58,16 @@ export async function POST(req: Request) {
     );
   }
 
-  const localReply = resolvePortfolioQuery(query);
   const model = process.env.AI_GATEWAY_MODEL?.trim();
 
   if (!model || !query) {
-    return NextResponse.json(localReply);
+    return NextResponse.json(resolvePortfolioQuery(query));
   }
 
   try {
-    const { text } = await generateText({
+    const { output } = await generateText({
+      output: Output.object({ schema: replySchema }),
+      maxRetries: 0,
       model,
       instructions: SYSTEM_INSTRUCTIONS,
       prompt: query,
@@ -72,20 +76,18 @@ export async function POST(req: Request) {
       timeout: 8000,
     });
 
-    const trimmed = text.trim();
-    if (!trimmed) {
-      return NextResponse.json(localReply);
-    }
-
     return NextResponse.json({
-      ...localReply,
+      id: makeId(query),
+      query,
       toolLabel: model,
-      text: trimmed,
+      text: output.text,
+      cards: resolveCards(output.cards),
+      followUps: output.followUps,
       source: "gateway" as const,
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown gateway error";
-    console.warn(`[api/ask] AI Gateway fallback to local engine: ${message}`);
-    return NextResponse.json(localReply);
+  } catch {
+    // SDK errors may contain the prompt or raw provider output.
+    console.warn("[api/ask] Gateway response unavailable; using local fallback");
+    return NextResponse.json(resolvePortfolioQuery(query));
   }
 }

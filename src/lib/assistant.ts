@@ -35,7 +35,7 @@ export const SUGGESTED_PROMPTS = [
 
 let replyCounter = 0;
 
-function makeId(query: string): string {
+export function makeId(query: string): string {
   replyCounter += 1;
   const slug = query
     .toLowerCase()
@@ -45,12 +45,19 @@ function makeId(query: string): string {
 }
 
 function hasAny(q: string, terms: string[]): boolean {
-  return terms.some((term) => q.includes(term));
+  return terms.some((term) => {
+    const escaped = term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?![a-z0-9])`).test(q);
+  });
 }
 
 export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
   const query = rawQuery.trim();
-  const q = query.toLowerCase();
+  const q = query.toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\bcounter[- ]strike\b/g, "counterstrike")
+    .replace(/\b(react|express)\.?js\b/g, "$1")
+    .replace(/\b([a-z0-9]+)\.js\b/g, "$1js");
 
   if (!q) {
     return {
@@ -72,13 +79,16 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
   }
 
   // 1. Specific single-project questions
+  const fitnessBuild = hasAny(q, ["built", "build", "shipped", "apps", "projects", "project"]);
   const projectMatchRules: { id: string; terms: string[] }[] = [
     { id: "overseerr", terms: ["overseerr", "plex", "media request"] },
-    { id: "sheepdog", terms: ["sheepdog", "theatre", "theater", "ticket"] },
-    { id: "sweatdeck", terms: ["sweatdeck", "spotify", "workout", "fitness"] },
+    { id: "sheepdog", terms: ["sheepdog", "theatre app", "theater app", "ticketing platform"] },
+    { id: "sweatdeck", terms: ["sweatdeck", "spotify app", "workout app", "fitness app"] },
     { id: "home-ui", terms: ["home-ui", "home ui", "home assistant", "smart home"] },
     { id: "portfolio", terms: ["this site", "this portfolio", "z3hn.dev", "portfolio repo"] },
   ];
+
+  if (fitnessBuild) projectMatchRules.push({ id: "sweatdeck", terms: ["fitness", "workout"] });
 
   for (const rule of projectMatchRules) {
     if (hasAny(q, rule.terms)) {
@@ -101,27 +111,31 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     }
   }
 
+  const personalTopic = hasAny(q, [
+    "travel", "traveled", "travelling", "traveling", "japan", "tokyo", "cats", "cat",
+    "games", "gaming", "counterstrike", "guitar", "books", "hobbies",
+  ]);
+
   // 2. Career / employer / resume queries
   if (
     hasAny(q, [
       "strike",
       "new york life",
       "nyl",
-      "experience",
+      ...(!personalTopic ? ["experience", "background"] : []),
       "career",
       "work history",
-      "job",
-      "role",
-      "employer",
-      "company",
-      "background",
+      "job", "jobs",
+      "role", "roles",
+      "employer", "employers",
+      "company", "companies",
       "resume",
       "cv",
       "client switch",
     ])
   ) {
     const asksForResume = hasAny(q, ["resume", "cv"]);
-    const mentionsStrike = q.includes("strike");
+    const mentionsStrike = hasAny(q, ["strike"]);
     const mentionsNyl = hasAny(q, ["new york life", "nyl", "client switch"]);
 
     let items = careerHighlights;
@@ -160,47 +174,69 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     };
   }
 
+  const exercise = hasAny(q, ["fitness", "workout", "tennis"]) ||
+    /\bwork out(?:[?!.]*$| (?:at|in|with|every|each|regularly|often|daily|weekly|on)\b)/.test(q);
+  if (exercise &&
+      !hasAny(q, ["app", "apps", "project", "projects", "sweatdeck"])) {
+    return {
+      id: makeId(query), query, toolLabel: "interests", source: "local",
+      text: "Tennis and fitness are both things I enjoy outside of work.",
+      cards: [], followUps: ["Tell me about yourself"],
+    };
+  }
+
   // 3. Project filter / showcase queries
   if (
     hasAny(q, [
-      "project",
+      "project", "projects",
       "open source",
       "open-source",
       "oss",
       "built",
       "apps",
       "full-stack",
-      "fullstack",
+      "fullstack", "full stack",
       "non-profit",
       "nonprofit",
-      "show me",
       "shipped",
     ]) ||
     (hasAny(q, ["typescript", "next.js", "nextjs", "supabase", "firebase"]) &&
       hasAny(q, ["show", "list", "filter", "which", "work", "built", "use"]))
   ) {
-    let matched = projects;
-    let label = "all";
-
+    const aliases: Record<string, string[]> = {
+      TypeScript: ["ts"], JavaScript: ["js"], "Next.js": ["nextjs"], "Node.js": ["nodejs", "node"],
+      "Tailwind CSS": ["tailwind"], PostgreSQL: ["postgres"],
+    };
+    const technologies = Array.from(new Set([...projects.flatMap(p => p.techStack), ...allSkills.map(s => s.name)]));
+    const filters = technologies.filter(name => hasAny(q, [name, ...(aliases[name] ?? [])]));
+    let matched = projects.filter(p => filters.every(name => p.techStack.includes(name)));
     if (hasAny(q, ["open source", "open-source", "oss"])) {
-      matched = projects.filter((p) => p.categories.includes("Open Source"));
-      label = "Open Source";
-    } else if (hasAny(q, ["full-stack", "fullstack"])) {
-      matched = projects.filter((p) => p.categories.includes("Full-Stack"));
-      label = "Full-Stack";
-    } else if (hasAny(q, ["typescript", "ts"])) {
-      matched = projects.filter((p) => p.categories.includes("TypeScript"));
-      label = "TypeScript";
-    } else if (hasAny(q, ["supabase"])) {
-      matched = projects.filter((p) => p.techStack.includes("Supabase"));
-      label = "Supabase";
-    } else if (hasAny(q, ["firebase"])) {
-      matched = projects.filter((p) => p.techStack.includes("Firebase"));
-      label = "Firebase";
+      matched = matched.filter(p => p.categories.includes("Open Source"));
+      filters.push("Open Source");
     }
-
-    const summary =
-      label === "all"
+    if (hasAny(q, ["full-stack", "fullstack", "full stack"])) {
+      matched = matched.filter(p => p.categories.includes("Full-Stack"));
+      filters.push("Full-Stack");
+    }
+    if (hasAny(q, ["nonprofit", "non-profit"])) {
+      matched = matched.filter(p => p.date === "Non-Profit");
+      filters.push("Non-Profit");
+    }
+    // Only infer unknown filters from simple requests, not general project questions.
+    if (!filters.length) {
+      const request = q.replace(/^(?:(?:show me|show|list|do you have|have you built|what|which|any|your|some|of|the|all|my) )+/, "");
+      const term = request.match(/\b(?:projects?|apps?) (?:using|with|in|built with|built in) ([a-z][\w.+#-]*)[?!]*$/)?.[1]
+        ?? request.match(/^([a-z][\w.+#-]*) (?:projects?|apps?)\b/)?.[1];
+      const general = ["cool", "current", "interesting", "fun", "new", "more", "other", "recent", "latest", "favorite", "best", "top", "featured", "personal", "side", "portfolio", "web"];
+      if (term && !general.includes(term)) {
+        filters.push(term);
+        matched = [];
+      }
+    }
+    const label = filters.join(" + ") || "all";
+    const summary = !matched.length
+      ? `I don't have a ${label} project listed here.`
+      : label === "all"
         ? `Here are the ${matched.length} projects I've highlighted on ${profile.domain}, led by Overseerr and Sheepdog Theatre.`
         : `Here are the ${matched.length} ${label} project${matched.length === 1 ? "" : "s"} I've worked on.`;
 
@@ -209,7 +245,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       query,
       toolLabel: `filter_projects(tag="${label}")`,
       text: summary,
-      cards: [{ type: "projects", items: matched }],
+      cards: matched.length ? [{ type: "projects", items: matched }] : [],
       followUps: [
         "Tell me about Overseerr",
         "Tell me about Sheepdog Theatre",
@@ -250,8 +286,9 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
   }
 
   // 5. Contact & location queries
+  const locationFocus = hasAny(q, ["florida", "boca", "location", "where are you located", "where do you live", "where are you from", "based"]);
   if (
-    hasAny(q, [
+    locationFocus || hasAny(q, [
       "contact",
       "email",
       "reach",
@@ -261,15 +298,9 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
       "linkedin",
       "social",
       "message",
-      "talk",
-      "florida",
-      "boca",
-      "location",
-      "where",
-      "based",
+      "talk to you",
     ])
   ) {
-    const locationFocus = hasAny(q, ["florida", "boca", "location", "where", "based"]);
     return {
       id: makeId(query),
       query,
@@ -291,26 +322,26 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
   const matchedSkills = allSkills.filter((skill) => {
     const lowerName = skill.name.toLowerCase();
     return (
-      q.includes(lowerName) ||
-      (skill.keywords?.some((kw) => q.includes(kw)) ?? false)
+      hasAny(q, [lowerName, ...(skill.keywords ?? []).filter((kw) =>
+        !["next", "state", "rest", "build", "types"].includes(kw)
+      )])
     );
   });
 
   if (
     matchedSkills.length > 0 ||
     hasAny(q, [
-      "skill",
+      "skill", "skills",
       "stack",
-      "tech",
-      "language",
-      "framework",
-      "tool",
+      "tech", "technology", "technologies",
+      "language", "languages",
+      "framework", "frameworks",
+      "tool", "tools",
       "cloud",
       "platform",
-      "know",
       "frontend",
       "backend",
-      "database",
+      "database", "databases",
       "testing",
     ])
   ) {
@@ -336,15 +367,12 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
   }
 
   // 7. Summary / intro / greeting
-  if (
+  if (!personalTopic &&
     hasAny(q, [
       "summarize",
       "summary",
-      "about",
-      "who",
+      "about you", "about brandon", "who are you", "who is brandon",
       "yourself",
-      "brandon",
-      "z3hn",
       "hi",
       "hello",
       "hey",
