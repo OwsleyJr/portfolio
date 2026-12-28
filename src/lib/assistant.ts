@@ -1,3 +1,4 @@
+import { favorites } from "../data/favorites";
 import {
   allSkills,
   careerHighlights,
@@ -180,10 +181,17 @@ export function visitorGameReply(query: string, previous?: PreviousExchange | nu
 export function resolvePortfolioQuery(rawQuery: string, previous?: PreviousExchange | null): AssistantReply {
   const visitor = visitorGameReply(rawQuery, previous);
   if (visitor) return visitor;
-  if (/^what(?:['’]s| is) (?:your|brandon['’]s) favou?rite (?:video )?game[?.!]*$/i.test(rawQuery.trim())) {
+  const preference = rawQuery.trim().toLowerCase().replace(/\s+/g, " ");
+  const subject = preference
+    .match(/^what(?:['’]s| is| are) (?:your|brandon['’]s) favou?rite ([a-z ]+)[?.!]*$/)?.[1];
+  const readingNow = /^what are you (?:currently )?reading(?: right now)?[?.!]*$/.test(preference);
+  const category = readingNow ? "books" : subject ?? preference.match(/^(?:what|how) about (music|bands|books|games|movies|films)[?.!]*$/)?.[1];
+  const favorite = category && favorites.find(({ topic }) => topic.test(category));
+  if (favorite) {
     return {
       id: makeId(rawQuery), query: rawQuery, source: "local", toolLabel: "conversation",
-      text: "I can't give you a definite favorite.", cards: [], followUps: [],
+      text: readingNow ? `I can't confirm my current read. ${favorite.text}` : favorite.text,
+      cards: [], followUps: [],
     };
   }
   const q = normalizeTopic(rawQuery.trim()).replace(/[?.!]+$/, "");

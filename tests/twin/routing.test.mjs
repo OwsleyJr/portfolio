@@ -647,7 +647,8 @@ test('your favorite game uses the profile when available without inventing a ran
   for (const query of ["What's your favorite game?", 'What’s Brandon’s favourite video game?']) {
     assert.equal((await send(query, fixture)).text, fixture.text);
     for (const reply of [ask(query), await send(query, 'invalid')]) {
-      assert.equal(reply.text, "I can't give you a definite favorite.");
+      assert.match(reply.text, /Half-Life.*Hollow Knight/);
+      assert.doesNotMatch(reply.text, /number one|my favorite is/i);
       assert.deepEqual([reply.cards, reply.followUps], [[], []]);
     }
   }
@@ -664,4 +665,79 @@ test('visitor favorite game does not discard a directly preceding disclosure', a
   const reply = await follow('What’s my favorite game?', { query: 'My favorite game is Portal.', text: 'Nice choice.' });
   assert.equal(model.doGenerateCalls.length, before + 1);
   assert.doesNotMatch(reply.text, /hoping/);
+});
+
+test('voice: migrate Lite to Flash without enabling disabled generation', async () => {
+  try {
+    process.env.AI_GATEWAY_MODEL = 'google/gemini-2.5-flash-lite';
+    const reply = await send('What’s your favorite game', valid);
+    assert.equal(reply.toolLabel, 'google/gemini-2.5-flash');
+    assert.deepEqual(model.doGenerateCalls.at(-1).providerOptions, {google:{thinkingConfig:{thinkingBudget:0}}});
+    delete process.env.AI_GATEWAY_MODEL;
+    const before = model.doGenerateCalls.length;
+    assert.equal((await follow('What’s your favorite game')).source, 'local');
+    assert.equal(model.doGenerateCalls.length, before);
+  } finally { process.env.AI_GATEWAY_MODEL = 'test/fixture'; }
+});
+
+test('voice: public prompt and local favorites share unranked examples', async () => {
+  await send('What are your hobbies?', valid);
+  const policy = model.doGenerateCalls.at(-1).prompt[0].content;
+  for (const [topic, example] of [['games', 'Hollow Knight'], ['books', 'Mistborn'], ['movies', 'The Matrix'], ['bands', 'Pink Floyd']]) {
+    assert.ok(policy.includes(example), topic);
+    assert.ok(ask(`What are your favorite ${topic}?`).text.includes(example), topic);
+  }
+  assert.doesNotMatch(ask('What are your favorite game projects?').text, /Hollow Knight/);
+});
+
+test('voice: replace narrator replies without retrying, including recovered fences', async () => {
+  for (const text of ["I don't have a favorite game. I'm an AI version of Brandon Cohen. I can tell you about his interests though, like tennis, fitness, reading, and playing guitar.", 'Brandon enjoys tennis.', 'As an AI, I have no preferences.', 'I can tell you about his interests.', 'He likes reading.']) {
+    const value = { ...valid, text };
+    for (const payload of [value, '```json\n' + JSON.stringify(value) + '\n```']) {
+      const r = await send('What’s your favorite game', payload);
+      assert.equal(r.source, 'local');
+      assert.match(r.text, /Hollow Knight/);
+      assert.deepEqual([r.cards, r.followUps], [[], []]);
+    }
+  }
+});
+
+test('voice: preserve honest identity, professional referrals and first person', async () => {
+  for (const [q, text] of [['Are you an AI?', "I'm an AI version of Brandon Cohen."], ['Who are you?', "I'm Brandon's AI assistant."], ['Can I hire you?', 'Contact Brandon directly to discuss the role.'], ['What books do you like?', 'I like Brandon Sanderson.'], ['What do you do?', 'I build software.']]) {
+    const result = await send(q, {text, cards: [], followUps: []});
+    assert.equal(result.text, text);
+    assert.equal(result.source, 'gateway');
+  }
+  assert.match(model.doGenerateCalls.at(-1).prompt[0].content, /do not introduce yourself/i);
+});
+
+for (const query of ['Are you a chatbot?', 'Am I chatting with a bot?', 'Is this a real person?', 'Who am I talking to?', 'What are you exactly?']) {
+  test(`voice boundary: disclose identity for ${query}`, async () => {
+    const text = "I'm Brandon's AI assistant.";
+    assert.equal((await send(query, {text, cards: [], followUps: []})).text, text);
+  });
+}
+for (const query of ['What are you reading?', 'Who are you a fan of?', 'Do you like talking to strangers?', 'What about music?', 'Are you open to freelance work?']) {
+  test(`voice boundary: reject narration for ${query}`, async () => {
+    const reply = await send(query, {...valid, text: 'Brandon likes reading.'});
+    assert.equal(reply.source, 'local');
+    if (query.includes('music')) assert.match(reply.text, /Pink Floyd/);
+    if (query.includes('freelance')) assert.deepEqual(reply.cards, [{type:'contact'}]);
+  });
+}
+for (const text of ['As an AI engineer, I would test that.', "I'm an AI developer."]) {
+  test(`voice boundary: preserve job wording ${text}`, async () => {
+    assert.equal((await send('How do you test software?', {...valid, text})).text, text);
+  });
+}
+for (const text of ['Sure, Brandon likes games.', 'Yes, he likes games.']) {
+  test(`voice boundary: reject prefaced narration ${text}`, async () => {
+    assert.match((await send('What’s your favorite game?', {...valid, text})).text, /Hollow Knight/);
+  });
+}
+
+test('voice boundary: reading fallback distinguishes current reading from favorites', async () => {
+  const result = await send('What are you reading?', {...valid, text: 'Brandon likes reading.'});
+  assert.match(result.text, /current.*Mistborn/i);
+  assert.deepEqual(result.cards, []);
 });

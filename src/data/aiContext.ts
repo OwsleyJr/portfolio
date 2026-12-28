@@ -1,4 +1,5 @@
 import "server-only";
+import { favorites } from "./favorites";
 import { twinKnowledge } from "../lib/twin/knowledge";
 import { generateLlmsTxt } from "./portfolio";
 
@@ -18,6 +19,7 @@ export const personalContext = {
     "I value direct, friendly, low-ego collaboration across engineering, product, and design.",
   ],
   interests: [
+    ...favorites.map(({ text }) => text),
     "Tennis, fitness, and reading.",
     "Playing guitar.",
     "Big on travel - I've been to South America, Europe, and Asia, including living in Japan for 3 years.",

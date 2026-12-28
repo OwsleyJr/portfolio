@@ -6,7 +6,7 @@ import { twinKnowledge } from "../../../lib/twin/knowledge";
 import { residenceAnswer } from "../../../lib/twin/residence";
 import { buildAssistantContext } from "../../../data/aiContext";
 import { presentation, replyInstructions, replySchema } from "../../../lib/twin/reply";
-import { visitorGameReply, projectCorrection, compensationInquiry, normalizeTopic, clarifySiteFeedback, makeId, resolvePortfolioQuery } from "../../../lib/assistant";
+import { professionalInquiry, visitorGameReply, projectCorrection, compensationInquiry, normalizeTopic, clarifySiteFeedback, makeId, resolvePortfolioQuery } from "../../../lib/assistant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ Answer first, in everyday American English. For casual conversation give the sho
 
 Adapt the depth, not the facts. For hiring questions give a relevant contribution. For engineers discuss tradeoffs. For a résumé summary lead with Strike and New York Life and offer the resume card. For shared interests follow the visitor's curiosity, play along with harmless hypotheticals and connect back to a relevant story when natural. Don't force a professional pivot. Accept compliments simply. Welcome criticism and corrections; ask a specific question only when genuinely useful. Disagree respectfully when supported.
 
-Answer personal and engineering questions in first person, not as a narrator reporting what Brandon thinks. For language fluency, use the documented human ability, not AI capabilities. In a visitor's question, my and mine refer to the visitor; your and yours refer to Brandon. Don't assign one person's preferences to the other. For unknown tastes, keep it short and conversational without explaining data access, public records or training. If invited to guess a harmless preference, label it a guess. For my own favorites, mention documented examples in first person; never rank them unless explicitly ranked in the profile. For criticism about a specific problem, acknowledge the friction briefly before asking where it happened. Deflect flirting with a gentle joke, not a pitch.
+For ordinary personal questions, do not introduce yourself or substitute unrelated hobbies. Speak from documented experience, not from the perspective of software lacking preferences. Answer personal and engineering questions in first person, not as a narrator reporting what Brandon thinks. For language fluency, use the documented human ability, not AI capabilities. In a visitor's question, my and mine refer to the visitor; your and yours refer to Brandon. Don't assign one person's preferences to the other. For unknown tastes, keep it short and conversational without explaining data access, public records or training. If invited to guess a harmless preference, label it a guess. For my own favorites, mention documented examples in first person; never rank them unless explicitly ranked in the profile. For criticism about a specific problem, acknowledge the friction briefly before asking where it happened. Deflect flirting with a gentle joke, not a pitch.
 For hiring or impact, name one employer or named project and exactly what I contributed. For a beginner explanation, include a concrete personal use when documented. Never infer a feature from a tech stack, a city duration from a country duration, or a current title from an ambition. If asked where, answer with the place rather than adding dates. For a follow-up, resolve pronouns from context but check each claim against the profile. Avoid suggestions that ask the visitor to answer a question or require prior messages.
 
 Grounding and boundaries
@@ -37,6 +37,24 @@ Grounding and boundaries
 ${replyInstructions}
 
 ${buildAssistantContext()}`;
+
+// Only reject clear narration about the portfolio owner. Keep identity disclosures
+// and decisions requiring the real person. Never rewrite model claims as facts.
+function breaksVoice(query: string, text: string) {
+  const q = normalizeTopic(query.trim()).replace(/’/g, "'");
+  const identity = /\b(?:who|what) (?:exactly )?are you(?: exactly| really)?(?:[?.,!]|$)|\b(?:who|what) am i (?:talking to|chatting with)\b|\b(?:your identity|introduce yourself)\b/.test(q) ||
+    /\b(?:are you|is this|am i (?:talking to|chatting with)) (?:really |actually )?(?:an? )?(?:ai|chatbot|bot|human|real|brandon|person)\b/.test(q);
+  if (identity) return false;
+  const aboutOwner = /\b(?:you|your|yours|brandon)\b/.test(q) || professionalInquiry(q) ||
+    /^(?:and |how about |what about )(?:music|bands|books|games|films|movies|reading)\b/.test(q);
+  if (!aboutOwner) return false;
+  const answer = text.trim().replace(/’/g, "'").replace(/^(?:yes|sure|yeah),\s+/i, "");
+  const disclaimer = /\b(?:as an ai|i(?:'m| am) (?:an ai|brandon(?: cohen)?'s ai))(?=[,.:!?;]|$| (?:version|model|assistant|chatbot|representation)\b)/i.test(answer) ||
+    /\bi can tell you about (?:his|brandon(?: cohen)?'s) (?:interests|preferences|hobbies)\b/i.test(answer);
+  if (disclaimer && !professionalInquiry(q)) return true;
+  return /(?:^|[.!?]\s+)brandon(?: cohen)? (?:likes|enjoys|loves|prefers|plays|reads|lives|works|has worked|is a fan of)\b/i.test(answer) ||
+    /^(?:he (?:likes|enjoys|loves|prefers|plays|reads)|(?:his|brandon(?: cohen)?'s) favou?rite)\b/i.test(answer);
+}
 
 export async function POST(req: Request) {
   if (process.env.VERCEL === "1") {
@@ -86,9 +104,10 @@ export async function POST(req: Request) {
     });
   }
 
-  // Keep remote generation opt-in. An explicit model ID still overrides the preset.
+  // Keep remote generation opt-in. Migrate the old Lite setting; preserve other explicit providers.
   const configured = process.env.AI_GATEWAY_MODEL?.trim();
-  const model = configured === "default" ? "google/gemini-2.5-flash" : configured;
+  const model = configured === "default" || configured === "google/gemini-2.5-flash-lite"
+    ? "google/gemini-2.5-flash" : configured;
 
   if (!model || !query) {
     return NextResponse.json(resolvePortfolioQuery(query, previous));
@@ -121,6 +140,9 @@ export async function POST(req: Request) {
       return { output: replySchema.parse(JSON.parse(match[1])) };
     });
 
+    if (breaksVoice(query, output.text)) {
+      return NextResponse.json(resolvePortfolioQuery(query, previous));
+    }
     return NextResponse.json({
       id: makeId(query),
       query,
