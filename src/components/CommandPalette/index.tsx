@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "../../data/portfolio";
-import { askPortfolio } from "../../lib/askClient";
-import { AssistantReply, SUGGESTED_PROMPTS } from "../../lib/assistant";
+import { useConversation } from "../Assistant/useConversation";
+import { SUGGESTED_PROMPTS } from "../../lib/assistant";
 import AssistantCards from "../Assistant/AssistantCards";
 import AssistantThinking from "../Assistant/AssistantThinking";
 import { useStreamingReply } from "../Assistant/useStreamingReply";
@@ -50,27 +50,24 @@ export default function CommandPalette() {
 
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [reply, setReply] = useState<AssistantReply | null>(null);
-  const [pendingQuery, setPendingQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const { reply, pendingQuery, isLoading, ask, clear } = useConversation();
   const [copiedNotice, setCopiedNotice] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { displayedText, isStreaming, showCards } = useStreamingReply(reply);
 
   useEffect(() => {
+    clear();
     if (commandOpen) {
       setQuery(commandInitialQuery);
       setSelectedIndex(0);
-      setReply(null);
-      setPendingQuery("");
-      setIsLoading(false);
       setCopiedNotice(false);
-      window.setTimeout(() => {
+      const focusTimer = window.setTimeout(() => {
         inputRef.current?.focus();
       }, 20);
+      return () => window.clearTimeout(focusTimer);
     }
-  }, [commandOpen, commandInitialQuery]);
+  }, [commandOpen, commandInitialQuery, clear]);
 
   useEffect(() => {
     if (!commandOpen) return;
@@ -222,15 +219,7 @@ export default function CommandPalette() {
     const clean = promptText.trim();
     if (!clean || isLoading) return;
     setQuery("");
-    setPendingQuery(clean);
-    setIsLoading(true);
-    try {
-      const result = await askPortfolio(clean);
-      setReply(result);
-    } finally {
-      setIsLoading(false);
-      setPendingQuery("");
-    }
+    await ask(clean);
   };
 
   // Show an explicit "Ask AI" row whenever user types something
@@ -244,7 +233,7 @@ export default function CommandPalette() {
     if (e.key === "Escape") {
       e.preventDefault();
       if (reply) {
-        setReply(null);
+        clear();
       } else {
         closeCommand();
       }
@@ -351,7 +340,7 @@ export default function CommandPalette() {
                     <button
                       type="button"
                       onClick={() => {
-                        setReply(null);
+                        clear();
                         setQuery("");
                         inputRef.current?.focus();
                       }}

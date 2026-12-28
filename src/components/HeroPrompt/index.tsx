@@ -3,8 +3,8 @@
 import { FormEvent, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "../../data/portfolio";
-import { askPortfolio } from "../../lib/askClient";
-import { AssistantReply, SUGGESTED_PROMPTS } from "../../lib/assistant";
+import { useConversation } from "../Assistant/useConversation";
+import { SUGGESTED_PROMPTS } from "../../lib/assistant";
 import AssistantCards from "../Assistant/AssistantCards";
 import AssistantThinking from "../Assistant/AssistantThinking";
 import { useStreamingReply } from "../Assistant/useStreamingReply";
@@ -20,9 +20,7 @@ import { useWorkspace } from "../WorkspaceProvider";
 export default function HeroPrompt() {
   const { openCommand } = useWorkspace();
   const [input, setInput] = useState("");
-  const [reply, setReply] = useState<AssistantReply | null>(null);
-  const [pendingQuery, setPendingQuery] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(false);
+  const { reply, pendingQuery, isLoading, ask, clear } = useConversation();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { displayedText, isStreaming, showCards } = useStreamingReply(reply);
@@ -32,15 +30,7 @@ export default function HeroPrompt() {
     if (!query || isLoading) return;
 
     setInput("");
-    setPendingQuery(query);
-    setIsLoading(true);
-    try {
-      const result = await askPortfolio(query);
-      setReply(result);
-    } finally {
-      setIsLoading(false);
-      setPendingQuery("");
-    }
+    await ask(query);
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -49,8 +39,7 @@ export default function HeroPrompt() {
   };
 
   const handleClear = () => {
-    setReply(null);
-    setPendingQuery("");
+    clear();
     setInput("");
     inputRef.current?.focus();
   };

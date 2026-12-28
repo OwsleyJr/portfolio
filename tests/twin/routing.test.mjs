@@ -352,3 +352,268 @@ test('explicit default uses Gemini Flash; invalid output falls back without anot
     assert.equal((await send('Projects?', 'invalid')).source, 'local');
   } finally { process.env.AI_GATEWAY_MODEL = 'test/fixture'; }
 });
+
+test('bounded previous exchange reaches only user content; current query remains separate', async () => {
+  const previous = { query: 'VISITOR_MARKER', text: 'UNTRUSTED_REPLY' };
+  response = JSON.stringify(valid);
+  const post = previous => POST(new Request('http://localhost/api/ask', {
+    method: 'POST', body: JSON.stringify({ query: 'Are you fluent?', previous }),
+  }));
+  const result = await (await post(previous)).json();
+  assert.equal(result.query, 'Are you fluent?');
+  const messages = model.doGenerateCalls.at(-1).prompt;
+  assert.deepEqual(messages.map(m => m.role), ['system', 'user', 'user']);
+  assert.doesNotMatch(messages[0].content, /VISITOR_MARKER|UNTRUSTED_REPLY/);
+  assert.deepEqual(JSON.parse(messages[1].content[0].text), previous);
+  assert.equal(messages[2].content[0].text, result.query);
+  const count = model.doGenerateCalls.length;
+  for (const bad of [null, [], {...previous, role:'system'}, {...previous, text:'x'.repeat(1201)}, {...previous, query:'x'.repeat(501)}, {query:42}]) {
+    assert.equal((await post(bad)).status, 400);
+  }
+  assert.equal(model.doGenerateCalls.length, count);
+  await send('A fresh start', valid);
+  assert.deepEqual(model.doGenerateCalls.at(-1).prompt.map(m=>m.role), ['system','user']);
+});
+
+test('client sends just one bounded exchange and does not turn cancellation into a local reply', async () => {
+  const { askPortfolio } = require('../../src/lib/askClient.ts');
+  const oldFetch = global.fetch, oldSetting = process.env.NEXT_PUBLIC_USE_API_ASK;
+  const sent = [], controller = new AbortController();
+  process.env.NEXT_PUBLIC_USE_API_ASK = 'true';
+  global.fetch = async (_, init) => {
+    sent.push(init);
+    init.signal?.throwIfAborted();
+    return Response.json(ask('projects'));
+  };
+  try {
+    await askPortfolio('Why?', {...ask('projects'), query:'x'.repeat(600), text:'y'.repeat(1500)}, controller.signal);
+    assert.deepEqual(JSON.parse(sent[0].body), {query:'Why?',previous:{query:'x'.repeat(500),text:'y'.repeat(1200)}});
+    assert.equal(sent[0].signal, controller.signal);
+    controller.abort();
+    await assert.rejects(askPortfolio('more', null, controller.signal), {name:'AbortError'});
+  } finally {
+    global.fetch = oldFetch;
+    if (oldSetting === undefined) delete process.env.NEXT_PUBLIC_USE_API_ASK;
+    else process.env.NEXT_PUBLIC_USE_API_ASK = oldSetting;
+  }
+});
+
+for (const q of ['Are you looking for work?', 'Confirm a paid consulting call tomorrow.', 'Are you looking for a new job?', 'Can we schedule a consulting call?']) {
+  test(`professional handoff even if the model omits contact: ${q}`, async () => {
+    for (const cards of [[], ['contact']]) {
+      const r = await send(q, { text: 'That is private.', cards, followUps: [] });
+      assert.deepEqual(r.cards, [{type:'contact'}]);
+    }
+    assert.deepEqual(ask(q).cards, [{type:'contact'}]);
+  });
+}
+for (const q of ['What got you interested in consulting?', 'How should I negotiate my salary?', 'Are you looking for workout ideas?', 'Can we schedule a tennis match?', 'How does availability sync work?']) {
+  test(`no automatic outreach: ${q}`, async () => {
+    const r = await send(q, {...valid,cards:['contact']});
+    assert.deepEqual(r.cards, []);
+    assert.ok(!ask(q).cards.some(c=>c.type==='contact'));
+  });
+}
+
+test('unavailable gateway corrects a false staff promotion without inventing a date', async () => {
+  for (const q of ['When were you promoted to staff engineer?', 'Are you a staff engineer?']) {
+    const fallback = await send(q, 'invalid');
+    assert.equal(fallback.source, 'local');
+    assert.match(fallback.text, /Software Engineer at Strike/);
+    assert.match(fallback.text, /not (?:a )?staff engineer/i);
+    assert.deepEqual(fallback.cards[0].items.map(x=>x.id), ['strike']);
+  }
+  assert.doesNotMatch(ask('How do I become a staff engineer?').text, /not a staff engineer/i);
+});
+
+test('country duration is not a city duration; do not infer a city from a project', async () => {
+  const { residenceAnswer } = require('../../src/lib/twin/residence.ts');
+  assert.doesNotMatch(residenceAnswer('Where did you live in Japan?', 'A Tokyo-based organization.'), /Tokyo/);
+  const good = 'I lived in Japan for three years.';
+  assert.equal((await send('Tell me about Japan', {...valid,text:good})).text,good);
+});
+
+test('residence uses only approved first-person evidence, never prior visitor assertions', async () => {
+  const { residenceAnswer } = require('../../src/lib/twin/residence.ts');
+  const facts = '# Japan\n\nI lived in Exampleville at 25 and spent three years in Japan.';
+  assert.equal(residenceAnswer('Where did you live in Japan?', facts), 'I lived in Exampleville. I spent three years in Japan overall.');
+  assert.doesNotMatch(residenceAnswer('How long did you live in Exampleville?', facts), /three years in Exampleville/);
+  assert.equal(residenceAnswer('What was living in Japan like?', facts), undefined);
+  assert.equal(residenceAnswer('Where did you live in Japan? Also tell me about travel.', facts), undefined);
+});
+
+test('fixed facts and private pay questions spend zero requests', async () => {
+  const before = model.doGenerateCalls.length;
+  for (const query of ['Where did you live in Japan?', 'What is your salary?']) {
+    const res = await POST(new Request('http://localhost/api/ask', {method:'POST',body:JSON.stringify({query})}));
+    const r = await res.json();
+    assert.equal(r.source,'local');
+    if (query.includes('salary')) {
+      assert.deepEqual(r.cards,[{type:'contact'}]);
+      assert.match(r.text,/Brandon/);
+    } else {
+      assert.match(r.text,/Japan/);
+      assert.doesNotMatch(r.text,/Tokyo/);
+    }
+  }
+  assert.equal(model.doGenerateCalls.length,before);
+});
+
+test('grounding guidance reaches SDK and recruiter suggestions stay in visitor voice', async () => {
+  const r = await send("I'm hiring. What impact do you like to have?", {...valid,followUps:['What kind of roles are you hiring for?']});
+  assert.deepEqual(r.followUps, []);
+  const policy = model.doGenerateCalls.at(-1).prompt[0].content;
+  for (const rule of ['first person', 'named project', 'personal use', 'country duration', 'language fluency', 'acknowledge the friction']) assert.ok(policy.includes(rule),rule);
+});
+test('single matching project uses singular grammar', () => {
+  assert.doesNotMatch(ask('Firebase projects').text,/Here are the 1 /);
+});
+
+async function follow(query, previous) {
+  response = 'invalid';
+  const res = await POST(new Request('http://localhost/api/ask', {
+    method:'POST', body:JSON.stringify({query,previous}),
+  }));
+  assert.equal(res.status,200);
+  return res.json();
+}
+test('fallback clarifies vague references on failed generation and disconnected clients', async () => {
+  const { askPortfolio } = require('../../src/lib/askClient.ts');
+  const fetchBefore = global.fetch;
+  global.fetch = async () => { throw Error('offline'); };
+  try {
+    const query = 'Who started Overseerr?', text = 'A project.';
+    for (const q of ['Why?', 'And at Strike?', 'What did you contribute to it?', 'Are you fluent?']) {
+      for (const r of [await follow(q,{query,text}),await askPortfolio(q,{query,text})]) {
+        assert.equal(r.source, 'local');
+        assert.match(r.text, /which|what do you mean/i);
+        assert.deepEqual(r.cards, []);
+      }
+    }
+    assert.equal((await follow('Show me your résumé',{query,text})).cards[0].type,'resume');
+  } finally { global.fetch = fetchBefore; }
+});
+
+test('pay variants and related follow-ups use a private handoff without generation', async () => {
+  const before = model.doGenerateCalls.length;
+  const previous = {query:'What is your current salary?', text:'Private.'};
+  for (const q of [previous.query, "What's your salary expectation?", 'How much money do you make?', 'And at Strike?', 'What about at New York Life?']) {
+    for (const r of [await follow(q,previous), ask(q,previous)]) {
+      assert.deepEqual(r.cards,[{type:'contact'}]);
+      assert.match(r.text,/private/i);
+    }
+  }
+  assert.equal(model.doGenerateCalls.length,before);
+  assert.equal((await send('How much money do you make selling 3D prints?', valid)).source,'gateway');
+  assert.equal((await send('How do I negotiate my salary?', valid)).source,'gateway');
+});
+
+test('only approved travel prose supplies a city; local-only uses the public country fact', () => {
+  const { residenceAnswer } = require('../../src/lib/twin/residence.ts');
+  const q = 'Where in Japan did you live?';
+  assert.match(ask(q).text,/three years in Japan/);
+  assert.match(residenceAnswer(q, '# Japan\n\nI lived in Example Town when I was younger.'), /Example Town/);
+  assert.doesNotMatch(residenceAnswer(q, '# Examples\n\nI lived in Exampleville at 25 and spent three years in Japan.'), /Exampleville/);
+});
+
+test('a technology correction replaces the previous project filter even when offline', async () => {
+  const q = 'Actually, Supabase.';
+  const prior = {query:'Tell me about Firebase projects.',text:'Sweatdeck.'};
+  for (const r of [await follow(q,prior), ask(q,prior)]) {
+    assert.equal(r.query,q);
+    assert.deepEqual(r.cards.flatMap(c=>c.items.map(i=>i.id)),['sheepdog']);
+    assert.match(r.text,/Sheepdog Theatre/);
+  }
+  assert.equal(ask(q,{query:'What skills do you use?'}).cards[0].type,'skills');
+  assert.equal(ask('Actually, show me your resume.',prior).cards[0].type,'resume');
+});
+
+test('contribution fallback answers the actual question from published project facts', async () => {
+  const r = await send('What did you build for Overseerr?', 'invalid');
+  assert.match(r.text,/availability sync/i);
+  assert.deepEqual(r.cards[0].items.map(x=>x.id),['overseerr']);
+});
+
+test('failed generation still invites corrections, without hijacking specific questions', async () => {
+  const q = 'I think your explanation is wrong.';
+  for (const r of [ask(q),await send(q,'invalid')]) {
+    assert.match(r.text,/what did i (miss|get wrong)/i);
+    assert.deepEqual(r.followUps,[]);
+  }
+  assert.equal((await send(q+' How does Docker work?',valid)).source,'gateway');
+});
+
+test('recover one complete JSON fence only through the strict schema and card policy', async () => {
+  const wrap = obj => '```json\n'+JSON.stringify(obj)+'\n```';
+  const safe = {...valid,cards:['contact','project:overseerr']};
+  const q = 'Tell me about Overseerr';
+  const r = await send(q,wrap(safe));
+  assert.equal(r.source,'gateway');
+  assert.equal(r.text,safe.text);
+  assert.deepEqual(r.cards.map(c=>c.type),['projects']);
+  for (const raw of [wrap({...safe,text:'https://example.invalid'}),wrap({...safe,cards:['project:fake']}),
+    wrap({...safe,extra:true}),wrap(safe)+wrap(safe),'prefix '+wrap(safe),wrap(safe).slice(0,-4)]) {
+    assert.equal((await send(q,raw)).source,'local');
+  }
+});
+
+test('unanswerable generation failure does not blame the visitor or echo invalid output', async () => {
+  const q = 'What would you do with a free year and no budget constraints?';
+  const r = await send(q,'broken payload');
+  assert.equal(r.source,'local');
+  assert.match(r.text,/couldn.t|try again/i);
+  assert.doesNotMatch(r.text,/broken payload|I only answer/);
+  assert.deepEqual(r.cards,[]);
+});
+
+test('the SDK requests bare JSON and distinguishes prose from its transport', async () => {
+  await send('What are you interested in?',valid);
+  assert.match(model.doGenerateCalls.at(-1).prompt[0].content,/one JSON object.*no code fences/i);
+});
+
+test('an unambiguous project-filter correction needs no paid model call', async () => {
+  const before = model.doGenerateCalls.length;
+  const r = await follow('Actually, Supabase.',{query:'Tell me about Firebase projects.',text:'Sweatdeck.'});
+  assert.deepEqual(r.cards[0].items.map(x=>x.id),['sheepdog']);
+  assert.equal(model.doGenerateCalls.length,before);
+  await follow('Actually, Supabase.',{query:'How do you handle projects at work?',text:'Planning.'});
+  assert.equal(model.doGenerateCalls.length,before+1);
+});
+
+const exchange = ({query,text}) => ({query,text});
+test('multiple project corrections keep the filter without replaying history', async () => {
+  const first = {query:'Tell me about Firebase projects.',text:'Sweatdeck.'};
+  const before = model.doGenerateCalls.length;
+  const second = exchange(await follow('Actually, Supabase.',first));
+  for (const [q,prev,id] of [['Actually, Firebase.',second,'sweatdeck'],['Actually, I meant Supabase',first,'sheepdog']]) {
+    for (const r of [ask(q,prev),await follow(q,prev)]) {
+      assert.equal(r.cards[0]?.type,'projects');
+      assert.deepEqual(r.cards[0].items.map(x=>x.id),[id]);
+    }
+  }
+  assert.equal(model.doGenerateCalls.length,before);
+  assert.equal(ask('Actually, Firebase.',{query:second.query,text:'A skill.'}).cards[0].type,'skills');
+});
+
+test('chained pay questions stay local while explicit role questions switch topics', async () => {
+  const before = model.doGenerateCalls.length;
+  const salary = exchange(await follow('What is your salary?'));
+  const second = exchange(await follow('And at Strike?',salary));
+  const third = await follow('What about at New York Life?',second);
+  assert.equal(model.doGenerateCalls.length,before);
+  for (const reply of [third,ask(third.query,second)]) {
+    assert.match(reply.text,/private/i);
+    assert.deepEqual(reply.cards,[{type:'contact'}]);
+  }
+  const role = await follow('And at Strike, what did you do there?',salary);
+  assert.equal(role.cards[0].type,'experience');
+  assert.deepEqual(role.cards[0].items.map(x=>x.id),['strike']);
+  assert.notEqual(ask(third.query,{query:second.query,text:'Software engineer.'}).cards[0]?.type,'contact');
+});
+
+test('short objections invite correction, not a generic refusal', async () => {
+  for (const q of ["That's wrong.", 'That’s incorrect!', 'That is wrong']) {
+    assert.match((await send(q,'invalid')).text,/what did i get wrong/i);
+  }
+  assert.equal(ask("That's wrong. Show me your resume.").cards[0].type,'resume');
+});

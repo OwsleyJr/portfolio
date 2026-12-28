@@ -89,9 +89,30 @@ export function skillIntent(q: string) {
   return { requested, matchedSkills };
 }
 
-function professionalInquiry(q: string) {
-  return /\b(schedule|arrange|book|set up) (an? |the )?(interview|recruiting call)\b/.test(q) ||
-    /\b(take on|available for|open to|interested in|accepting|do you do)\b.{0,35}\b(freelanc\w*|consulting|contract work|new roles?)\b/.test(q);
+function directPayQuestion(q: string) {
+  return /^(?:what(?:['’]s| is| are) (?:your|brandon['’]s) (?:current |expected )?(?:salary(?: expectations?)?|compensation|pay)|how much (?:money )?(?:do you|does brandon) (?:earn|make))(?: at [\w -]+)?[?.!]*$/.test(q);
+}
+
+const payHandoff = "Compensation is private. You can ask Brandon directly here.";
+
+function employerFragment(q: string) {
+  const employer = q.match(/^(?:and|what about|how about) at ([\w -]+)[?.!]*$/)?.[1];
+  return !!employer &&
+    !/\b(?:what|which|when|why|how|who|where|did|do|were|was|can|could)\b/.test(employer);
+}
+
+export function compensationInquiry(q: string, previous?: PreviousExchange | null) {
+  if (directPayQuestion(q)) return true;
+  if (!previous || !employerFragment(q)) return false;
+  const prior = normalizeTopic(previous.query.trim());
+  return directPayQuestion(prior) || (employerFragment(prior) && previous.text === payHandoff);
+}
+
+export function professionalInquiry(q: string) {
+  return compensationInquiry(q) ||
+    /\b(?:are you|is brandon) (?:currently )?looking for (?:work|(?:a )?(?:new )?(?:job|role|opportunity))\b/.test(q) ||
+    /\b(schedule|arrange|book|set up|confirm) (an? |the )?(?:paid )?(interview|recruiting call|consulting call)\b/.test(q) ||
+    /\b(take on|available for|open to|(?:are you|is brandon) interested in|accepting|do you do)\b.{0,35}\b(freelanc\w*|consulting|contract work|new roles?)\b/.test(q);
 }
 
 export function requestsContact(q: string) {
@@ -115,7 +136,62 @@ export function clarifySiteFeedback(query: string): AssistantReply | undefined {
   };
 }
 
-export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
+export function asksAboutResidence(q: string) {
+  return /^(?:where in japan did you live|where did you live in japan|what city (?:in japan did you live in|did you live in japan|did you live in in japan)|how long did you live in japan)$/.test(q);
+}
+
+type PreviousExchange = { query: string; text?: string };
+const projectTechnologies = Array.from(new Set(projects.flatMap(p => p.techStack).map(normalizeTopic)));
+
+function correctionTerm(query: string) {
+  const term = normalizeTopic(query.trim()).replace(/[?.!]+$/, "")
+    .match(/^(?:actually,?(?: i meant)?|i meant|what about) (.+)$/)?.[1];
+  return term && projectTechnologies.includes(term) ? term : undefined;
+}
+
+// Previous text is an untrusted routing hint only. Recompute all facts locally.
+export function projectCorrection(rawQuery: string, previous?: PreviousExchange | null): AssistantReply | undefined {
+  const term = correctionTerm(rawQuery);
+  if (!previous || !term) return;
+  const prior = normalizeTopic(previous.query);
+  const priorTerm = correctionTerm(prior);
+  const wasFilter = hasAny(prior, ["project", "projects", "apps"]) && hasAny(prior, projectTechnologies);
+  if (!wasFilter && !(priorTerm && previous.text === localReply(`${priorTerm} projects`).text)) return;
+  const filtered = localReply(`${term} projects`);
+  if (!filtered.toolLabel.startsWith("filter_projects(")) return;
+  return { ...filtered, query: rawQuery, id: makeId(rawQuery), followUps: [] };
+}
+
+export function resolvePortfolioQuery(rawQuery: string, previous?: PreviousExchange | null): AssistantReply {
+  const q = normalizeTopic(rawQuery.trim()).replace(/[?.!]+$/, "");
+  if (/^(?:i think )?(?:your (?:explanation|answer|response) (?:is|was)|that(?:['’]s| is)) (?:wrong|incorrect)$/.test(q)) {
+    return {
+      id: makeId(rawQuery), query: rawQuery, source: "local", toolLabel: "clarify_feedback",
+      text: "What did I get wrong?", cards: [], followUps: [],
+    };
+  }
+  if (asksAboutResidence(q)) {
+    return {
+      id: makeId(rawQuery), query: rawQuery, source: "local", toolLabel: "profile",
+      text: "I spent three years in Japan. I don't have a city confirmed here.",
+      cards: [], followUps: [],
+    };
+  }
+  if (compensationInquiry(q, previous)) {
+    return {
+      id: makeId(rawQuery), query: rawQuery, source: "local", toolLabel: "get_contact_info",
+      text: payHandoff,
+      cards: [{ type: "contact" }], followUps: [],
+    };
+  }
+  if (previous && (employerFragment(q) || /^(?:why|how so|tell me more|what about (?:it|that|them)|what did you contribute to (?:it|that)|are you fluent)$/.test(q))) {
+    return {
+      id: makeId(rawQuery), query: rawQuery, source: "local", toolLabel: "clarify_topic",
+      text: "Which topic do you mean?", cards: [], followUps: [],
+    };
+  }
+  const correction = projectCorrection(rawQuery, previous);
+  if (correction) return correction;
   const reply = clarifySiteFeedback(rawQuery) ?? localReply(rawQuery);
   return { ...reply, followUps: reply.followUps.slice(0, 1) };
 }
@@ -123,6 +199,16 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
 function localReply(rawQuery: string): AssistantReply {
   const query = rawQuery.trim();
   const q = normalizeTopic(query);
+
+  const current = careerHighlights.find(job => job.period.endsWith("Present"));
+  if (current && !/staff engineer/i.test(current.role) &&
+    /^(?:(?:when (?:were you|was brandon)|were you|was brandon) promoted to|are you|is brandon) (?:a )?staff engineer\b/.test(q)) {
+    return {
+      id: makeId(query), query, toolLabel: "get_experience",
+      text: `I'm a ${current.role} at ${current.company}, not a staff engineer.`,
+      cards: [{ type: "experience", items: [current] }], followUps: [], source: "local",
+    };
+  }
 
   if (professionalInquiry(q)) {
     return {
@@ -311,7 +397,9 @@ function localReply(rawQuery: string): AssistantReply {
       ? `I don't have a ${label} project listed here.`
       : label === "all"
         ? `Here are the ${matched.length} projects I've highlighted on ${profile.domain}, led by Overseerr and Sheepdog Theatre.`
-        : `Here are the ${matched.length} ${label} project${matched.length === 1 ? "" : "s"} I've worked on.`;
+        : matched.length === 1
+          ? `${matched[0].name} is my ${label} project.`
+          : `Here are the ${matched.length} ${label} projects I've worked on.`;
 
     return {
       id: makeId(query),
@@ -441,14 +529,8 @@ function localReply(rawQuery: string): AssistantReply {
     id: makeId(query),
     query,
     toolLabel: "search_index",
-    text: `I only answer questions grounded in my portfolio profile (my work at Strike and New York Life, projects, tech stack, and contact info). Try the suggested prompt below to explore.`,
-    cards: [],
-    followUps: [
-      "Tell me about yourself",
-      "What's your work experience?",
-      "Show me your TypeScript projects",
-      "How can I reach you?",
-    ],
+    text: "I couldn't answer that one. Could you rephrase it or ask about a specific project?",
+    cards: [], followUps: [],
     source: "local",
   };
 }
