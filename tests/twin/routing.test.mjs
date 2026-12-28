@@ -617,3 +617,51 @@ test('short objections invite correction, not a generic refusal', async () => {
   }
   assert.equal(ask("That's wrong. Show me your resume.").cards[0].type,'resume');
 });
+
+test('visitor favorite game stays conversational without a gateway request', async () => {
+  for (const query of ['What’s my favorite game', "What's my favourite video game?", 'What is my favorite game?']) {
+    const before = model.doGenerateCalls.length;
+    for (const reply of [ask(query), await follow(query)]) {
+      assert.equal(reply.text, "Yours? I was hoping you'd tell me.");
+      assert.equal(reply.source, 'local');
+      assert.deepEqual(reply.cards, []);
+      assert.deepEqual(reply.followUps, []);
+    }
+    assert.equal(model.doGenerateCalls.length, before);
+  }
+});
+
+test('guess my favorite game is playful and explicitly a guess', async () => {
+  for (const query of ['Guess my favorite game.', 'Can you guess my favorite video game?']) {
+    const before = model.doGenerateCalls.length;
+    for (const reply of [ask(query), await follow(query)]) {
+      assert.match(reply.text, /guess.*Counter-Strike/i);
+      assert.deepEqual([reply.cards, reply.followUps], [[], []]);
+    }
+    assert.equal(model.doGenerateCalls.length, before);
+  }
+});
+
+test('your favorite game uses the profile when available without inventing a ranking on failure', async () => {
+  const fixture = { text: 'I like several games.', cards: [], followUps: [] };
+  for (const query of ["What's your favorite game?", 'What’s Brandon’s favourite video game?']) {
+    assert.equal((await send(query, fixture)).text, fixture.text);
+    for (const reply of [ask(query), await send(query, 'invalid')]) {
+      assert.equal(reply.text, "I can't give you a definite favorite.");
+      assert.deepEqual([reply.cards, reply.followUps], [[], []]);
+    }
+  }
+  for (const query of ['Guess my favorite game and explain why', 'My favorite game is Portal.', 'What’s my favorite game project?']) {
+    assert.equal((await send(query, fixture)).source, 'gateway');
+  }
+  const policy = model.doGenerateCalls.at(-1).prompt[0].content;
+  assert.match(policy, /my and mine refer to the visitor/i);
+  assert.match(policy, /never rank/i);
+});
+
+test('visitor favorite game does not discard a directly preceding disclosure', async () => {
+  const before = model.doGenerateCalls.length;
+  const reply = await follow('What’s my favorite game?', { query: 'My favorite game is Portal.', text: 'Nice choice.' });
+  assert.equal(model.doGenerateCalls.length, before + 1);
+  assert.doesNotMatch(reply.text, /hoping/);
+});

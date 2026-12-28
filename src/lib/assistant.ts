@@ -162,7 +162,30 @@ export function projectCorrection(rawQuery: string, previous?: PreviousExchange 
   return { ...filtered, query: rawQuery, id: makeId(rawQuery), followUps: [] };
 }
 
+export function visitorGameReply(query: string, previous?: PreviousExchange | null): AssistantReply | undefined {
+  const q = query.trim().toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ").replace(/[?.!]+$/, "");
+  const match = /^(what(?:'s| is)|(?:can you )?guess) my favou?rite (?:video )?game$/.exec(q);
+  if (!match) return;
+  // Leave explicit visitor disclosures to the contextual path, not the stock reply.
+  if (previous && /\bmy favou?rite (?:video )?game(?: is|['’]s)\s|\bis my favou?rite (?:video )?game\b/i.test(previous.query)) return;
+  return {
+    id: makeId(query), query, source: "local", toolLabel: "conversation",
+    text: match[1].endsWith("guess")
+      ? "My guess? Counter-Strike. Absolutely nothing to back that up."
+      : "Yours? I was hoping you'd tell me.",
+    cards: [], followUps: [],
+  };
+}
+
 export function resolvePortfolioQuery(rawQuery: string, previous?: PreviousExchange | null): AssistantReply {
+  const visitor = visitorGameReply(rawQuery, previous);
+  if (visitor) return visitor;
+  if (/^what(?:['’]s| is) (?:your|brandon['’]s) favou?rite (?:video )?game[?.!]*$/i.test(rawQuery.trim())) {
+    return {
+      id: makeId(rawQuery), query: rawQuery, source: "local", toolLabel: "conversation",
+      text: "I can't give you a definite favorite.", cards: [], followUps: [],
+    };
+  }
   const q = normalizeTopic(rawQuery.trim()).replace(/[?.!]+$/, "");
   if (/^(?:i think )?(?:your (?:explanation|answer|response) (?:is|was)|that(?:['’]s| is)) (?:wrong|incorrect)$/.test(q)) {
     return {

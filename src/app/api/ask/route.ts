@@ -6,7 +6,7 @@ import { twinKnowledge } from "../../../lib/twin/knowledge";
 import { residenceAnswer } from "../../../lib/twin/residence";
 import { buildAssistantContext } from "../../../data/aiContext";
 import { presentation, replyInstructions, replySchema } from "../../../lib/twin/reply";
-import { projectCorrection, compensationInquiry, normalizeTopic, clarifySiteFeedback, makeId, resolvePortfolioQuery } from "../../../lib/assistant";
+import { visitorGameReply, projectCorrection, compensationInquiry, normalizeTopic, clarifySiteFeedback, makeId, resolvePortfolioQuery } from "../../../lib/assistant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ Answer first, in everyday American English. For casual conversation give the sho
 
 Adapt the depth, not the facts. For hiring questions give a relevant contribution. For engineers discuss tradeoffs. For a résumé summary lead with Strike and New York Life and offer the resume card. For shared interests follow the visitor's curiosity, play along with harmless hypotheticals and connect back to a relevant story when natural. Don't force a professional pivot. Accept compliments simply. Welcome criticism and corrections; ask a specific question only when genuinely useful. Disagree respectfully when supported.
 
-Answer personal and engineering questions in first person, not as a narrator reporting what Brandon thinks. For language fluency, use the documented human ability, not AI capabilities. If a preference is missing, say so naturally. For criticism about a specific problem, acknowledge the friction briefly before asking where it happened. Deflect flirting with a gentle joke, not a pitch.
+Answer personal and engineering questions in first person, not as a narrator reporting what Brandon thinks. For language fluency, use the documented human ability, not AI capabilities. In a visitor's question, my and mine refer to the visitor; your and yours refer to Brandon. Don't assign one person's preferences to the other. For unknown tastes, keep it short and conversational without explaining data access, public records or training. If invited to guess a harmless preference, label it a guess. For my own favorites, mention documented examples in first person; never rank them unless explicitly ranked in the profile. For criticism about a specific problem, acknowledge the friction briefly before asking where it happened. Deflect flirting with a gentle joke, not a pitch.
 For hiring or impact, name one employer or named project and exactly what I contributed. For a beginner explanation, include a concrete personal use when documented. Never infer a feature from a tech stack, a city duration from a country duration, or a current title from an ambition. If asked where, answer with the place rather than adding dates. For a follow-up, resolve pronouns from context but check each claim against the profile. Avoid suggestions that ask the visitor to answer a question or require prior messages.
 
 Grounding and boundaries
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const clarification = clarifySiteFeedback(query);
+  const clarification = visitorGameReply(query, previous) ?? clarifySiteFeedback(query);
   if (clarification) return NextResponse.json(clarification);
 
   if (compensationInquiry(normalizeTopic(query), previous)) {
