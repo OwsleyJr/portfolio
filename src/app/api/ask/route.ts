@@ -1,4 +1,6 @@
-import { generateText, NoObjectGeneratedError, Output } from "ai";
+import { failureReason } from "../../../lib/twin/diagnostic";
+import type { AssistantReply } from "../../../lib/assistant";
+import { createGateway, generateText, NoObjectGeneratedError, Output } from "ai";
 import { z } from "zod";
 import { checkBotId } from "botid/server";
 import { NextResponse } from "next/server";
@@ -56,9 +58,39 @@ function breaksVoice(query: string, text: string) {
     /^(?:he (?:likes|enjoys|loves|prefers|plays|reads)|(?:his|brandon(?: cohen)?'s) favou?rite)\b/i.test(answer);
 }
 
+export const maxDuration = 10;
+
 export async function POST(req: Request) {
+  const started = performance.now();
+  const deadline = AbortSignal.timeout(8000);
+  const signal = AbortSignal.any([req.signal, deadline]);
+  function checkTime() {
+    req.signal.throwIfAborted();
+    if (deadline.aborted || performance.now() - started >= 8000) {
+      throw new DOMException("Deadline exceeded", "TimeoutError");
+    }
+  }
+  // Bound the preflight as well as generation; a stalled body must not start a paid call.
+  async function bounded<T>(work: Promise<T>) {
+    let cancel!: () => void;
+    const cutoff = new Promise<never>((_, reject) => {
+      cancel = () => reject(signal.reason);
+      signal.addEventListener("abort", cancel, { once: true });
+      if (signal.aborted) cancel();
+    });
+    try { return await Promise.race([work, cutoff]); }
+    finally { signal.removeEventListener("abort", cancel); }
+  }
+  function expired() {
+    console.warn("[api/ask] preflight_timeout");
+    return NextResponse.json({ error: "Request timed out." }, { status: 408 });
+  }
+  req.signal.throwIfAborted();
   if (process.env.VERCEL === "1") {
-    const verification = await checkBotId();
+    const verification = await bounded(checkBotId()).catch(() => null);
+    req.signal.throwIfAborted();
+    if (deadline.aborted) return expired();
+    if (!verification) return NextResponse.json({ error: "Verification unavailable." }, { status: 503 });
     if (verification.isBot) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 });
     }
@@ -68,7 +100,8 @@ export async function POST(req: Request) {
   let previous: z.infer<typeof previousExchange>;
 
   try {
-    const body = (await req.json()) as { query?: unknown; previous?: unknown };
+    const body = (await bounded(req.json())) as { query?: unknown; previous?: unknown };
+    checkTime();
     if (typeof body?.query !== "string") {
       return NextResponse.json(
         { error: "Expected a JSON body with a string 'query' field." },
@@ -81,24 +114,38 @@ export async function POST(req: Request) {
     }
     previous = parsed.data;
     query = body.query.trim().slice(0, 500);
-  } catch {
+  } catch (error) {
+    req.signal.throwIfAborted();
+    if (deadline.aborted || failureReason(error) === "timeout") return expired();
     return NextResponse.json(
       { error: "Invalid JSON payload." },
       { status: 400 }
     );
   }
 
+  const protectedPreview = process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview" &&
+    process.env.ASK_PROTECTED_PREVIEW === "1";
+  let attempts = 0;
+  function respond(reply: AssistantReply, reason = "intentional_local") {
+    const diagnostic = { reason, attempts, ...(attempts === 2 && { retried: true }) };
+    if (reply.source === "local") console.warn("[api/ask] local", diagnostic);
+    else if (attempts === 2) console.info("[api/ask] corrected", diagnostic);
+    return NextResponse.json(protectedPreview ? { ...reply, diagnostic } : reply, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+
   const clarification = visitorGameReply(query, previous) ?? clarifySiteFeedback(query);
-  if (clarification) return NextResponse.json(clarification);
+  if (clarification) return respond(clarification);
 
   if (compensationInquiry(normalizeTopic(query), previous)) {
-    return NextResponse.json(resolvePortfolioQuery(query, previous));
+    return respond(resolvePortfolioQuery(query, previous));
   }
   const correction = projectCorrection(query, previous);
-  if (correction) return NextResponse.json(correction);
+  if (correction) return respond(correction);
   const residence = residenceAnswer(query, twinKnowledge);
   if (residence) {
-    return NextResponse.json({
+    return respond({
       id: makeId(query), query, toolLabel: "profile", source: "local",
       text: residence, cards: [], followUps: [],
     });
@@ -110,50 +157,70 @@ export async function POST(req: Request) {
     ? "google/gemini-2.5-flash" : configured;
 
   if (!model || !query) {
-    return NextResponse.json(resolvePortfolioQuery(query, previous));
+    return respond(resolvePortfolioQuery(query, previous), model ? "empty_query" : "model_disabled");
   }
 
-  try {
-    const { output } = await generateText({
+  async function generate(retryKey?: string) {
+    checkTime();
+    attempts++;
+    return generateText({
       output: Output.object({ schema: replySchema }),
       maxRetries: 0,
-      model,
-      instructions: SYSTEM_INSTRUCTIONS,
+      model: retryKey ? createGateway({ apiKey: retryKey })(model!) : model!,
+      instructions: retryKey ? SYSTEM_INSTRUCTIONS +
+        "\nCorrection: Answer the original question directly in first person using only documented facts. Do not narrate the profile. Keep identity disclosures honest. Return the required JSON."
+        : SYSTEM_INSTRUCTIONS,
       messages: previous ? [
         { role: "user", content: JSON.stringify(previous) },
         { role: "user", content: query },
       ] : [{ role: "user", content: query }],
-      abortSignal: req.signal,
+      abortSignal: signal,
       providerOptions: model === "openai/gpt-5-mini"
         ? { openai: { reasoningEffort: "minimal" } }
         : model === "google/gemini-2.5-flash"
           ? { google: { thinkingConfig: { thinkingBudget: 0 } } }
           : undefined,
-      maxOutputTokens: 450,
+      maxOutputTokens: retryKey ? 240 : 450,
       temperature: 0.4,
-      timeout: 8000,
     }).catch((error: unknown) => {
-      // Only remove a complete outer JSON fence. Never salvage fields or retry.
+      // Only remove a complete outer JSON fence. Never salvage individual fields.
       if (!NoObjectGeneratedError.isInstance(error) || error.finishReason !== "stop") throw error;
       const match = error.text?.trim().match(/^```json\s*\n(\{[\s\S]*\})\s*\n```$/i);
       if (!match) throw error;
       return { output: replySchema.parse(JSON.parse(match[1])) };
     });
+  }
 
+  try {
+    let { output } = await bounded(generate());
+    checkTime();
     if (breaksVoice(query, output.text)) {
-      return NextResponse.json(resolvePortfolioQuery(query, previous));
+      const key = protectedPreview && process.env.ASK_VOICE_RETRY === "preview-only-v1" &&
+        process.env.ASK_HARD_CAP_CONFIRMED === "yes" && model === "google/gemini-2.5-flash"
+        ? process.env.ASK_RETRY_GATEWAY_KEY?.trim() : undefined;
+      if (!key || key === process.env.AI_GATEWAY_API_KEY) {
+        return respond(resolvePortfolioQuery(query, previous), "voice_rejected");
+      }
+      if (performance.now() - started > 5500) {
+        return respond(resolvePortfolioQuery(query, previous), "voice_deadline");
+      }
+      console.info("[api/ask] voice_retry");
+      ({ output } = await bounded(generate(key)));
+      checkTime();
+      if (breaksVoice(query, output.text)) {
+        return respond(resolvePortfolioQuery(query, previous), "voice_rejected");
+      }
     }
-    return NextResponse.json({
+    return respond({
       id: makeId(query),
       query,
       toolLabel: model,
       text: output.text,
       ...presentation(query, output),
       source: "gateway" as const,
-    });
-  } catch {
-    // SDK errors may contain the prompt or raw provider output.
-    console.warn("[api/ask] Gateway response unavailable; using local fallback");
-    return NextResponse.json(resolvePortfolioQuery(query, previous));
+    }, "generated");
+  } catch (error) {
+    req.signal.throwIfAborted();
+    return respond(resolvePortfolioQuery(query, previous), deadline.aborted ? "timeout" : failureReason(error));
   }
 }

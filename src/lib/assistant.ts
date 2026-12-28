@@ -17,6 +17,7 @@ export type AssistantCard =
   | { type: "resume" };
 
 export type AssistantReply = {
+  diagnostic?: { reason: string; attempts?: number; retried?: boolean };
   id: string;
   query: string;
   toolLabel: string;
@@ -183,7 +184,7 @@ export function resolvePortfolioQuery(rawQuery: string, previous?: PreviousExcha
   if (visitor) return visitor;
   const preference = rawQuery.trim().toLowerCase().replace(/\s+/g, " ");
   const subject = preference
-    .match(/^what(?:['’]s| is| are) (?:your|brandon['’]s) favou?rite ([a-z ]+)[?.!]*$/)?.[1];
+    .match(/^what(?:['’]s| is| are) (?:your|you['’]re|brandon['’]s) favou?rite ([a-z ]+)[?.!]*$/)?.[1];
   const readingNow = /^what are you (?:currently )?reading(?: right now)?[?.!]*$/.test(preference);
   const category = readingNow ? "books" : subject ?? preference.match(/^(?:what|how) about (music|bands|books|games|movies|films)[?.!]*$/)?.[1];
   const favorite = category && favorites.find(({ topic }) => topic.test(category));

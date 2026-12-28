@@ -43,15 +43,17 @@ registerHooks({ resolve(id, context, next) {
   return next(id === 'server-only' ? 'node:module' : id, context);
 } });
 const ai = require('ai');
-let response;
+let response, sequence;
 const model = new MockLanguageModelV3({ doGenerate: async () => ({
-  content: [{ type: 'text', text: response }],
+  content: [{ type: 'text', text: sequence ? sequence.shift()() : response }],
   finishReason: { unified: 'stop' }, warnings: [],
   usage: { inputTokens: { total: 5 }, outputTokens: { total: 5 } },
 }) });
 require.cache[require.resolve('ai')].exports = {
   ...ai, generateText: options => generateText({ ...options, model }),
 };
+require('botid/server');
+require.cache[require.resolve('botid/server')].exports = { checkBotId: async () => ({isBot:false}) };
 const { POST } = require('../../src/app/api/ask/route.ts');
 process.env.AI_GATEWAY_MODEL = 'test/fixture';
 delete process.env.VERCEL;
@@ -741,3 +743,160 @@ test('voice boundary: reading fallback distinguishes current reading from favori
   assert.match(result.text, /current.*Mistborn/i);
   assert.deepEqual(result.cards, []);
 });
+
+async function previewTest(run) {
+  const saved = {...process.env};
+  const logs = [], old = console.warn;
+  console.warn = (...args) => logs.push(JSON.stringify(args));
+  Object.assign(process.env, {VERCEL:'1', VERCEL_ENV:'preview', ASK_PROTECTED_PREVIEW:'1', ASK_VOICE_RETRY:'preview-only-v1', ASK_HARD_CAP_CONFIRMED:'yes', AI_GATEWAY_MODEL:'default'});
+  delete process.env.ASK_RETRY_GATEWAY_KEY;
+  try { await run(logs); } finally { console.warn = old; process.env = saved; }
+}
+
+test('trace: separate bad JSON, schema, persona and deliberate local results without logging content', () => previewTest(async logs => {
+  const q = 'What’s you’re favorite game';
+  for (const [value, reason] of [['SECRET_INPUT','invalid_json'], [{...valid, cards:['SECRET_INPUT']}, 'invalid_schema'], [{...valid,text:"I'm an AI version of Brandon. SECRET_INPUT"},'voice_rejected'], [valid,'generated']]) {
+    const reply = await send(q, value);
+    assert.deepEqual(reply.diagnostic, {reason, attempts:1});
+    if (reason !== 'generated') assert.ok(logs.at(-1).includes(reason));
+  }
+  const before = model.doGenerateCalls.length;
+  assert.deepEqual((await follow('What’s my favorite game')).diagnostic, {reason:'intentional_local',attempts:0});
+  delete process.env.AI_GATEWAY_MODEL;
+  assert.deepEqual((await follow('SECRET_INPUT')).diagnostic,{reason:'model_disabled',attempts:0});
+  assert.equal(model.doGenerateCalls.length, before);
+  assert.doesNotMatch(logs.join(''), /SECRET_INPUT|favorite game|Brandon/);
+}));
+
+test('trace: production and unconfigured previews never send diagnostics', () => previewTest(async () => {
+  for (const [stage, enabled] of [['production','1'], ['preview','0'], ['development','1']]) {
+    process.env.VERCEL_ENV = stage; process.env.ASK_PROTECTED_PREVIEW = enabled;
+    assert.equal((await send('Test', 'invalid')).diagnostic, undefined);
+  }
+}));
+
+test('trace: client separates HTTP, network and invalid responses and suppresses canceled work', () => previewTest(async logs => {
+  const {askPortfolio} = require('../../src/lib/askClient.ts');
+  const old = global.fetch;
+  process.env.NEXT_PUBLIC_USE_API_ASK = 'true';
+  process.env.NEXT_PUBLIC_ASK_TRACE = '1';
+  try {
+    for (const [fn,reason] of [[()=>new Response('',{status:403}),'http_403'], [()=>{throw Error('SECRET_INPUT')},'network_error'], [()=>new Response('SECRET_INPUT'),'invalid_response'], [()=>Response.json({}),'invalid_response']]) {
+      global.fetch = async () => fn();
+      const reply = await askPortfolio('SECRET_INPUT');
+      assert.equal(reply.source,'local');
+      assert.equal(reply.diagnostic.reason,reason);
+    }
+    const aborted = new AbortController(); aborted.abort();
+    await assert.rejects(askPortfolio('SECRET_INPUT', null, aborted.signal), {name:'AbortError'});
+    assert.doesNotMatch(logs.join(''), /SECRET_INPUT/);
+    process.env.NEXT_PUBLIC_ASK_TRACE = '0';
+    assert.equal((await askPortfolio('SECRET_INPUT')).diagnostic,undefined);
+  } finally { global.fetch = old; }
+}));
+
+const narrator = () => JSON.stringify({...valid,text:"I'm an AI version of Brandon Cohen. SECRET_OUTPUT"});
+const corrected = () => JSON.stringify({text:'I love Hollow Knight.', cards:[],followUps:[]});
+async function scripted(steps, signal) {
+  const before = model.doGenerateCalls.length;
+  sequence = [...steps];
+  try {
+    const res = await POST(new Request('http://localhost/api/ask',{method:'POST',signal,body:JSON.stringify({query:'What’s you’re favorite game'})}));
+    assert.equal(res.headers.get('Cache-Control'),'private, no-store');
+    assert.equal(model.doGenerateCalls.length - before, steps.length);
+    return res.json();
+  } finally { sequence = undefined; }
+}
+
+test('trace: one bounded Flash correction, no replay of rejected output, no third call', () => previewTest(async logs => {
+  process.env.ASK_RETRY_GATEWAY_KEY = 'fixture-only';
+  const ok = await scripted([narrator,corrected]);
+  assert.equal(ok.source,'gateway');
+  assert.equal(ok.text, 'I love Hollow Knight.');
+  assert.deepEqual(ok.diagnostic,{attempts:2,reason:'generated',retried:true});
+  const call = model.doGenerateCalls.at(-1);
+  assert.match(call.prompt[0].content,/Correction:/);
+  assert.doesNotMatch(JSON.stringify(call.prompt), /SECRET_OUTPUT/);
+  assert.equal(call.maxOutputTokens, 240);
+  for (const [second,reason] of [[narrator,'voice_rejected'],[()=>'{','invalid_json']]) {
+    const r = await scripted([narrator,second]);
+    assert.equal(r.source,'local');
+    assert.deepEqual(r.diagnostic,{attempts:2,reason,retried:true});
+  }
+  assert.doesNotMatch(logs.join(''), /SECRET_OUTPUT|fixture-only|favorite game/);
+}));
+
+test('trace: no correction on gateway errors, bad structure, abort, other models or production', () => previewTest(async () => {
+  process.env.ASK_RETRY_GATEWAY_KEY = 'fixture-only';
+  for (const [statusCode,reason] of [[429,'rate_limited'],[401,'gateway_auth'],[402,'gateway_budget'],[502,'provider_error']]) {
+    const r = await scripted([()=>{throw Object.assign(Error('SECRET'),{statusCode})}]);
+    assert.equal(r.diagnostic.reason,reason);
+  }
+  assert.equal((await scripted([()=>'{'])).diagnostic.reason,'invalid_json');
+  const controller = new AbortController();
+  await assert.rejects(scripted([()=>{controller.abort();return narrator();}],controller.signal),{name:'AbortError'});
+  process.env.AI_GATEWAY_MODEL='test/fixture';
+  assert.equal((await scripted([narrator])).source,'local');
+  process.env.AI_GATEWAY_MODEL='default';process.env.VERCEL_ENV='production';
+  assert.equal((await scripted([narrator])).diagnostic,undefined);
+}));
+
+test('trace: preserve original wording but tolerate possessive mistakes after both attempts fail', () => previewTest(async () => {
+  process.env.ASK_RETRY_GATEWAY_KEY = 'fixture-only';
+  const reply = await scripted([narrator, narrator]);
+  assert.equal(reply.query, 'What’s you’re favorite game');
+  assert.match(reply.text, /Hollow Knight/);
+  assert.match(ask("What's you're favorite movie?").text, /Matrix/);
+  assert.doesNotMatch(ask("You're my favorite game developer").text, /Hollow Knight/);
+}));
+
+test('trace: a correction key alone never enables retries; require both attestations', () => previewTest(async () => {
+  process.env.ASK_RETRY_GATEWAY_KEY = 'fixture-only';
+  for (const key of ['ASK_HARD_CAP_CONFIRMED','ASK_VOICE_RETRY','ASK_PROTECTED_PREVIEW']) {
+    const saved = process.env[key];
+    for (const value of [undefined, 'typo']) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+      const r = await scripted([narrator]);
+      assert.equal(r.source,'local');
+      if (key === 'ASK_PROTECTED_PREVIEW') assert.equal(r.diagnostic, undefined);
+    }
+    process.env[key] = saved;
+  }
+}));
+
+test('trace: slow first generation leaves insufficient correction time including request parsing', () => previewTest(async () => {
+  process.env.ASK_RETRY_GATEWAY_KEY = 'fixture-only';
+  const req = new Request('http://localhost/api/ask',{method:'POST'});
+  const clock = globalThis.performance;
+  let elapsed = 0;
+  try {
+    globalThis.performance = {now:()=>elapsed};
+    req.json = async () => { elapsed = 5700; return {query:'What’s your favorite game'}; };
+    response = narrator();
+    const before = model.doGenerateCalls.length;
+    const r = await (await POST(req)).json();
+    assert.equal(model.doGenerateCalls.length - before, 1);
+    assert.equal(r.diagnostic.reason,'voice_deadline');
+  } finally { globalThis.performance = clock; }
+}));
+
+test('trace: timer abort before dispatch spends nothing', () => previewTest(async () => {
+  const req = new Request('http://localhost/api/ask',{method:'POST'});
+  const before = model.doGenerateCalls.length;
+  const timeout = AbortSignal.timeout;
+  const deadline = new AbortController();
+  try {
+    AbortSignal.timeout = () => deadline.signal;
+    req.json = async () => { deadline.abort(new DOMException('deadline','TimeoutError')); return {query:'Games?'}; };
+    const r = await POST(req);
+    assert.equal(model.doGenerateCalls.length,before);
+    assert.equal(r.status,408);
+  } finally { AbortSignal.timeout = timeout; }
+}));
+
+test('trace: first attempt timeout consumes no correction and logs no exception content', () => previewTest(async logs => {
+  process.env.ASK_RETRY_GATEWAY_KEY = 'fixture-only';
+  const result = await scripted([()=>{ throw new DOMException('PRIVATE_CANARY', 'TimeoutError'); }]);
+  assert.deepEqual(result.diagnostic,{reason:'timeout', attempts:1});
+  assert.doesNotMatch(JSON.stringify([result,logs]),/PRIVATE_CANARY/);
+}));

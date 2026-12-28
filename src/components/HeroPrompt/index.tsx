@@ -181,6 +181,12 @@ export default function HeroPrompt() {
                       <TerminalIcon className="w-3 h-3 text-accent-600 dark:text-accent-400 shrink-0" />
                       <span className="truncate">{reply.toolLabel}</span>
                     </div>
+                    {reply.diagnostic && (
+                      <p className="font-mono text-xs break-words text-zinc-600 dark:text-slate-300">
+                        {reply.source} · {reply.diagnostic.retried && "voice retry → "}{reply.diagnostic.reason}
+                        {reply.diagnostic.attempts !== undefined && ` · attempts: ${reply.diagnostic.attempts}`}
+                      </p>
+                    )}
                     <p className="text-xs text-zinc-500 dark:text-slate-400 truncate">
                       Prompt: &ldquo;{reply.query}&rdquo;
                     </p>

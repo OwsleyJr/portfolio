@@ -354,6 +354,12 @@ export default function CommandPalette() {
                     </span>
                   </div>
 
+                  {reply.diagnostic && (
+                    <p className="font-mono text-xs break-words text-zinc-600 dark:text-slate-300">
+                      {reply.source} · {reply.diagnostic.retried && "voice retry → "}{reply.diagnostic.reason}
+                      {reply.diagnostic.attempts !== undefined && ` · attempts: ${reply.diagnostic.attempts}`}
+                    </p>
+                  )}
                   <p className="text-sm leading-relaxed text-zinc-800 dark:text-slate-200 whitespace-pre-line">
                     {displayedText}
                     {isStreaming && (

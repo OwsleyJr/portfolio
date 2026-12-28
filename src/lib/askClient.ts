@@ -5,6 +5,17 @@ export async function askPortfolio(
   reply?: AssistantReply | null,
   signal?: AbortSignal,
 ): Promise<AssistantReply> {
+  signal?.throwIfAborted();
+  const trace = process.env.NEXT_PUBLIC_ASK_TRACE === "1";
+  function local(reason: string) {
+    signal?.throwIfAborted();
+    const result = resolvePortfolioQuery(prompt, reply);
+    if (trace) {
+      console.warn("[ask] local", reason);
+      result.diagnostic = { reason };
+    }
+    return result;
+  }
   if (process.env.NEXT_PUBLIC_USE_API_ASK === "true") {
     try {
       const previous = reply ? {
@@ -17,13 +28,18 @@ export async function askPortfolio(
         signal,
         body: JSON.stringify({ query: prompt, previous }),
       });
-      if (res.ok) {
-        return (await res.json()) as AssistantReply;
-      }
-    } catch {
+      if (!res.ok) return local(`http_${res.status}`);
+      const result: AssistantReply | null = await res.json().catch(() => null);
       signal?.throwIfAborted();
-      // Fall back to local engine if the network call fails
+      if (!result || typeof result.text !== "string" || !result.text.trim() ||
+          typeof result.id !== "string" || typeof result.query !== "string" ||
+          typeof result.toolLabel !== "string" || !["local", "gateway"].includes(result.source) ||
+          !Array.isArray(result.cards) || !Array.isArray(result.followUps)) return local("invalid_response");
+      if (!trace) delete result.diagnostic;
+      return result;
+    } catch {
+      return local("network_error");
     }
   }
-  return resolvePortfolioQuery(prompt, reply);
+  return local("api_disabled");
 }

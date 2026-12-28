@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: {
+    NEXT_PUBLIC_ASK_TRACE: process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview" &&
+      process.env.ASK_PROTECTED_PREVIEW === "1" ? "1" : "0",
+  },
   serverExternalPackages: ["@react-pdf/renderer", "pdfkit"],
   outputFileTracingIncludes: {
     "/resume.pdf": [
