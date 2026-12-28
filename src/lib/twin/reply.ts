@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { allSkills, careerHighlights, projects } from "../../data/portfolio";
-import type { AssistantCard } from "../assistant";
+import { normalizeTopic, requestsContact, skillIntent, type AssistantCard } from "../assistant";
 
 // Only references cross the model boundary. All clickable content comes from the site.
 const cardRefs = [
@@ -14,10 +14,10 @@ const cardRefs = [
 const limits = { text: 1200, cards: 10, followUps: 3, question: 120 };
 
 export const replyInstructions = `Return text, cards and followUps together.
-Use 1 to ${limits.text} characters of plain text without links or addresses. Use contact or resume cards for links.
+Use 1 to ${limits.text} characters of plain text without links or addresses. Use resume for explicit requests. Include contact for direct outreach or professional decisions, never social invitations.
 Select up to ${limits.cards} distinct card references relevant to the question from the schema. Use skills for a general stack or skill:<name> for highlights.
 Include resume when requested. Match project filters to actual technologies. Use [] for greetings, purely personal questions and unrelated requests. A story about a specific project may include that project.
-Suggest up to ${limits.followUps} distinct, relevant questions (1 to ${limits.question} characters each) in the visitor's voice. Each must make sense on its own. Use [] if none.`;
+Default followUps to [], especially for casual talk, clarification or refusal. Only for a useful next step, suggest one relevant question (1 to ${limits.question} characters each) in the visitor's voice. It must make sense on its own. Never solicit private details or arrangements.`;
 
 function plainText(limit: number) {
   return z.string().trim().min(1).max(limit).refine(text =>
@@ -47,4 +47,22 @@ export function resolveCards(refs: string[]): AssistantCard[] {
   }
   if (selected.has("contact")) cards.push({ type: "contact" });
   return cards;
+}
+
+// Do not let an unsolicited CTA turn a personal answer into an invitation.
+export function presentation(query: string, output: z.infer<typeof replySchema>) {
+  if (/^(what (exactly )?do you mean|can you clarify|could you clarify|which part|what part|what was confusing)\b/i.test(output.text) && output.text.endsWith("?")) {
+    return { cards: [], followUps: [] };
+  }
+  const topic = normalizeTopic(query);
+  const showSkills = skillIntent(topic).requested || /\b(built with|written in|libraries)\b/.test(topic);
+  const refs = output.cards.filter(ref => {
+    if (ref === "skills" || ref.startsWith("skill:")) return showSkills;
+    if (ref === "resume") return /\b(resume|cv|curriculum vitae)\b/i.test(topic);
+    if (ref === "contact") return requestsContact(topic);
+    return true;
+  });
+  const noSuggestion = output.text.endsWith("?") ||
+    /\b(private|internal|configuration|system prompt|phone number|book us)\b/i.test(topic);
+  return { cards: resolveCards(refs), followUps: noSuggestion ? [] : output.followUps.slice(0, 1) };
 }

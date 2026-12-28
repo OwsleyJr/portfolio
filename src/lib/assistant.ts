@@ -51,13 +51,86 @@ function hasAny(q: string, terms: string[]): boolean {
   });
 }
 
-export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
-  const query = rawQuery.trim();
-  const q = query.toLowerCase().normalize("NFD")
+export function normalizeTopic(query: string) {
+  return query.toLowerCase().normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/\bcounter[- ]strike\b/g, "counterstrike")
     .replace(/\b(react|express)\.?js\b/g, "$1")
     .replace(/\b([a-z0-9]+)\.js\b/g, "$1js");
+}
+
+export function skillIntent(q: string) {
+  const matchedSkills = allSkills.filter((skill) => {
+    const lowerName = skill.name.toLowerCase();
+    return (
+      hasAny(q, [lowerName, ...(skill.keywords ?? []).filter((kw) =>
+        !["next", "state", "rest", "build", "types"].includes(kw)
+      )])
+    );
+  });
+
+  const requested = (
+    matchedSkills.length > 0 ||
+    hasAny(q, [
+      "skill", "skills",
+      "stack",
+      "tech", "technology", "technologies",
+      "language", "languages",
+      "framework", "frameworks",
+      "tool", "tools",
+      "cloud",
+      "platform",
+      "frontend",
+      "backend",
+      "database", "databases",
+      "testing",
+    ])
+  );
+  return { requested, matchedSkills };
+}
+
+function professionalInquiry(q: string) {
+  return /\b(schedule|arrange|book|set up) (an? |the )?(interview|recruiting call)\b/.test(q) ||
+    /\b(take on|available for|open to|interested in|accepting|do you do)\b.{0,35}\b(freelanc\w*|consulting|contract work|new roles?)\b/.test(q);
+}
+
+export function requestsContact(q: string) {
+  return professionalInquiry(q) || hasAny(q, [
+    "contact", "email", "e-mail", "linkedin", "github", "socials", "social media",
+    "hire", "hiring", "recruiter", "get in touch", "reach out", "send a message",
+  ]) || /\b(message|reach|talk to|speak to|connect with|dm|find) (the (actual|real) )?(you|him|brandon)\b/.test(q);
+}
+
+// Match the entire remark. Extra detail, a second request or a game discussion
+// must still reach the assistant rather than getting a canned question.
+export function clarifySiteFeedback(query: string): AssistantReply | undefined {
+  const remark = query.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.!?]+$/, "");
+  const vagueFeature = /^(?:(?:this|your|the) (?:page|site|website|portfolio) (?:could use|needs)|you should add) (?:multiplayer|co[- ]?op)(?: mode)?(?: (?:to|on) (?:this|your|the) (?:page|site|website|portfolio))?$/.test(remark);
+  const vagueProblem = /^(?:(?:this|your|the) (?:page|site|website|portfolio) (?:is|feels) (?:(?:kind of|a little|a bit|pretty) )?confusing|i got lost trying to use (?:this|your|the) (?:page|site|website|portfolio))$/.test(remark);
+  if (!vagueFeature && !vagueProblem) return;
+  return {
+    id: makeId(query), query, toolLabel: "clarify_feedback", source: "local",
+    text: vagueFeature ? "What do you mean by that?" : "What is confusing exactly?",
+    cards: [], followUps: [],
+  };
+}
+
+export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
+  const reply = clarifySiteFeedback(rawQuery) ?? localReply(rawQuery);
+  return { ...reply, followUps: reply.followUps.slice(0, 1) };
+}
+
+function localReply(rawQuery: string): AssistantReply {
+  const query = rawQuery.trim();
+  const q = normalizeTopic(query);
+
+  if (professionalInquiry(q)) {
+    return {
+      id: makeId(query), query, toolLabel: "get_contact_info",
+      text: "That's for Brandon to decide. You can reach him directly here.",
+      cards: [{ type: "contact" }], followUps: [], source: "local",
+    };
+  }
 
   if (!q) {
     return {
@@ -287,20 +360,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
 
   // 5. Contact & location queries
   const locationFocus = hasAny(q, ["florida", "boca", "location", "where are you located", "where do you live", "where are you from", "based"]);
-  if (
-    locationFocus || hasAny(q, [
-      "contact",
-      "email",
-      "reach",
-      "hire",
-      "connect",
-      "github",
-      "linkedin",
-      "social",
-      "message",
-      "talk to you",
-    ])
-  ) {
+  if (locationFocus || requestsContact(q)) {
     return {
       id: makeId(query),
       query,
@@ -319,32 +379,8 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
   }
 
   // 6. Skills / tech stack queries
-  const matchedSkills = allSkills.filter((skill) => {
-    const lowerName = skill.name.toLowerCase();
-    return (
-      hasAny(q, [lowerName, ...(skill.keywords ?? []).filter((kw) =>
-        !["next", "state", "rest", "build", "types"].includes(kw)
-      )])
-    );
-  });
-
-  if (
-    matchedSkills.length > 0 ||
-    hasAny(q, [
-      "skill", "skills",
-      "stack",
-      "tech", "technology", "technologies",
-      "language", "languages",
-      "framework", "frameworks",
-      "tool", "tools",
-      "cloud",
-      "platform",
-      "frontend",
-      "backend",
-      "database", "databases",
-      "testing",
-    ])
-  ) {
+  const { requested, matchedSkills } = skillIntent(q);
+  if (requested) {
     const highlighted = matchedSkills.map((s) => s.name);
     const text =
       highlighted.length > 0
@@ -405,7 +441,7 @@ export function resolvePortfolioQuery(rawQuery: string): AssistantReply {
     id: makeId(query),
     query,
     toolLabel: "search_index",
-    text: `I only answer questions grounded in my portfolio profile (my work at Strike and New York Life, projects, tech stack, and contact info). Try one of the prompts below to explore.`,
+    text: `I only answer questions grounded in my portfolio profile (my work at Strike and New York Life, projects, tech stack, and contact info). Try the suggested prompt below to explore.`,
     cards: [],
     followUps: [
       "Tell me about yourself",
