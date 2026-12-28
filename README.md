@@ -6,7 +6,9 @@ Built in NextJS. Hosted with Vercel.
 
 ## Assistant model selection
 
-Leave `AI_GATEWAY_MODEL` unset for local replies only. `default` and the legacy `google/gemini-2.5-flash-lite` setting both select `google/gemini-2.5-flash` with thinking disabled. Lite is no longer selectable. Use the explicit Flash ID for new configurations. Flash pricing and latency can differ from Lite. Other explicit model IDs pass through unchanged.
+Leave `AI_GATEWAY_MODEL` unset for local replies only. `default` and the legacy `google/gemini-2.5-flash-lite` setting both select `google/gemini-2.5-flash` with thinking disabled. Lite is no longer selectable. Use the explicit Flash ID for new configurations. Flash pricing and latency can differ from Lite. Other explicit model IDs pass through outside production only.
+
+Production defaults to local answers, even with a model configured. To allow Flash, first create a dedicated Vercel AI Gateway key with an enforced spending limit. Verify the limit and its reset period in the dashboard before setting production-only `ASK_PRODUCTION_GATEWAY_KEY` and `ASK_PRODUCTION_BUDGET=enforced-v1`. The flag is an operator confirmation, not a quota check. Do not use a shared key, a spending alert, or a preview credential. Remove the confirmation and redeploy to return to local answers. A build with the private profile sends its approved context to the provider when generation is enabled. Keep the profile off previews.
 
 ### Ask diagnostics and optional correction
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { favorites } from "./favorites";
 import { twinKnowledge } from "../lib/twin/knowledge";
-import { generateLlmsTxt } from "./portfolio";
+import { generateLlmsTxt, projects } from "./portfolio";
 
 /**
  * Behind-the-scenes context fed ONLY to /api/ask on the server.
@@ -41,7 +41,12 @@ export const personalContext = {
 };
 
 export function buildAssistantContext(): string {
-  const sections = ["PUBLIC RECORD", generateLlmsTxt().trim(), "PROFILE CONTEXT"];
+  // Keep the public export stable. Both modes need the actual contributions.
+  const sections = [
+    "PUBLIC RECORD", generateLlmsTxt().trim(),
+    "PROJECT DETAILS", ...projects.map(p => `${p.name}: ${p.details}`),
+    "PROFILE CONTEXT",
+  ];
 
   // Private mode replaces the short public profile rather than duplicating it.
   if (twinKnowledge) return [...sections, twinKnowledge].join("\n\n");

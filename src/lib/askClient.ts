@@ -1,4 +1,4 @@
-import { AssistantReply, resolvePortfolioQuery } from "./assistant";
+import { AssistantReply, directHandoff, normalizeTopic, resolvePortfolioQuery } from "./assistant";
 
 export async function askPortfolio(
   prompt: string,
@@ -14,6 +14,13 @@ export async function askPortfolio(
       console.warn("[ask] local", reason);
       result.diagnostic = { reason };
     }
+    return result;
+  }
+  // Navigation must still work when a fetch wrapper never settles.
+  const resume = /^(?:(?:show me|can i see|download|open|view) )?(?:your )?(?:resume|cv)[?.!]*$/;
+  if (directHandoff(prompt) || resume.test(normalizeTopic(prompt.trim()))) {
+    const result = resolvePortfolioQuery(prompt, reply);
+    if (trace) result.diagnostic = { reason: "intentional_local", attempts: 0 };
     return result;
   }
   if (process.env.NEXT_PUBLIC_USE_API_ASK === "true") {

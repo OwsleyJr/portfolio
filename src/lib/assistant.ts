@@ -117,6 +117,21 @@ export function professionalInquiry(q: string) {
     /\b(take on|available for|open to|(?:are you|is brandon) interested in|accepting|do you do)\b.{0,35}\b(freelanc\w*|consulting|contract work|new roles?)\b/.test(q);
 }
 
+// Essential navigation and decisions that only the real person can make.
+export function directHandoff(query: string): AssistantReply | undefined {
+  const q = normalizeTopic(query.trim()).replace(/[?.!]+$/, "").replace(/\s+/g, " ");
+  const startDate = /^(?:when (?:can|could) you start|(?:can|could) you (?:guarantee (?:that )?you can )?start (?:immediately|tomorrow|today|next (?:week|month)|(?:on |by )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)))$/;
+  const decision = professionalInquiry(q) || q === "can i hire you" || startDate.test(q);
+  const reach = /^(?:how (?:do|can|could) i|can i|where can i) (?:get in touch|(?:contact|reach|message|email|talk to|connect with|find) (?:you|brandon))(?: online| (?:about|for|regarding) (?:a |an |the )?(?:job|role|opportunity|position|interview|project|work))?$/;
+  const outreach = reach.test(q) || /^(?:(?:what(?:['’]s| is) |share |show me )?your (?:email(?: address)?|contact (?:info|details|information)|socials)|contact|email)$/.test(q);
+  if (!decision && !outreach) return;
+  return {
+    id: makeId(query), query, toolLabel: "get_contact_info", source: "local",
+    text: decision ? "That's for Brandon to decide. You can reach him directly here." : "Here's how to reach Brandon.",
+    cards: [{ type: "contact" }], followUps: [],
+  };
+}
+
 export function requestsContact(q: string) {
   return professionalInquiry(q) || hasAny(q, [
     "contact", "email", "e-mail", "linkedin", "github", "socials", "social media",
@@ -216,6 +231,8 @@ export function resolvePortfolioQuery(rawQuery: string, previous?: PreviousExcha
       cards: [{ type: "contact" }], followUps: [],
     };
   }
+  const handoff = directHandoff(rawQuery);
+  if (handoff) return handoff;
   if (previous && (employerFragment(q) || /^(?:why|how so|tell me more|what about (?:it|that|them)|what did you contribute to (?:it|that)|are you fluent)$/.test(q))) {
     return {
       id: makeId(rawQuery), query: rawQuery, source: "local", toolLabel: "clarify_topic",
@@ -239,14 +256,6 @@ function localReply(rawQuery: string): AssistantReply {
       id: makeId(query), query, toolLabel: "get_experience",
       text: `I'm a ${current.role} at ${current.company}, not a staff engineer.`,
       cards: [{ type: "experience", items: [current] }], followUps: [], source: "local",
-    };
-  }
-
-  if (professionalInquiry(q)) {
-    return {
-      id: makeId(query), query, toolLabel: "get_contact_info",
-      text: "That's for Brandon to decide. You can reach him directly here.",
-      cards: [{ type: "contact" }], followUps: [], source: "local",
     };
   }
 

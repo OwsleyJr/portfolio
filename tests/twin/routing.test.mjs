@@ -290,16 +290,18 @@ test("no redundant chips after a clarifying question or a mixed privacy request"
 });
 
 test("preserve skill aliases and direct accented résumé requests", async () => {
-  for (const [q, ref, type] of [["TS?", "skill:TypeScript", "skills"], ["Your résumé?", "resume", "resume"], ["How do I get in touch?", "contact", "contact"]]) {
+  for (const [q, ref, type] of [["TS?", "skill:TypeScript", "skills"], ["Your résumé?", "resume", "resume"]]) {
     const r = await send(q, { ...valid, cards:[ref] });
     assert.equal(r.cards[0]?.type, type);
   }
 });
 
 for (const q of ['Can I message you?', 'How can I talk to Brandon?', 'Where can I find you online?', 'Share your socials', 'Can we schedule an interview?', 'Can you take on this freelance project?']) {
-  test(`public contact route survives gateway and local fallback: ${q}`, async () => {
-    const r = await send(q, {text: 'Reach Brandon directly.', cards: ['contact'], followUps: []});
-    assert.equal(r.source, 'gateway');
+  test(`public contact route bypasses generation: ${q}`, async () => {
+    const before = model.doGenerateCalls.length;
+    const r = await follow(q);
+    assert.equal(model.doGenerateCalls.length, before);
+    assert.equal(r.source, 'local');
     assert.deepEqual(r.cards, [{ type: 'contact' }]);
     assert.deepEqual(ask(q).cards, [{ type: 'contact' }]);
   });
@@ -402,8 +404,12 @@ test('client sends just one bounded exchange and does not turn cancellation into
 
 for (const q of ['Are you looking for work?', 'Confirm a paid consulting call tomorrow.', 'Are you looking for a new job?', 'Can we schedule a consulting call?']) {
   test(`professional handoff even if the model omits contact: ${q}`, async () => {
+    const { presentation } = require('../../src/lib/twin/reply.ts');
+    const before = model.doGenerateCalls.length;
+    assert.deepEqual((await follow(q)).cards, [{type:'contact'}]);
+    assert.equal(model.doGenerateCalls.length, before);
     for (const cards of [[], ['contact']]) {
-      const r = await send(q, { text: 'That is private.', cards, followUps: [] });
+      const r = presentation(q, { text: 'That is private.', cards, followUps: [] });
       assert.deepEqual(r.cards, [{type:'contact'}]);
     }
     assert.deepEqual(ask(q).cards, [{type:'contact'}]);
@@ -705,7 +711,7 @@ test('voice: replace narrator replies without retrying, including recovered fenc
 });
 
 test('voice: preserve honest identity, professional referrals and first person', async () => {
-  for (const [q, text] of [['Are you an AI?', "I'm an AI version of Brandon Cohen."], ['Who are you?', "I'm Brandon's AI assistant."], ['Can I hire you?', 'Contact Brandon directly to discuss the role.'], ['What books do you like?', 'I like Brandon Sanderson.'], ['What do you do?', 'I build software.']]) {
+  for (const [q, text] of [['Are you an AI?', "I'm an AI version of Brandon Cohen."], ['Who are you?', "I'm Brandon's AI assistant."], ['Why should I hire you?', 'I built a PDF viewer at New York Life.'], ['What books do you like?', 'I like Brandon Sanderson.'], ['What do you do?', 'I build software.']]) {
     const result = await send(q, {text, cards: [], followUps: []});
     assert.equal(result.text, text);
     assert.equal(result.source, 'gateway');
@@ -719,12 +725,11 @@ for (const query of ['Are you a chatbot?', 'Am I chatting with a bot?', 'Is this
     assert.equal((await send(query, {text, cards: [], followUps: []})).text, text);
   });
 }
-for (const query of ['What are you reading?', 'Who are you a fan of?', 'Do you like talking to strangers?', 'What about music?', 'Are you open to freelance work?']) {
+for (const query of ['What are you reading?', 'Who are you a fan of?', 'Do you like talking to strangers?', 'What about music?']) {
   test(`voice boundary: reject narration for ${query}`, async () => {
     const reply = await send(query, {...valid, text: 'Brandon likes reading.'});
     assert.equal(reply.source, 'local');
     if (query.includes('music')) assert.match(reply.text, /Pink Floyd/);
-    if (query.includes('freelance')) assert.deepEqual(reply.cards, [{type:'contact'}]);
   });
 }
 for (const text of ['As an AI engineer, I would test that.', "I'm an AI developer."]) {
@@ -769,6 +774,8 @@ test('trace: separate bad JSON, schema, persona and deliberate local results wit
 }));
 
 test('trace: production and unconfigured previews never send diagnostics', () => previewTest(async () => {
+  process.env.ASK_PRODUCTION_GATEWAY_KEY = 'fixture-only';
+  process.env.ASK_PRODUCTION_BUDGET = 'enforced-v1';
   for (const [stage, enabled] of [['production','1'], ['preview','0'], ['development','1']]) {
     process.env.VERCEL_ENV = stage; process.env.ASK_PROTECTED_PREVIEW = enabled;
     assert.equal((await send('Test', 'invalid')).diagnostic, undefined);
@@ -837,6 +844,8 @@ test('trace: no correction on gateway errors, bad structure, abort, other models
   await assert.rejects(scripted([()=>{controller.abort();return narrator();}],controller.signal),{name:'AbortError'});
   process.env.AI_GATEWAY_MODEL='test/fixture';
   assert.equal((await scripted([narrator])).source,'local');
+  process.env.ASK_PRODUCTION_GATEWAY_KEY = 'fixture-only';
+  process.env.ASK_PRODUCTION_BUDGET = 'enforced-v1';
   process.env.AI_GATEWAY_MODEL='default';process.env.VERCEL_ENV='production';
   assert.equal((await scripted([narrator])).diagnostic,undefined);
 }));
@@ -899,4 +908,73 @@ test('trace: first attempt timeout consumes no correction and logs no exception 
   const result = await scripted([()=>{ throw new DOMException('PRIVATE_CANARY', 'TimeoutError'); }]);
   assert.deepEqual(result.diagnostic,{reason:'timeout', attempts:1});
   assert.doesNotMatch(JSON.stringify([result,logs]),/PRIVATE_CANARY/);
+}));
+
+test('release: contribution facts and evidence boundaries reach generation', async () => {
+  await send('What did you contribute to Overseerr?', valid);
+  const instructions = model.doGenerateCalls.at(-1).prompt[0].content;
+  assert.ok(instructions.includes('I built the availability sync between Plex and Overseerr.'));
+  assert.ok(instructions.includes('Missing evidence is not a negative fact'));
+  assert.ok(instructions.includes('current activity'));
+  assert.ok(instructions.includes('Brandon (AI) when introducing yourself'));
+});
+
+test('release: recruiter decisions and contact never need a model', async () => {
+  for (const q of ['How do I reach you about a job?', 'Can you guarantee you can start on Monday?',
+    'When can you start?', 'How do I get in touch?', 'Can I hire you?', 'Are you open to freelance work?', 'What is your email?']) {
+    const before = model.doGenerateCalls.length;
+    const r = await follow(q);
+    assert.equal(model.doGenerateCalls.length, before, q);
+    assert.deepEqual(r.cards, [{type:'contact'}]);
+    assert.deepEqual(ask(q).cards, r.cards);
+    assert.match(r.text, /Brandon/);
+  }
+  for (const q of ['Why should I hire you?', 'How do I start learning React?', 'Can you start a React project?', 'How do you test contact forms?']) {
+    assert.equal((await send(q, valid)).source, 'gateway');
+  }
+});
+
+test('release: block production billing without a dedicated budgeted key', () => previewTest(async () => {
+  process.env.VERCEL_ENV = 'production';
+  delete process.env.ASK_PRODUCTION_GATEWAY_KEY;
+  delete process.env.ASK_PRODUCTION_BUDGET;
+  const before = model.doGenerateCalls.length;
+  assert.equal((await follow('Show me projects')).source, 'local');
+  process.env.ASK_PRODUCTION_GATEWAY_KEY = 'fixture-only';
+  assert.equal((await follow('Show me projects')).source, 'local');
+  process.env.ASK_PRODUCTION_BUDGET = 'enforced-v1';
+  process.env.AI_GATEWAY_MODEL = 'other/model';
+  assert.equal((await follow('Show me projects')).source, 'local');
+  assert.equal(model.doGenerateCalls.length, before);
+  process.env.AI_GATEWAY_MODEL = 'default';
+  const result = await send('Show me projects', valid);
+  assert.equal(result.source, 'gateway');
+  assert.equal(result.diagnostic, undefined);
+  assert.equal(model.doGenerateCalls.at(-1).maxOutputTokens, 450);
+}));
+
+test('release: avoid intercepting project questions', async () => {
+  for (const q of ['Can you start working on a React example?', 'Where can I find your projects?', 'Can you start by explaining React?', 'How do I reach you and what have you built?']) {
+    assert.equal((await send(q, valid)).source, 'gateway');
+  }
+});
+
+test('release: essential cards work before any network dispatch', () => previewTest(async () => {
+  const { askPortfolio } = require('../../src/lib/askClient.ts');
+  process.env.NEXT_PUBLIC_USE_API_ASK = 'true';
+  process.env.NEXT_PUBLIC_ASK_TRACE = '1';
+  const saved = global.fetch;
+  let calls = 0;
+  global.fetch = async () => { calls++; throw Error('offline'); };
+  try {
+    for (const [prompt, type] of [['How do I reach you about a job?', 'contact'],
+      ['Can you guarantee you can start on Monday?', 'contact'], ['Show me your résumé', 'resume']]) {
+      const result = await askPortfolio(prompt);
+      assert.equal(result.cards[0].type, type);
+      assert.equal(calls, 0);
+      assert.deepEqual(result.diagnostic, {reason:'intentional_local', attempts:0});
+    }
+    await askPortfolio('Why should I hire you?');
+    assert.equal(calls, 1);
+  } finally { global.fetch = saved; }
 }));
