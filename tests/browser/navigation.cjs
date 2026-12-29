@@ -294,3 +294,61 @@ for (const width of [320, 390]) {
     }
   });
 }
+
+for (const first of ["Agent", "Human"]) {
+  test(`homepage switches to ${first} without waiting for server components`, async t => {
+    const p = await open(t, first === "Agent" ? "/" : "/?view=agent");
+    if (first === "Human") await agent(p);
+    const requests = [];
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await p.route("**/*", async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.pathname === "/" && (request.headers().rsc === "1" || url.searchParams.has("_rsc"))) {
+        requests.push(url.searchParams.get("view") || "human");
+        await gate;
+      }
+      await route.fallback();
+    });
+    try {
+      for (const name of [first, first === "Agent" ? "Human" : "Agent"]) {
+        await mode(p, name).click();
+        // A stalled Flight response must not block either the button or the content.
+        const switched = await p.waitForFunction(name => {
+          const active = document.querySelector('header button[aria-pressed="true"]');
+          const target = name === "Agent" ? "Machine-readable profile" : "Brandon";
+          return active?.textContent.trim() === name && document.querySelector("main h1")?.textContent.includes(target);
+        }, name, { timeout: 1500 }).catch(() => null);
+        assert(switched, `blocked switching to ${name}; held RSC: ${requests.join(", ")}`);
+        assert.equal(p.url(), baseURL + (name === "Agent" ? "/?view=agent" : "/"));
+      }
+      assert.deepEqual(requests, []);
+    } finally {
+      release();
+    }
+  });
+}
+
+test("rapid switches keep focus, history and content in sync", async t => {
+  const p = await open(t, "/", 390);
+  await p.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
+  await mode(p, "Agent").press("Enter");
+  await agent(p);
+  assert(await mode(p, "Agent").evaluate(el => el === document.activeElement));
+  await p.waitForFunction(() => scrollY === 0);
+  await p.evaluate(() => {
+    const [human, agent] = document.querySelectorAll("header button[aria-pressed]");
+    human.click();
+    agent.click();
+    human.click();
+  });
+  await p.locator("#projects").waitFor();
+  assert.equal(p.url(), baseURL + "/");
+  await p.goBack();
+  await agent(p);
+  await p.goForward();
+  await p.locator("#projects").waitFor();
+  assert.equal(p.url(), baseURL + "/");
+  assert.equal(await mode(p, "Human").getAttribute("aria-pressed"), "true");
+});

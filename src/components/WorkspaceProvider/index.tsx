@@ -142,7 +142,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     if (next === current) return;
     if (next === "agent") url.searchParams.set("view", "agent");
     else url.searchParams.delete("view");
-    router.push(`/${url.search}${url.hash}`);
+    // Both views are already local. Next syncs native history changes to
+    // useSearchParams without requesting another server component payload.
+    window.history.pushState(null, "", url);
+    setViewModeState(next);
+    if (!url.hash) window.scrollTo({ top: 0, behavior: "instant" });
   }, [router]);
 
   const openCommand = useCallback((initialQuery = "") => {
