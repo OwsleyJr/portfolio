@@ -53,12 +53,16 @@ for (const width of [320, 390, 768, 1366]) {
   test(`primary links, keyboard and section landing at ${width}`, async t => {
     const p = await open(t, "/?view=agent", width, { isMobile: width <= 768 });
     await agent(p);
-    const menu = mode(p, "Navigation menu");
+    const menu = mode(p, "z3hn.dev navigation menu");
     const links = p.locator("header nav a:visible");
     const mobile = width < 768;
     const toggle = async () => { if (mobile) await menu.tap(); };
     assert.equal(await menu.isVisible(), mobile);
+    if (!mobile) {
+      assert.equal(await p.locator('header a[aria-label="z3hn.dev"]:visible').getAttribute("href"), "/");
+    }
     if (mobile) {
+      assert.equal(await menu.textContent(), "z3hn.dev");
       await menu.press("Enter");
       assert.equal(await menu.getAttribute("aria-expanded"), "true");
       await p.keyboard.press("Tab");
@@ -76,7 +80,9 @@ for (const width of [320, 390, 768, 1366]) {
         if (start === "/resume") await mode(p, "Agent").waitFor();
         else await agent(p);
         await toggle();
-        assert.deepEqual(await links.allTextContents(), ["Projects", "Focus", "Contact", "Résumé"]);
+        const sections = ["Projects", "Focus", "Contact"];
+        assert.deepEqual(await links.allTextContents(),
+          mobile ? ["Home", ...sections] : [...sections, "Résumé"]);
         assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth &&
           [...document.querySelectorAll("header a, header button")].every(el => {
             const rect = el.getBoundingClientRect();
@@ -95,10 +101,11 @@ for (const width of [320, 390, 768, 1366]) {
         if (mobile) assert.equal(await links.count(), 0);
       }
     }
-    await toggle();
-    await links.last().click();
-    await p.waitForURL(baseURL + "/resume");
-    if (mobile) assert.equal(await links.count(), 0);
+    if (!mobile) {
+      await links.last().click();
+      await p.waitForURL(baseURL + "/resume");
+      await p.waitForFunction(() => document.activeElement?.closest("main"));
+    }
   });
 }
 
@@ -164,11 +171,14 @@ test("Agent links and clipboard match public Markdown", async t => {
 
 for (const width of [320, 390, 768, 1366]) {
   test(`native links work without scripts at ${width}`, async t => {
-    const p = await open(t, "/", width, { javaScriptEnabled: false });
+    const mobile = width < 768;
+    const p = await open(t, mobile ? "/resume" : "/", width, { javaScriptEnabled: false });
     const nav = p.getByRole("navigation", { name: "Primary" });
-    for (const href of ["/resume", "/#projects"]) {
+    for (const href of [mobile ? "/#focus" : "/resume", "/#projects"]) {
+      const sections = ["Projects", "Focus", "Contact"];
       assert.deepEqual(await nav.locator("a:visible").allTextContents(),
-        ["Projects", "Focus", "Contact", "Résumé"]);
+        mobile ? sections : [...sections, "Résumé"]);
+      assert(await p.locator('header a[href="/"]').first().isVisible());
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       await nav.locator(`a[href="${href}"]`).click();
       await p.waitForURL(baseURL + href);
@@ -242,13 +252,45 @@ for (const start of ["/resume?ref=discard#intro", "/?view=agent"]) {
 test("keyboard navigation moves focus from the closing menu to its destination", async t => {
   const p = await open(t, "/?view=agent", 390, { reducedMotion: "reduce" });
   await agent(p);
-  for (const path of ["/#projects", "/#focus", "/resume", "/#contact"]) {
-    const menu = mode(p, "Navigation menu");
+  for (const path of ["/#projects", "/#focus", "/#contact"]) {
+    if (path === "/#contact") await p.goto("/resume");
+    const menu = mode(p, "z3hn.dev navigation menu");
     await menu.press("Enter");
     await p.locator(`header nav a[href="${path}"]`).press("Enter");
     await p.waitForURL(baseURL + path);
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
-    const target = path === "/resume" ? "main" : path.slice(1);
+    const target = path.slice(1);
     await p.waitForFunction(selector => document.activeElement?.closest(selector), target);
   }
 });
+
+for (const width of [320, 390]) {
+  test(`mobile wordmark opens a left-aligned menu with Home at ${width}`, async t => {
+    const p = await open(t, "/?view=agent", width, { isMobile: true });
+    const header = p.locator("header").first();
+    const menu = mode(p, "z3hn.dev navigation menu");
+    for (const path of ["/?view=agent", "/resume"]) {
+      if (path === "/resume") await p.goto(path);
+      else await agent(p);
+      await menu.waitFor();
+      const buttons = header.locator("button:visible");
+      assert.equal(await buttons.count(), 5);
+      const row = await buttons.evaluateAll(nodes => nodes.map(el => {
+        const { left, right, top, height, width } = el.getBoundingClientRect();
+        return { left, right, center: top + height / 2, height, width,
+          border: getComputedStyle(el).borderWidth };
+      }));
+      assert(row.every((r, i) => r.right <= width && Math.abs(r.center - row[0].center) < 1 &&
+        (!i || r.left >= row[i - 1].right)));
+      assert(row.every(r => r.height >= 36));
+      assert(row.slice(-2).every(r => r.height >= 40 && r.width >= 40 && r.border === "0px"));
+      await menu.tap();
+      const home = header.getByRole("link", { name: "Home", exact: true });
+      assert.equal((await header.locator("#primary-links").boundingBox()).x, row[0].left);
+      await home.tap();
+      await p.waitForURL(baseURL + "/");
+      await p.locator("#projects").waitFor();
+      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+    }
+  });
+}
