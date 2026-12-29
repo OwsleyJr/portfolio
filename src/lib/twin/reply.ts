@@ -1,13 +1,13 @@
 import "server-only";
 import { z } from "zod";
-import { allSkills, careerHighlights, projects } from "../../data/portfolio";
+import { allSkills, resumeExperiences, projects } from "../../data/portfolio";
 import { professionalInquiry, normalizeTopic, requestsContact, skillIntent, type AssistantCard } from "../assistant";
 
 // Only references cross the model boundary. All clickable content comes from the site.
 const cardRefs = [
   "contact", "resume", "skills",
   ...projects.map(p => `project:${p.id}`),
-  ...careerHighlights.map(c => `experience:${c.id}`),
+  ...resumeExperiences.map(c => `experience:${c.id}`),
   ...allSkills.map(s => `skill:${s.name}`),
 ];
 
@@ -36,7 +36,7 @@ export const replySchema = z.strictObject({
 export function resolveCards(refs: string[]): AssistantCard[] {
   const cards: AssistantCard[] = [];
   const selected = new Set(refs);
-  const work = careerHighlights.filter(c => selected.has(`experience:${c.id}`));
+  const work = resumeExperiences.filter(c => selected.has(`experience:${c.id}`));
   const portfolio = projects.filter(p => selected.has(`project:${p.id}`));
   const highlighted = allSkills.filter(s => selected.has(`skill:${s.name}`)).map(s => s.name);
   if (selected.has("resume")) cards.push({ type: "resume" });

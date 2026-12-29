@@ -16,7 +16,7 @@ import {
 
 Font.registerHyphenationCallback((word) => [word]);
 import {
-  openSourceProjects,
+  pdfProjects,
   profile,
   resumeEducation,
   resumeExperiences,
@@ -317,8 +317,8 @@ function CodeBadge() {
   );
 }
 
-function CompanyBadge({ company }: { company: string }) {
-  if (company === "Strike") {
+function CompanyBadge({ id, company }: { id: string; company: string }) {
+  if (id === "strike") {
     return (
       <View style={styles.iconSlot}>
         <Svg width={25} height={25} viewBox="0 0 1024 1024">
@@ -331,7 +331,7 @@ function CompanyBadge({ company }: { company: string }) {
       </View>
     );
   }
-  if (company === "New York Life") {
+  if (id === "new-york-life") {
     return (
       <View style={styles.iconSlot}>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
@@ -342,7 +342,7 @@ function CompanyBadge({ company }: { company: string }) {
       </View>
     );
   }
-  if (company === "Arlene Segal Designs") {
+  if (id === "arlene-segal-designs") {
     return (
       <View style={styles.iconSlot}>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
@@ -362,8 +362,8 @@ function CompanyBadge({ company }: { company: string }) {
   );
 }
 
-function ProjectBadge({ name }: { name: string }) {
-  if (name === "Overseerr") {
+function ProjectBadge({ id, name }: { id: string; name: string }) {
+  if (id === "overseerr") {
     return (
       <View style={styles.iconSlot}>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
@@ -374,7 +374,7 @@ function ProjectBadge({ name }: { name: string }) {
       </View>
     );
   }
-  if (name === "Sheepdog Theatre") {
+  if (id === "sheepdog") {
     return (
       <View style={styles.iconSlot}>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
@@ -395,10 +395,6 @@ function ProjectBadge({ name }: { name: string }) {
 }
 
 export function ResumePdfDocument({ phone }: { phone?: string }) {
-  const featuredOpenSource = openSourceProjects.filter(
-    (p) => p.name === "Sheepdog Theatre" || p.name === "Overseerr"
-  );
-
   return (
     <Document
       title={`${profile.name} — Software Engineer Resume`}
@@ -492,7 +488,7 @@ export function ResumePdfDocument({ phone }: { phone?: string }) {
             <Text style={styles.mainHeading}>Work Experience</Text>
             {resumeExperiences.map((exp, idx) => (
               <View
-                key={exp.company}
+                key={exp.id}
                 style={
                   idx === resumeExperiences.length - 1
                     ? styles.entryLast
@@ -500,7 +496,7 @@ export function ResumePdfDocument({ phone }: { phone?: string }) {
                 }
               >
                 <View style={styles.entryTopRow}>
-                  <CompanyBadge company={exp.company} />
+                  <CompanyBadge id={exp.id} company={exp.company} />
                   <View style={styles.entryBody}>
                     <View style={styles.entryHeader}>
                       <Text style={styles.entryCompany}>{exp.company}</Text>
@@ -528,17 +524,17 @@ export function ResumePdfDocument({ phone }: { phone?: string }) {
 
           <View style={styles.mainSection}>
             <Text style={styles.mainHeading}>Open-Source &amp; Non-Profit</Text>
-            {featuredOpenSource.map((project, idx) => (
+            {pdfProjects.map((project, idx) => (
               <View
-                key={project.name}
+                key={project.id}
                 style={
-                  idx === featuredOpenSource.length - 1
+                  idx === pdfProjects.length - 1
                     ? styles.entryLast
                     : styles.entry
                 }
               >
                 <View style={styles.entryTopRow}>
-                  <ProjectBadge name={project.name} />
+                  <ProjectBadge id={project.id} name={project.name} />
                   <View style={styles.entryBody}>
                     <View style={styles.entryHeader}>
                       <Link src={project.href} style={styles.entryCompany}>
@@ -547,7 +543,7 @@ export function ResumePdfDocument({ phone }: { phone?: string }) {
                     </View>
                     <View style={[styles.bulletRow, { marginTop: 3 }]}>
                       <Text style={styles.bulletDot}>•</Text>
-                      <Text style={styles.bulletText}>{project.description}</Text>
+                      <Text style={styles.bulletText}>{project.resumeDescription}</Text>
                     </View>
                   </View>
                 </View>

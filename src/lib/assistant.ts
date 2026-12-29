@@ -2,7 +2,10 @@ import { favorites } from "../data/favorites";
 import {
   allSkills,
   careerHighlights,
-  CareerHighlight,
+  currentJob,
+  resumeExperiences,
+  resumeEducation,
+  Job,
   profile,
   Project,
   projects,
@@ -11,7 +14,7 @@ import {
 
 export type AssistantCard =
   | { type: "projects"; items: Project[] }
-  | { type: "experience"; items: CareerHighlight[] }
+  | { type: "experience"; items: Job[] }
   | { type: "skills"; items: SkillMeta[]; highlighted: string[] }
   | { type: "contact" }
   | { type: "resume" };
@@ -56,6 +59,7 @@ function hasAny(q: string, terms: string[]): boolean {
 export function normalizeTopic(query: string) {
   return query.toLowerCase().normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\bsanity[- ]checks?\b/g, "check")
     .replace(/\bcounter[- ]strike\b/g, "counterstrike")
     .replace(/\b(react|express)\.?js\b/g, "$1")
     .replace(/\b([a-z0-9]+)\.js\b/g, "$1js");
@@ -249,13 +253,12 @@ function localReply(rawQuery: string): AssistantReply {
   const query = rawQuery.trim();
   const q = normalizeTopic(query);
 
-  const current = careerHighlights.find(job => job.period.endsWith("Present"));
-  if (current && !/staff engineer/i.test(current.role) &&
+  if (currentJob && !/staff engineer/i.test(currentJob.role) &&
     /^(?:(?:when (?:were you|was brandon)|were you|was brandon) promoted to|are you|is brandon) (?:a )?staff engineer\b/.test(q)) {
     return {
       id: makeId(query), query, toolLabel: "get_experience",
-      text: `I'm a ${current.role} at ${current.company}, not a staff engineer.`,
-      cards: [{ type: "experience", items: [current] }], followUps: [], source: "local",
+      text: `I'm a ${currentJob.role} at ${currentJob.company}, not a staff engineer.`,
+      cards: [{ type: "experience", items: [currentJob] }], followUps: [], source: "local",
     };
   }
 
@@ -280,7 +283,7 @@ function localReply(rawQuery: string): AssistantReply {
 
   // 1. Specific single-project questions
   const fitnessBuild = hasAny(q, ["built", "build", "shipped", "apps", "projects", "project"]);
-  const projectMatchRules: { id: string; terms: string[] }[] = [
+  const projectMatchRules: { id: Project["id"]; terms: string[] }[] = [
     { id: "overseerr", terms: ["overseerr", "plex", "media request"] },
     { id: "sheepdog", terms: ["sheepdog", "theatre app", "theater app", "ticketing platform"] },
     { id: "sweatdeck", terms: ["sweatdeck", "spotify app", "workout app", "fitness app"] },
@@ -298,7 +301,7 @@ function localReply(rawQuery: string): AssistantReply {
           id: makeId(query),
           query,
           toolLabel: `lookup_project("${project.id}")`,
-          text: project.details,
+          text: [project.details, project.contribution].filter(Boolean).join(" "),
           cards: [{ type: "projects", items: [project] }],
           followUps: [
             "Show me your TypeScript projects",
@@ -316,12 +319,22 @@ function localReply(rawQuery: string): AssistantReply {
     "games", "gaming", "counterstrike", "guitar", "books", "hobbies",
   ]);
 
+  // A school name is more specific than the Full-Stack project category.
+  const school = resumeEducation.find(edu => hasAny(q, [edu.company])) ??
+    (hasAny(q, ["where did you go to school", "your education", "your educational background"])
+      ? resumeEducation[0] : undefined);
+  if (school) {
+    return {
+      id: makeId(query), query, toolLabel: "get_education", source: "local",
+      text: `I went to ${school.company} for the ${school.role} (${school.period}). It was a ${school.highlights.join(" ")}`,
+      cards: [], followUps: [],
+    };
+  }
+
   // 2. Career / employer / resume queries
+  const employers = resumeExperiences.filter(job => hasAny(q, [job.company, ...(job.aliases ?? [])]));
   if (
-    hasAny(q, [
-      "strike",
-      "new york life",
-      "nyl",
+    employers.length || hasAny(q, [
       ...(!personalTopic ? ["experience", "background"] : []),
       "career",
       "work history",
@@ -331,29 +344,17 @@ function localReply(rawQuery: string): AssistantReply {
       "company", "companies",
       "resume",
       "cv",
-      "client switch",
     ])
   ) {
     const asksForResume = hasAny(q, ["resume", "cv"]);
-    const mentionsStrike = hasAny(q, ["strike"]);
-    const mentionsNyl = hasAny(q, ["new york life", "nyl", "client switch"]);
-
-    let items = careerHighlights;
-    let text =
-      "I'm currently a Software Engineer at Strike (Oct 2025 – Present), owning consumer web apps across TypeScript, React, and Next.js in an Nx monorepo with Playwright testing. Before that, I spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025), leading multi-phase frontend and full-stack deliveries including Client Switch.";
-
-    if (asksForResume) {
-      text =
-        "Here's a quick summary of my background: I'm currently a Software Engineer at Strike (Oct 2025 – Present) working on consumer web apps in TypeScript, React, and Next.js, and previously spent three years as a Senior Software Engineer at New York Life (Sep 2022 – Oct 2025). You can view or save a PDF of my full resume below.";
-    } else if (mentionsStrike && !mentionsNyl) {
-      items = careerHighlights.filter((c) => c.id === "strike");
-      text =
-        "Since October 2025, I've been a Software Engineer at Strike, where I own consumer web experiences built with TypeScript, React, and Next.js inside an Nx monorepo using pnpm and Playwright for E2E testing.";
-    } else if (mentionsNyl && !mentionsStrike) {
-      items = careerHighlights.filter((c) => c.id === "new-york-life");
-      text =
-        "From September 2022 to October 2025, I was a Senior Software Engineer at New York Life. I specialized in reusable React, Redux, and MaterialUI code, led multi-phase projects end-to-end, resolved critical production bugs, and built core features like Client Switch.";
-    }
+    const items = employers.length && !asksForResume ? employers : resumeExperiences;
+    const history = items.map(job => {
+      const intro = job.id === currentJob?.id ? "I'm" : "I was";
+      const article = /^[aeiou]/i.test(job.role) ? "an" : "a";
+      const position = `${intro} ${article} ${job.role} at ${job.company} (${job.period}).`;
+      return items.length === 1 ? [position, job.summary, job.tooling].filter(Boolean).join(" ") : position;
+    }).join(" ");
+    const text = asksForResume ? `${history} You can view or save a PDF of my full resume below.` : history;
 
     const cards: AssistantCard[] = asksForResume
       ? [{ type: "resume" }, { type: "experience", items }]
@@ -476,7 +477,7 @@ function localReply(rawQuery: string): AssistantReply {
       id: makeId(query),
       query,
       toolLabel: "describe_architecture",
-      text: `I built this site as a Human + Agent hybrid. All UI sections, the Agent Markdown view, /llms.txt, and this AI chat read from a single typed data source (src/data/portfolio.ts), powered by Vercel AI Gateway with an automatic local fallback.`,
+      text: `I keep my public jobs, skills, and projects in src/data/portfolio.ts. My résumé, Agent Markdown view, /llms.txt, and chat share those records. When enabled, the chat uses additional profile context through Vercel AI Gateway. I also have a local fallback.`,
       cards: [],
       followUps: [
         "Tell me about yourself",

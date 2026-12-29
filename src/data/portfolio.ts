@@ -2,25 +2,26 @@ export type ProjectCategory = "Open Source" | "Full-Stack" | "TypeScript";
 export type ProjectFilter = "All" | ProjectCategory;
 
 export type Project = {
-  id: string;
+  id: "overseerr" | "sheepdog" | "sweatdeck" | "home-ui" | "portfolio";
   name: string;
   href: string;
   linkType: "github" | "live";
   description: string;
   details: string;
+  contribution?: string;
+  resumeDescription?: string;
   techStack: string[];
   categories: ProjectCategory[];
   date: string;
   featured?: boolean;
 };
 
-export type CareerHighlight = {
-  id: string;
-  company: string;
-  role: string;
-  period: string;
+export type Job = ResumeExperience & {
+  id: "strike" | "new-york-life" | "arlene-segal-designs";
   summary: string;
   tags: string[];
+  aliases?: string[];
+  tooling?: string;
 };
 
 export type ResumeExperience = {
@@ -30,17 +31,12 @@ export type ResumeExperience = {
   highlights: string[];
 };
 
-export type OpenSourceSummary = {
-  name: string;
-  href: string;
-  description: string;
-};
-
 export type SkillMeta = {
   name: string;
   href: string;
   group: "Languages & Frameworks" | "Cloud & Platforms";
   keywords?: string[];
+  resumeName?: string;
 };
 
 export type FocusArea = {
@@ -74,38 +70,27 @@ export const profile = {
     "I'm a software engineer based in South Florida, currently at Strike. I love building web apps and taking ideas from scratch all the way to production. Outside of work I'm usually tinkering with new tools, running my own Plex server, or contributing to open-source projects like Overseerr.",
 } as const;
 
-export const careerHighlights: CareerHighlight[] = [
+export const resumeExperiences: Job[] = [
   {
     id: "strike",
     company: "Strike",
     role: "Software Engineer",
     period: "October 2025 to Present",
-    summary:
-      "Owns consumer web experiences across TypeScript, React, and Next.js applications in an Nx monorepo using pnpm and Playwright for E2E testing.",
+    summary: "I own consumer web experiences built with TypeScript, React, and Next.js and use Playwright for end-to-end testing.",
+    tooling: "The applications share an Nx monorepo using pnpm.",
     tags: ["TypeScript", "React", "Next.js", "Nx", "pnpm", "Playwright"],
+    highlights: [
+      "Own consumer-facing web applications at Strike using TypeScript, React, and Next.js, with Playwright for end-to-end testing.",
+    ],
   },
   {
     id: "new-york-life",
     company: "New York Life",
+    aliases: ["nyl", "client switch"],
     role: "Senior Software Engineer",
     period: "September 2022 to October 2025",
-    summary:
-      "Frontend-oriented full-stack engineer building reusable React, Redux, and MaterialUI systems, leading multi-phase deliveries, resolving critical production bugs, and shipping core features including a proprietary PDF viewer and Client Switch.",
+    summary: "I built reusable React, Redux, and MaterialUI systems, led multi-phase full-stack deliveries, resolved critical production bugs, and shipped a proprietary PDF viewer and Client Switch.",
     tags: ["React", "Redux", "MaterialUI", "Full-Stack"],
-  },
-];
-
-export const resumeExperiences: ResumeExperience[] = [
-  {
-    period: "October 2025 to Present",
-    company: "Strike",
-    role: "Software Engineer",
-    highlights: [],
-  },
-  {
-    period: "September 2022 to October 2025",
-    company: "New York Life",
-    role: "Senior Software Engineer",
     highlights: [
       "Frontend-oriented full-stack software engineer specializing in efficient and reusable frontend code using React, Redux, and MaterialUI.",
       "Led the successful delivery of a multi-phase project, overseeing all aspects of development from initial requirements gathering to deployment.",
@@ -114,6 +99,9 @@ export const resumeExperiences: ResumeExperience[] = [
     ],
   },
   {
+    id: "arlene-segal-designs",
+    summary: "I installed software, troubleshot hardware and software issues, managed network devices, and ran daily backups.",
+    tags: ["IT Support", "Networking", "Backups"],
     period: "June 2015 to January 2022",
     company: "Arlene Segal Designs",
     role: "IT Technician",
@@ -126,6 +114,12 @@ export const resumeExperiences: ResumeExperience[] = [
   },
 ];
 
+// The short profile highlights engineering roles; work history includes IT too.
+export const careerHighlights = resumeExperiences.filter(job =>
+  job.id === "strike" || job.id === "new-york-life"
+);
+export const currentJob = resumeExperiences.find(job => job.id === "strike");
+
 export const resumeEducation: ResumeExperience[] = [
   {
     period: "November 2021 to February 2022",
@@ -134,27 +128,6 @@ export const resumeEducation: ResumeExperience[] = [
     highlights: [
       "17-week full-time software engineering bootcamp focused on JavaScript, React, Redux, Node.js, Express, PostgreSQL, and Sequelize.",
     ],
-  },
-];
-
-export const openSourceProjects: OpenSourceSummary[] = [
-  {
-    name: "Sheepdog Theatre",
-    href: "https://sheepdogtheatre.com/en",
-    description:
-      "Tokyo-based international theatre ensemble — built a full-stack ticketing application from scratch to streamline scanning, creation/editing, and viewing of tickets.",
-  },
-  {
-    name: "Overseerr",
-    href: "https://github.com/sct/overseerr",
-    description:
-      "Open-source media request and discovery tool for Plex — developed multiple features including an availability sync integrating media availability status between Plex and Overseerr.",
-  },
-  {
-    name: "Sweatdeck",
-    href: "https://github.com/Charmander-Cluster/sweatdeck",
-    description:
-      "Full-stack RESTful web application to log cardio and strength workouts along with your Spotify playlists.",
   },
 ];
 
@@ -173,8 +146,11 @@ export const projects: Project[] = [
     linkType: "github",
     description:
       "Free and open-source software application for managing requests and media discovery for your Plex library.",
+    resumeDescription:
+      "Open-source media request and discovery tool for Plex — developed multiple features including an availability sync integrating media availability status between Plex and Overseerr.",
     details:
-      "Overseerr is an open-source media request and discovery tool for Plex ecosystems built with TypeScript, Next.js, Node.js, Tailwind CSS, and Express. I built the availability sync between Plex and Overseerr.",
+      "Overseerr is an open-source media request and discovery tool for Plex ecosystems built with TypeScript, Next.js, Node.js, Tailwind CSS, and Express.",
+    contribution: "I built the availability sync between Plex and Overseerr.",
     techStack: ["TypeScript", "Next.js", "Node.js", "Tailwind CSS", "Express"],
     categories: ["Open Source", "Full-Stack", "TypeScript"],
     date: "Aug 2020",
@@ -187,6 +163,8 @@ export const projects: Project[] = [
     linkType: "live",
     description:
       "Full-stack ticketing platform built from scratch to streamline ticket creation, editing, viewing, and live scanning.",
+    resumeDescription:
+      "Tokyo-based international theatre ensemble — built a full-stack ticketing application from scratch to streamline scanning, creation/editing, and viewing of tickets.",
     details:
       "Sheepdog Theatre is a non-profit ticketing platform Brandon built from scratch with TypeScript, Next.js, Tailwind CSS, Supabase, and Vercel to streamline ticket management and live scanning.",
     techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Supabase", "Vercel"],
@@ -201,6 +179,8 @@ export const projects: Project[] = [
     linkType: "github",
     description:
       "Full-stack PWA to log cardio and strength workouts paired directly with your Spotify playlists.",
+    resumeDescription:
+      "Full-stack RESTful web application to log cardio and strength workouts along with your Spotify playlists.",
     details:
       "Sweatdeck is a full-stack RESTful Progressive Web App combining cardio and strength workout logging with Spotify playlist integration, built on JavaScript, React, Redux, and Firebase.",
     techStack: ["JavaScript", "React", "Redux", "Spotify API", "Firebase"],
@@ -235,6 +215,17 @@ export const projects: Project[] = [
   },
 ];
 
+function selectResumeProjects(ids: Project["id"][]) {
+  return ids.map(id => {
+    const project = projects.find(p => p.id === id);
+    if (!project?.resumeDescription) throw new Error(`Missing resume project: ${id}`);
+    return project;
+  });
+}
+
+export const resumeProjects = selectResumeProjects(["sheepdog", "overseerr", "sweatdeck"]);
+export const pdfProjects = selectResumeProjects(["sheepdog", "overseerr"]);
+
 export const skillGroups: {
   title: "Languages & Frameworks" | "Cloud & Platforms";
   skills: SkillMeta[];
@@ -250,14 +241,15 @@ export const skillGroups: {
       { name: "Node.js", href: "https://nodejs.org/en/", group: "Languages & Frameworks", keywords: ["node", "backend", "runtime"] },
       { name: "Tailwind CSS", href: "https://tailwindcss.com/", group: "Languages & Frameworks", keywords: ["tailwind", "css", "styling"] },
       { name: "Express", href: "https://expressjs.com/", group: "Languages & Frameworks", keywords: ["api", "rest", "backend"] },
-      { name: "PostgreSQL", href: "https://www.postgresql.org/", group: "Languages & Frameworks", keywords: ["postgres", "sql", "database", "db"] },
+      { name: "PostgreSQL", resumeName: "PostgreSQL/SQL", href: "https://www.postgresql.org/", group: "Languages & Frameworks", keywords: ["postgres", "sql", "database", "db"] },
       { name: "Prisma", href: "https://www.prisma.io/", group: "Languages & Frameworks", keywords: ["orm", "database", "sql"] },
       { name: "Sequelize", href: "https://sequelize.org/", group: "Languages & Frameworks", keywords: ["orm", "database", "sql"] },
       { name: "Playwright", href: "https://playwright.dev/", group: "Languages & Frameworks", keywords: ["e2e", "testing", "tests", "qa"] },
       { name: "Cypress", href: "https://www.cypress.io/", group: "Languages & Frameworks", keywords: ["e2e", "testing", "tests"] },
       { name: "Nx", href: "https://nx.dev/", group: "Languages & Frameworks", keywords: ["monorepo", "tooling", "build"] },
       { name: "pnpm", href: "https://pnpm.io/", group: "Languages & Frameworks", keywords: ["package manager", "monorepo", "tooling"] },
-      { name: "React Native", href: "https://reactnative.dev/", group: "Languages & Frameworks", keywords: ["mobile", "ios", "android", "expo"] },
+      { name: "React Native", href: "https://reactnative.dev/", group: "Languages & Frameworks", keywords: ["mobile", "ios", "android"] },
+      { name: "Expo", href: "https://expo.dev/", group: "Languages & Frameworks" },
     ],
   },
   {
@@ -270,6 +262,8 @@ export const skillGroups: {
       { name: "Clerk", href: "https://clerk.com/", group: "Cloud & Platforms", keywords: ["auth", "authentication"] },
       { name: "Netlify", href: "https://www.netlify.com/", group: "Cloud & Platforms", keywords: ["hosting", "deploy"] },
       { name: "Heroku", href: "https://www.heroku.com/", group: "Cloud & Platforms", keywords: ["hosting", "deploy"] },
+      { name: "Sanity", href: "https://www.sanity.io/", group: "Cloud & Platforms" },
+      { name: "Storyblok", href: "https://www.storyblok.com/", group: "Cloud & Platforms" },
     ],
   },
 ];
@@ -308,20 +302,12 @@ export const focusAreas: FocusArea[] = [
 ];
 
 export function generateLlmsTxt(): string {
-  const highlightSummaryByCompany = new Map(
-    careerHighlights.map((c) => [c.company, c.summary])
-  );
-
   const experienceLines = resumeExperiences
-    .map((exp) => {
-      const header = `- **${exp.company}** — ${exp.role} (${exp.period})`;
-      if (exp.highlights.length > 0) {
-        const bullets = exp.highlights.map((h) => `  - ${h}`).join("\n");
-        return `${header}\n${bullets}`;
-      }
-      const summary = highlightSummaryByCompany.get(exp.company);
-      return summary ? `${header}\n  - ${summary}` : header;
-    })
+    .map((job) => [
+      `- **${job.company}** — ${job.role} (${job.period})`,
+      ...job.highlights.map((highlight) => `  - ${highlight}`),
+      ...(job.tooling ? [`  - ${job.tooling}`] : []),
+    ].join("\n"))
     .join("\n");
 
   const educationLines = resumeEducation
@@ -343,7 +329,7 @@ export function generateLlmsTxt(): string {
   const projectLines = projects
     .map(
       (p) =>
-        `- **${p.name}** (${p.date}) — ${p.description}\n  Stack: ${p.techStack.join(", ")}\n  Link: ${p.href}`
+        `- **${p.name}** (${p.date}) — ${p.description}${p.contribution ? ` ${p.contribution}` : ""}\n  Stack: ${p.techStack.join(", ")}\n  Link: ${p.href}`
     )
     .join("\n");
 
