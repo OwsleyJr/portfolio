@@ -243,6 +243,8 @@ test('adaptive policy and structured output reach the SDK separately from visito
   }
   assert.ok(!system.includes('trained on my portfolio'));
   assert.ok(system.indexOf('PUBLIC RECORD') < system.indexOf('PROFILE CONTEXT'));
+  assert.ok(system.includes(portfolio.generateLlmsTxt().trim()));
+  assert.ok(system.includes('[Résumé](https://z3hn.dev/resume)'));
   assert.equal(system.split('## How I Work').length, 2);
 });
 

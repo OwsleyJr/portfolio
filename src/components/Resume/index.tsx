@@ -8,7 +8,7 @@ import {
 
 export default function Resume() {
   return (
-    <div className="mx-auto max-w-4xl px-5 pt-12 pb-16 sm:pt-16">
+    <div tabIndex={-1} className="scroll-mt-14 mx-auto max-w-4xl px-5 pt-12 pb-16 sm:pt-16">
       <header className="pb-8 border-b border-stone-200 dark:border-slate-800/80 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div className="flex flex-col space-y-3">
           <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-5xl">

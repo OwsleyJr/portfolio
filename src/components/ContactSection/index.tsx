@@ -11,6 +11,7 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
+      tabIndex={-1}
       className="scroll-mt-20 border-t border-stone-200/80 dark:border-slate-800/80 pt-14 pb-20 sm:pt-16 sm:pb-24"
     >
       <div className="space-y-2">

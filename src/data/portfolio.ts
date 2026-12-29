@@ -388,9 +388,10 @@ export function generateLlmsTxt(): string {
     "",
     "## Canonical Links",
     "",
-    `- Portfolio (Human View): ${profile.url}`,
-    `- Portfolio (Agent Markdown View): ${profile.url}/?view=agent`,
-    `- Plain-text Agent Profile: ${profile.url}/llms.txt`,
+    `- [Portfolio (Human View)](${profile.url})`,
+    `- [Portfolio (Agent Markdown View)](${profile.url}/?view=agent)`,
+    `- [Résumé](${profile.url}/resume)`,
+    `- [Plain-text Agent Profile](${profile.url}/llms.txt)`,
     "",
   ].join("\n");
 }

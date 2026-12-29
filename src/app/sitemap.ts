@@ -1,11 +1,10 @@
 import { MetadataRoute } from "next";
+import { profile } from "../data/portfolio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://z3hn.dev";
-  const lastModified = new Date();
-
   return [
-    { url: baseUrl, lastModified },
-    { url: `${baseUrl}/llms.txt`, lastModified },
+    { url: profile.url },
+    { url: `${profile.url}/resume` },
+    { url: `${profile.url}/llms.txt` },
   ];
 }

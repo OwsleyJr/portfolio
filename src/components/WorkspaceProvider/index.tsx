@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  Suspense,
   createContext,
   useCallback,
   useContext,
   useEffect,
   useState,
 } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
 
 export type ThemeMode = "light" | "dark";
@@ -34,6 +36,16 @@ type WorkspaceContextValue = {
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
+// Isolate the query reader so the static HTML remains usable without JS.
+function ViewSync({ onChange }: { onChange: (mode: ViewMode) => void }) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  useEffect(() => {
+    onChange(pathname === "/" && params.get("view") === "agent" ? "agent" : "human");
+  }, [pathname, params, onChange]);
+  return null;
+}
+
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [mounted, setMounted] = useState(false);
@@ -44,11 +56,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const isDark = document.documentElement.classList.contains("dark");
     setThemeState(isDark ? "dark" : "light");
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("view") === "agent") {
-      setViewModeState("agent");
-    }
 
     setMounted(true);
   }, []);
@@ -124,20 +131,19 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [setTheme, theme]
   );
 
+  const router = useRouter();
   const setViewMode = useCallback((next: ViewMode) => {
-    setViewModeState(next);
-    try {
-      const url = new URL(window.location.href);
-      if (next === "agent") {
-        url.searchParams.set("view", "agent");
-      } else {
-        url.searchParams.delete("view");
-      }
-      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-    } catch {
-      // Ignore history API errors
+    const url = new URL(window.location.href);
+    if (url.pathname !== "/") {
+      router.push(next === "agent" ? "/?view=agent" : "/");
+      return;
     }
-  }, []);
+    const current = url.searchParams.get("view") === "agent" ? "agent" : "human";
+    if (next === current) return;
+    if (next === "agent") url.searchParams.set("view", "agent");
+    else url.searchParams.delete("view");
+    router.push(`/${url.search}${url.hash}`);
+  }, [router]);
 
   const openCommand = useCallback((initialQuery = "") => {
     setCommandInitialQuery(initialQuery);
@@ -180,6 +186,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         closeCommand,
       }}
     >
+      <Suspense fallback={null}>
+        <ViewSync onChange={setViewModeState} />
+      </Suspense>
       {children}
     </WorkspaceContext.Provider>
   );
