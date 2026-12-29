@@ -10,6 +10,7 @@ import {
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
+import { LazyMotion, domAnimation } from "framer-motion";
 
 export type ThemeMode = "light" | "dark";
 export type ViewMode = "human" | "agent";
@@ -193,7 +194,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       <Suspense fallback={null}>
         <ViewSync onChange={setViewModeState} />
       </Suspense>
-      {children}
+      {/* Load animation features synchronously, without drag or layout projection. */}
+      <LazyMotion features={domAnimation} strict>{children}</LazyMotion>
     </WorkspaceContext.Provider>
   );
 }

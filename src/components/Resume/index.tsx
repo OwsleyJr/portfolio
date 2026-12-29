@@ -51,7 +51,7 @@ export default function Resume() {
       </header>
 
       <section className="mt-10">
-        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-700 dark:text-accent-400">
           01 / Skills
         </h2>
         <div className="mt-4 space-y-4 info-block">
@@ -67,14 +67,14 @@ export default function Resume() {
       </section>
 
       <section className="mt-12">
-        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-700 dark:text-accent-400">
           02 / Experience
         </h2>
         <div className="mt-4 space-y-8">
           {resumeExperiences.map((exp) => (
             <div key={exp.id} className="info-block">
               <div className="flex flex-col space-y-1">
-                <span className="font-mono text-xs text-zinc-500 dark:text-slate-400">
+                <span className="font-mono text-xs text-zinc-600 dark:text-slate-400">
                   {exp.period}
                 </span>
                 <span className="flex flex-wrap items-center gap-2.5 text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-white">
@@ -97,7 +97,7 @@ export default function Resume() {
       </section>
 
       <section className="mt-12">
-        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-700 dark:text-accent-400">
           03 / Open-Source &amp; Non-Profit
         </h2>
         <div className="mt-4 prose prose-sm sm:prose-base max-w-none">
@@ -132,14 +132,14 @@ export default function Resume() {
       </section>
 
       <section className="mt-12">
-        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+        <h2 className="font-mono text-xs tracking-widest uppercase text-accent-700 dark:text-accent-400">
           04 / Education
         </h2>
         <div className="mt-4 space-y-6">
           {resumeEducation.map((edu) => (
             <div key={edu.company} className="info-block">
               <div className="flex flex-col space-y-1">
-                <span className="font-mono text-xs text-zinc-500 dark:text-slate-400">
+                <span className="font-mono text-xs text-zinc-600 dark:text-slate-400">
                   {edu.period}
                 </span>
                 <span className="flex flex-wrap items-center gap-2.5 text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-white">

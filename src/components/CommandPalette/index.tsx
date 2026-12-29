@@ -2,10 +2,12 @@
 
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { profile } from "../../data/portfolio";
 import { useConversation } from "../Assistant/useConversation";
 import { SUGGESTED_PROMPTS } from "../../lib/assistant";
+import AssistantAnswer from "../Assistant/AssistantAnswer";
 import AssistantCards from "../Assistant/AssistantCards";
 import AssistantThinking from "../Assistant/AssistantThinking";
 import { useStreamingReply } from "../Assistant/useStreamingReply";
@@ -60,7 +62,8 @@ export default function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const reduceMotion = useMotionPreference();
-  const { displayedText, isStreaming, showCards } = useStreamingReply(reply);
+  const stream = useStreamingReply(isLoading ? null : reply);
+  const { showCards } = stream;
 
   useEffect(() => {
     clear();
@@ -74,9 +77,25 @@ export default function CommandPalette() {
     if (!commandOpen) return;
     dialogRef.current?.showModal();
     inputRef.current?.focus({ preventScroll: true });
+    // Mobile keyboards can shrink and pan the visual viewport without
+    // changing CSS vh or the fixed-position containing block.
+    const viewport = window.visualViewport;
+    const dialog = dialogRef.current;
+    const fitPalette = () => {
+      // Pinch zoom is magnification, not a keyboard resize. Keep the
+      // previous layout so users can pan across it at their chosen scale.
+      if (!viewport || !dialog || viewport.scale > 1) return;
+      dialog.style.setProperty("--palette-top", `${viewport.offsetTop + viewport.height * 0.12}px`);
+      dialog.style.setProperty("--palette-height", `${viewport.height * 0.76}px`);
+    };
+    fitPalette();
+    viewport?.addEventListener("resize", fitPalette);
+    viewport?.addEventListener("scroll", fitPalette);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      viewport?.removeEventListener("resize", fitPalette);
+      viewport?.removeEventListener("scroll", fitPalette);
       document.body.style.overflow = prevOverflow;
     };
   }, [commandOpen]);
@@ -292,7 +311,7 @@ export default function CommandPalette() {
           exit={{ opacity: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.15 }}
           onClick={closeCommand}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/40 dark:bg-black/65 backdrop-blur-sm px-4 pt-[12vh] pb-8"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/40 dark:bg-black/65 backdrop-blur-sm px-4 pt-[var(--palette-top,12vh)] pb-8"
         >
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: -8 }}
@@ -300,14 +319,14 @@ export default function CommandPalette() {
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] shadow-2xl shadow-zinc-950/20 dark:shadow-black/60 overflow-hidden flex flex-col max-h-[76vh]"
+            className="w-full max-w-xl rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] shadow-2xl shadow-zinc-950/20 dark:shadow-black/60 overflow-hidden flex flex-col max-h-[var(--palette-height,76vh)]"
           >
             {/* Input row */}
             <div className="flex items-center gap-2.5 px-4 py-3 border-b border-stone-200 dark:border-slate-800">
               {reply ? (
                 <SparklesIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
               ) : (
-                <SearchIcon className="w-4 h-4 text-zinc-400 dark:text-slate-500 shrink-0" />
+                <SearchIcon className="w-4 h-4 text-zinc-600 dark:text-slate-400 shrink-0" />
               )}
               <input
                 ref={inputRef}
@@ -317,7 +336,7 @@ export default function CommandPalette() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask me or run a command…"
-                className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-600 dark:placeholder:text-slate-400 rounded-sm"
               />
               {trimmed && reply && (
                 <button
@@ -333,7 +352,7 @@ export default function CommandPalette() {
                 type="button"
                 onClick={closeCommand}
                 aria-label="Close command palette"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-stone-100 dark:text-slate-500 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-600 hover:text-zinc-700 hover:bg-stone-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
               >
                 <CloseIcon className="w-4 h-4" />
               </button>
@@ -359,11 +378,11 @@ export default function CommandPalette() {
                         setQuery("");
                         inputRef.current?.focus();
                       }}
-                      className="font-mono text-xs text-zinc-500 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
+                      className="font-mono text-xs text-zinc-600 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
                     >
                       ← Back to commands
                     </button>
-                    <span className="inline-flex items-center gap-1 rounded bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 rounded bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:text-slate-400">
                       <TerminalIcon className="w-3 h-3 text-accent-600 dark:text-accent-400" />
                       {reply.toolLabel}
                     </span>
@@ -376,13 +395,7 @@ export default function CommandPalette() {
                     </p>
                   )}
                   <p className="text-sm leading-relaxed text-zinc-800 dark:text-slate-200 whitespace-pre-line">
-                    {displayedText}
-                    {isStreaming && (
-                      <span
-                        aria-hidden="true"
-                        className="inline-block w-1.5 h-4 ml-1 align-middle bg-accent-600 dark:bg-accent-400 animate-pulse"
-                      />
-                    )}
+                    <AssistantAnswer {...stream} />
                   </p>
 
                   {showCards && reply.cards.length > 0 && (
@@ -396,7 +409,7 @@ export default function CommandPalette() {
                           key={next}
                           type="button"
                           onClick={() => askAssistant(next)}
-                          className="rounded-full border border-stone-200 dark:border-slate-800 hover:border-accent-600/40 dark:hover:border-accent-400/40 bg-stone-50 dark:bg-slate-900/60 px-2.5 py-1 text-xs text-zinc-600 hover:text-accent-600 dark:text-slate-300 dark:hover:text-accent-400 transition-colors cursor-pointer"
+                          className="rounded-full border border-stone-200 dark:border-slate-800 hover:border-accent-600/40 dark:hover:border-accent-400/40 bg-stone-50 dark:bg-slate-900/60 px-2.5 py-1 text-xs text-zinc-600 hover:text-accent-700 dark:text-slate-300 dark:hover:text-accent-400 transition-colors cursor-pointer"
                         >
                           {next}
                         </button>
@@ -424,7 +437,7 @@ export default function CommandPalette() {
                         Ask Brandon (AI):{" "}
                         <span className="font-medium">&ldquo;{query.trim()}&rdquo;</span>
                       </span>
-                      <kbd className="font-mono text-[10px] text-zinc-400 dark:text-slate-500">
+                      <kbd className="font-mono text-[10px] text-zinc-600 dark:text-slate-400">
                         ↵
                       </kbd>
                     </button>
@@ -433,7 +446,7 @@ export default function CommandPalette() {
                   {/* Quick prompts when empty */}
                   {!trimmed && (
                     <div className="px-2 pt-1 pb-2 border-b border-stone-200/70 dark:border-slate-800/70">
-                      <p className="mb-2 px-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+                      <p className="mb-2 px-1 font-mono text-[10px] uppercase tracking-wider text-zinc-600 dark:text-slate-400">
                         Quick questions
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -455,7 +468,7 @@ export default function CommandPalette() {
                   {/* Commands list */}
                   {filteredActions.length > 0 && (
                     <div className="space-y-0.5 pt-1">
-                      <p className="px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+                      <p className="px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-600 dark:text-slate-400">
                         Commands
                       </p>
                       {filteredActions.map((action, idx) => {
@@ -477,14 +490,14 @@ export default function CommandPalette() {
                             <span
                               className={
                                 active
-                                  ? "text-accent-600 dark:text-accent-400"
-                                  : "text-zinc-400 dark:text-slate-500"
+                                  ? "text-accent-700 dark:text-accent-400"
+                                  : "text-zinc-600 dark:text-slate-400"
                               }
                             >
                               {action.icon}
                             </span>
                             <span className="flex-1 truncate">{action.label}</span>
-                            <span className="font-mono text-[10px] text-zinc-400 dark:text-slate-500">
+                            <span className="font-mono text-[10px] text-zinc-600 dark:text-slate-400">
                               {action.group}
                             </span>
                           </button>
@@ -497,7 +510,7 @@ export default function CommandPalette() {
             </div>
 
             {/* Footer hints */}
-            <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-stone-200/80 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/40 font-mono text-[10px] text-zinc-500 dark:text-slate-500">
+            <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-stone-200/80 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/40 font-mono text-[10px] text-zinc-600 dark:text-slate-400">
               <div className="flex items-center gap-3">
                 <span>↑↓ navigate</span>
                 <span>↵ select</span>

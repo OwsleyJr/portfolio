@@ -39,12 +39,12 @@ export default function AssistantCards({
                       <p className="text-sm font-semibold text-zinc-900 dark:text-slate-100">
                         {exp.company}
                       </p>
-                      <p className="text-xs font-medium text-accent-600 dark:text-accent-400">
+                      <p className="text-xs font-medium text-accent-700 dark:text-accent-400">
                         {exp.role}
                       </p>
                     </div>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-zinc-500 dark:text-slate-400">
+                  <p className="mt-1 font-mono text-[11px] text-zinc-600 dark:text-slate-400">
                     {exp.period}
                   </p>
                   {!compact && (
@@ -85,10 +85,10 @@ export default function AssistantCards({
                   className="group flex flex-col rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/80 dark:bg-slate-900/60 hover:border-accent-600/40 dark:hover:border-accent-400/40 p-3.5 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">
+                    <span className="text-sm font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-accent-700 dark:group-hover:text-accent-400 transition-colors">
                       {project.name}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500 dark:text-slate-400 shrink-0">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-600 dark:text-slate-400 shrink-0">
                       {project.linkType === "github" ? (
                         <GitHubIcon className="w-3.5 h-3.5" />
                       ) : (
@@ -156,7 +156,7 @@ export default function AssistantCards({
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/80 dark:bg-slate-900/60 px-3.5 py-2.5">
                 <a
                   href={`mailto:${profile.email}`}
-                  className="inline-flex items-center gap-2.5 min-w-0 text-sm font-medium text-zinc-900 dark:text-slate-100 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+                  className="inline-flex items-center gap-2.5 min-w-0 text-sm font-medium text-zinc-900 dark:text-slate-100 hover:text-accent-700 dark:hover:text-accent-400 transition-colors"
                 >
                   <ContactIcon className="w-4 h-4 shrink-0" />
                   <span className="truncate font-mono text-xs sm:text-sm">
@@ -198,10 +198,10 @@ export default function AssistantCards({
               className="group flex items-center justify-between gap-3 rounded-xl border border-accent-600/30 dark:border-accent-400/30 bg-accent-600/5 dark:bg-accent-400/5 hover:border-accent-600/60 dark:hover:border-accent-400/60 px-4 py-3 transition-colors"
             >
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-accent-700 dark:group-hover:text-accent-400 transition-colors">
                   View &amp; Download Resume
                 </p>
-                <p className="font-mono text-[11px] text-zinc-500 dark:text-slate-400 truncate">
+                <p className="font-mono text-[11px] text-zinc-600 dark:text-slate-400 truncate">
                   {profile.domain}/resume · Download 1-page PDF
                 </p>
               </div>

@@ -128,3 +128,19 @@ html.theme-transition *::after {
     transition: none !important;
   }
 }
+
+:is(a, button, input, textarea):focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-accent-700 dark:outline-accent-400;
+}
+
+/* Reserve the sticky bar without adding to the section anchor offsets. */
+main :is(a, button, input, textarea) {
+  scroll-margin-top: 4rem;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  button, main a.inline-flex {
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+  }
+}

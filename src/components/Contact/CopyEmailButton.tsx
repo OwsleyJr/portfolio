@@ -27,7 +27,7 @@ export default function CopyEmailButton({
         } ${
           copied
             ? "bg-accent-600/10 text-accent-700 border-accent-600/30 dark:bg-accent-400/10 dark:text-accent-300 dark:border-accent-400/30"
-            : "bg-stone-50 border-stone-200 text-zinc-600 hover:text-accent-600 hover:border-accent-600/30 hover:bg-accent-600/10 dark:bg-slate-900/70 dark:border-slate-800 dark:text-slate-300 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10"
+            : "bg-stone-50 border-stone-200 text-zinc-600 hover:text-accent-700 hover:border-accent-600/30 hover:bg-accent-600/10 dark:bg-slate-900/70 dark:border-slate-800 dark:text-slate-300 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10"
         }`}
       >
         {copied ? (

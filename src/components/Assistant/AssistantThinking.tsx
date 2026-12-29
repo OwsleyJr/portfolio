@@ -29,7 +29,7 @@ export default function AssistantThinking({
             <span>Thinking…</span>
           </div>
           {query && (
-            <p className="text-xs text-zinc-500 dark:text-slate-400 truncate">
+            <p className="text-xs text-zinc-600 dark:text-slate-400 truncate">
               Prompt: &ldquo;{query}&rdquo;
             </p>
           )}

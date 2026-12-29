@@ -8,7 +8,7 @@ export default function FocusSection() {
       className="scroll-mt-20 border-t border-stone-200/80 dark:border-slate-800/80 py-14 sm:py-16"
     >
       <div className="space-y-2">
-        <p className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+        <p className="font-mono text-xs tracking-widest uppercase text-accent-700 dark:text-accent-400">
           02 / Focus
         </p>
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">

@@ -9,7 +9,7 @@ import { useWorkspace } from "../WorkspaceProvider";
 const wordmark = (
   <span className="font-mono text-sm font-semibold tracking-tight text-zinc-900 dark:text-slate-100 whitespace-nowrap">
     {profile.handle}
-    <span className="text-accent-600 dark:text-accent-400">.dev</span>
+    <span className="text-accent-700 dark:text-accent-400">.dev</span>
   </span>
 );
 
@@ -62,7 +62,7 @@ export default function Navbar() {
         <Link
           href="/"
           aria-label={profile.domain}
-          className={`${mounted ? "hidden md:block" : ""} hover:opacity-80 transition-opacity`}
+          className={`${mounted ? "hidden md:block" : ""} hover:underline underline-offset-4`}
         >
           {wordmark}
         </Link>
@@ -109,11 +109,12 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setViewMode("human")}
+              id="human-view"
               aria-pressed={viewMode === "human"}
-              className={`max-md:h-9 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`max-md:h-11 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === "human"
                   ? "bg-white dark:bg-[#151821] text-zinc-900 dark:text-white shadow-sm"
-                  : "text-zinc-500 hover:text-zinc-800 dark:text-slate-400 dark:hover:text-slate-200"
+                  : "text-zinc-600 hover:text-zinc-800 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               Human
@@ -122,10 +123,10 @@ export default function Navbar() {
               type="button"
               onClick={() => setViewMode("agent")}
               aria-pressed={viewMode === "agent"}
-              className={`max-md:h-9 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`max-md:h-11 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === "agent"
-                  ? "bg-white dark:bg-[#151821] text-accent-600 dark:text-accent-400 shadow-sm"
-                  : "text-zinc-500 hover:text-zinc-800 dark:text-slate-400 dark:hover:text-slate-200"
+                  ? "bg-white dark:bg-[#151821] text-accent-700 dark:text-accent-400 shadow-sm"
+                  : "text-zinc-600 hover:text-zinc-800 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               Agent
@@ -136,14 +137,14 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => openCommand("")}
-            aria-label="Open command palette and AI assistant"
+            aria-label="Ask… ⌘K — Open command palette and AI assistant"
             className="inline-flex items-center justify-center gap-2 h-11 w-11 md:h-8 md:w-8 lg:w-auto lg:px-2.5 rounded-lg md:border md:border-stone-200 dark:md:border-slate-800 md:bg-white/80 md:hover:bg-stone-100 dark:md:bg-[#151821]/80 dark:md:hover:bg-slate-800 text-zinc-600 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors cursor-pointer shrink-0"
           >
             <SearchIcon className="w-[18px] h-[18px] md:w-3.5 md:h-3.5 shrink-0" />
-            <span className="hidden lg:inline text-xs font-medium text-zinc-500 dark:text-slate-400">
+            <span className="hidden lg:inline text-xs font-medium text-zinc-600 dark:text-slate-400">
               Ask…
             </span>
-            <kbd className="hidden lg:inline-flex items-center rounded border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-900 px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-500 dark:text-slate-400">
+            <kbd className="hidden lg:inline-flex items-center rounded border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-900 px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-600 dark:text-slate-400">
               ⌘K
             </kbd>
           </button>

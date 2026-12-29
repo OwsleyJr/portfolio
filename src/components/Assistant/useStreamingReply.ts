@@ -6,13 +6,13 @@ import { AssistantReply } from "../../lib/assistant";
 export function useStreamingReply(reply: AssistantReply | null) {
   const [displayedText, setDisplayedText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [showCards, setShowCards] = useState(false);
+  const [completed, setCompleted] = useState<AssistantReply | null>(null);
 
   useEffect(() => {
     if (!reply) {
       setDisplayedText("");
       setIsStreaming(false);
-      setShowCards(false);
+      setCompleted(null);
       return;
     }
 
@@ -23,7 +23,7 @@ export function useStreamingReply(reply: AssistantReply | null) {
     if (prefersReducedMotion || reply.text.length === 0) {
       setDisplayedText(reply.text);
       setIsStreaming(false);
-      setShowCards(true);
+      setCompleted(reply);
       return;
     }
 
@@ -32,7 +32,7 @@ export function useStreamingReply(reply: AssistantReply | null) {
 
     setDisplayedText("");
     setIsStreaming(true);
-    setShowCards(false);
+    setCompleted(null);
 
     const interval = window.setInterval(() => {
       index += 1;
@@ -41,12 +41,13 @@ export function useStreamingReply(reply: AssistantReply | null) {
       if (index >= tokens.length) {
         window.clearInterval(interval);
         setIsStreaming(false);
-        setShowCards(true);
+        setCompleted(reply);
       }
     }, 16);
 
     return () => window.clearInterval(interval);
   }, [reply]);
 
-  return { displayedText, isStreaming, showCards };
+  const showCards = reply !== null && completed === reply;
+  return { displayedText, isStreaming, showCards, announcement: showCards ? reply.text : "" };
 }

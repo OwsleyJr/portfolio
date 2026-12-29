@@ -18,7 +18,7 @@ function renderWithLinks(text: string, keyPrefix: string) {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-accent-600 dark:text-accent-400 underline decoration-accent-600/40 dark:decoration-accent-400/40 underline-offset-2 hover:decoration-accent-600 dark:hover:decoration-accent-400 break-all"
+          className="text-accent-700 dark:text-accent-400 underline decoration-accent-600/40 dark:decoration-accent-400/40 underline-offset-2 hover:decoration-accent-600 dark:hover:decoration-accent-400 break-all"
         >
           {part}
         </a>
@@ -60,7 +60,7 @@ function renderMarkdownLine(line: string, index: number) {
       const rest = line.slice(endBold + 2);
       return (
         <>
-          <span className="text-accent-600 dark:text-accent-400">{marker}</span>
+          <span className="text-accent-700 dark:text-accent-400">{marker}</span>
           <span className="font-semibold text-zinc-900 dark:text-slate-100">
             {boldPart}
           </span>
@@ -74,7 +74,7 @@ function renderMarkdownLine(line: string, index: number) {
   if (line.startsWith("- ")) {
     return (
       <>
-        <span className="text-accent-600 dark:text-accent-400">- </span>
+        <span className="text-accent-700 dark:text-accent-400">- </span>
         <span className="text-zinc-700 dark:text-slate-300">
           {renderWithLinks(line.slice(2), keyPrefix)}
         </span>
@@ -108,7 +108,7 @@ export default function AgentView() {
     <section className="pt-10 pb-20 sm:pt-14 sm:pb-24">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
-          <p className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+          <p className="font-mono text-xs tracking-widest uppercase text-accent-700 dark:text-accent-400">
             Agent Mode
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
@@ -119,7 +119,7 @@ export default function AgentView() {
             UI, also served directly at{" "}
             <a
               href="/llms.txt"
-              className="font-mono text-accent-600 dark:text-accent-400 underline underline-offset-4 hover:opacity-80"
+              className="font-mono text-accent-700 dark:text-accent-400 underline underline-offset-4 hover:decoration-2"
             >
               /llms.txt
             </a>
@@ -129,7 +129,10 @@ export default function AgentView() {
 
         <button
           type="button"
-          onClick={() => setViewMode("human")}
+          onClick={() => {
+            document.getElementById("human-view")?.focus({ preventScroll: true });
+            setViewMode("human");
+          }}
           className="inline-flex items-center justify-center rounded-lg border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] hover:border-accent-600/40 dark:hover:border-accent-400/40 px-3 py-1.5 font-mono text-xs font-medium text-zinc-800 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0 w-fit"
         >
           ← Human view
@@ -144,10 +147,10 @@ export default function AgentView() {
               <TerminalIcon className="w-3.5 h-3.5 text-accent-600 dark:text-accent-400" />
               llms.txt
             </span>
-            <span className="rounded border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:text-slate-400">
+            <span className="rounded border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-zinc-600 dark:text-slate-400">
               text/markdown
             </span>
-            <span className="rounded border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:text-slate-400">
+            <span className="rounded border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-zinc-600 dark:text-slate-400">
               ~{tokenCount} tokens
             </span>
           </div>
@@ -159,7 +162,7 @@ export default function AgentView() {
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
                 copied
                   ? "bg-accent-600/10 text-accent-700 border-accent-600/30 dark:bg-accent-400/10 dark:text-accent-300 dark:border-accent-400/30"
-                  : "bg-white dark:bg-[#0f1117] text-zinc-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:text-accent-600 hover:border-accent-600/30 hover:bg-accent-600/10 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10"
+                  : "bg-white dark:bg-[#0f1117] text-zinc-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:text-accent-700 hover:border-accent-600/30 hover:bg-accent-600/10 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10"
               }`}
             >
               {copied ? (
@@ -178,7 +181,7 @@ export default function AgentView() {
               href="/llms.txt"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0f1117] px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:text-slate-200 hover:text-accent-600 hover:border-accent-600/30 hover:bg-accent-600/10 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0f1117] px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:text-slate-200 hover:text-accent-700 hover:border-accent-600/30 hover:bg-accent-600/10 dark:hover:text-accent-400 dark:hover:border-accent-400/30 dark:hover:bg-accent-400/10 transition-colors"
             >
               <span>Raw</span>
               <ArrowUpRightIcon className="w-3 h-3" />
@@ -196,7 +199,7 @@ export default function AgentView() {
                 <div key={idx} className="flex gap-4">
                   <span
                     aria-hidden="true"
-                    className="select-none w-7 shrink-0 text-right text-stone-400 dark:text-slate-600 tabular-nums"
+                    className="select-none w-7 shrink-0 text-right text-stone-600 dark:text-slate-400 tabular-nums"
                   >
                     {idx + 1}
                   </span>

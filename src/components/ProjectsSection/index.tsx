@@ -27,7 +27,7 @@ export default function ProjectsSection() {
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <p className="font-mono text-xs tracking-widest uppercase text-accent-600 dark:text-accent-400/80">
+          <p className="font-mono text-xs tracking-widest uppercase text-accent-700 dark:text-accent-400">
             01 / Projects
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
@@ -62,8 +62,8 @@ export default function ProjectsSection() {
                 <span
                   className={`text-[10px] ${
                     isActive
-                      ? "text-accent-600 dark:text-accent-400"
-                      : "text-zinc-400 dark:text-slate-500"
+                      ? "text-accent-700 dark:text-accent-400"
+                      : "text-zinc-600 dark:text-slate-400"
                   }`}
                 >
                   {getCount(filter)}
@@ -85,14 +85,14 @@ export default function ProjectsSection() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">
+                <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white group-hover:text-accent-700 dark:group-hover:text-accent-400 transition-colors">
                   {project.name}
                 </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-slate-400">
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-600 dark:text-slate-400">
                   {project.date}
                 </p>
               </div>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-500 group-hover:text-accent-600 group-hover:border-accent-600/30 group-hover:bg-accent-600/10 dark:text-slate-400 dark:group-hover:text-accent-400 dark:group-hover:border-accent-400/30 dark:group-hover:bg-accent-400/10 transition-colors shrink-0">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 text-zinc-600 group-hover:text-accent-600 group-hover:border-accent-600/30 group-hover:bg-accent-600/10 dark:text-slate-400 dark:group-hover:text-accent-400 dark:group-hover:border-accent-400/30 dark:group-hover:bg-accent-400/10 transition-colors shrink-0">
                 {project.linkType === "github" ? (
                   <GitHubIcon className="w-4 h-4" />
                 ) : (
