@@ -12,9 +12,11 @@ import {
 export default function AssistantCards({
   cards,
   compact = false,
+  onNavigate,
 }: {
   cards: AssistantCard[];
   compact?: boolean;
+  onNavigate?: () => void;
 }) {
   if (cards.length === 0) return null;
 
@@ -192,6 +194,7 @@ export default function AssistantCards({
             <Link
               key={`resume-${cardIdx}`}
               href="/resume"
+              onNavigate={onNavigate}
               className="group flex items-center justify-between gap-3 rounded-xl border border-accent-600/30 dark:border-accent-400/30 bg-accent-600/5 dark:bg-accent-400/5 hover:border-accent-600/60 dark:hover:border-accent-400/60 px-4 py-3 transition-colors"
             >
               <div className="min-w-0">

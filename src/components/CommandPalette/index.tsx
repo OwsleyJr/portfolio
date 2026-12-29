@@ -55,6 +55,8 @@ export default function CommandPalette() {
   const { reply, pendingQuery, isLoading, ask, clear } = useConversation();
   const { copy, reset, state, copied } = useClipboard(profile.email, closeCommand);
   useLayoutEffect(reset, [reset, commandOpen, query, isLoading]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const reduceMotion = useMotionPreference();
@@ -65,15 +67,13 @@ export default function CommandPalette() {
     if (commandOpen) {
       setQuery(commandInitialQuery);
       setSelectedIndex(0);
-      const focusTimer = window.setTimeout(() => {
-        inputRef.current?.focus();
-      }, 20);
-      return () => window.clearTimeout(focusTimer);
     }
   }, [commandOpen, commandInitialQuery, clear]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!commandOpen) return;
+    dialogRef.current?.showModal();
+    inputRef.current?.focus({ preventScroll: true });
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -214,6 +214,7 @@ export default function CommandPalette() {
   const askAssistant = async (promptText: string) => {
     const clean = promptText.trim();
     if (!clean || isLoading) return;
+    inputRef.current?.focus();
     setQuery("");
     await ask(clean);
   };
@@ -221,21 +222,44 @@ export default function CommandPalette() {
   // Show an explicit "Ask AI" row whenever user types something
   const totalItems = trimmed ? filteredActions.length + 1 : filteredActions.length;
 
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [trimmed]);
+  const selectedLabel = trimmed && selectedIndex === 0
+    ? "Ask Brandon (AI)"
+    : filteredActions[selectedIndex - (trimmed ? 1 : 0)]?.label;
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  useLayoutEffect(() => {
+    setSelectedIndex(0);
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [trimmed, commandOpen, reply, isLoading]);
+
+  const handleDialogKey = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Escape") {
       e.preventDefault();
-      if (reply) {
+      if (reply && !isLoading) {
         clear();
+        inputRef.current?.focus();
       } else {
         closeCommand();
       }
       return;
     }
 
+    if (e.key !== "Tab") return;
+    // Native modal isolation makes the page inert. Cycle at the edges
+    // instead of tabbing into browser chrome. Results change while open.
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(
+      "a[href], button:enabled, input:enabled, textarea:enabled"
+    )).filter((el) => el.tabIndex >= 0 && el.getClientRects().length);
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.target === (e.shiftKey ? first : last) || e.target === e.currentTarget) {
+      e.preventDefault();
+      (e.shiftKey ? last : first)?.focus();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || isLoading) return;
     if (reply) {
       if (e.key === "Enter" && query.trim()) {
         e.preventDefault();
@@ -244,14 +268,13 @@ export default function CommandPalette() {
       return;
     }
 
-    if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % Math.max(1, totalItems));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex(
-        (prev) => (prev - 1 + Math.max(1, totalItems)) % Math.max(1, totalItems)
-      );
+      const delta = e.key === "ArrowDown" ? 1 : -1;
+      const next = (selectedIndex + delta + totalItems) % totalItems;
+      setSelectedIndex(next);
+      dialogRef.current?.querySelector(`[data-command-index="${next}"]`)
+        ?.scrollIntoView({ block: "nearest", behavior: "instant" });
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (trimmed && selectedIndex === 0) {
@@ -268,13 +291,12 @@ export default function CommandPalette() {
     }
   };
 
-  return (
-    <AnimatePresence>
+  const overlay = (
+    <AnimatePresence onExitComplete={() => {
+      if (!commandOpen) dialogRef.current?.close();
+    }}>
       {commandOpen && (
         <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command palette and AI assistant"
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -299,6 +321,7 @@ export default function CommandPalette() {
               )}
               <input
                 ref={inputRef}
+                aria-label="Ask me or run a command"
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -329,7 +352,11 @@ export default function CommandPalette() {
             <CopyFeedback state={state} text={profile.email} label="Email address" />
 
             {/* Body */}
-            <div className="overflow-y-auto flex-1 p-2">
+            <span className="sr-only" aria-live="polite" aria-atomic="true">
+              {commandOpen && !reply && !isLoading && selectedLabel &&
+                `${selectedLabel}, ${selectedIndex + 1} of ${totalItems}`}
+            </span>
+            <div ref={listRef} className="overflow-y-auto flex-1 p-2">
               {isLoading ? (
                 <AssistantThinking query={pendingQuery} compact />
               ) : reply ? (
@@ -369,7 +396,7 @@ export default function CommandPalette() {
                   </p>
 
                   {showCards && reply.cards.length > 0 && (
-                    <AssistantCards cards={reply.cards} compact />
+                    <AssistantCards cards={reply.cards} compact onNavigate={closeCommand} />
                   )}
 
                   {showCards && reply.followUps.length > 0 && (
@@ -393,6 +420,8 @@ export default function CommandPalette() {
                   {trimmed && (
                     <button
                       type="button"
+                      data-command-index={0}
+                      onMouseMove={() => setSelectedIndex(0)}
                       onClick={() => askAssistant(query)}
                       className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors cursor-pointer ${
                         selectedIndex === 0
@@ -446,7 +475,8 @@ export default function CommandPalette() {
                           <button
                             key={action.id}
                             type="button"
-                            onMouseEnter={() => setSelectedIndex(listIdx)}
+                            data-command-index={listIdx}
+                            onMouseMove={() => setSelectedIndex(listIdx)}
                             onClick={action.run}
                             className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
                               active
@@ -489,5 +519,20 @@ export default function CommandPalette() {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="Command palette and AI assistant"
+      className="m-0 h-full w-full max-h-none max-w-none border-0 bg-transparent p-0 text-inherit backdrop:bg-transparent"
+      onKeyDown={handleDialogKey}
+      onCancel={(e) => {
+        e.preventDefault();
+        closeCommand();
+      }}
+    >
+      {overlay}
+    </dialog>
   );
 }
