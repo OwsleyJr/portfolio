@@ -111,25 +111,33 @@ export default function Navbar() {
               onClick={() => setViewMode("human")}
               id="human-view"
               aria-pressed={viewMode === "human"}
-              className={`max-md:h-11 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === "human"
-                  ? "bg-white dark:bg-[#151821] text-zinc-900 dark:text-white shadow-sm"
-                  : "text-zinc-600 hover:text-zinc-800 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
+              className="group flex max-md:h-11 max-md:-my-1 max-md:items-center rounded-md cursor-pointer"
             >
-              Human
+              <span
+                className={`flex items-center max-md:h-9 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
+                  viewMode === "human"
+                    ? "bg-white dark:bg-[#151821] text-zinc-900 dark:text-white shadow-sm"
+                    : "text-zinc-600 group-hover:text-zinc-800 dark:text-slate-400 dark:group-hover:text-slate-200"
+                }`}
+              >
+                Human
+              </span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode("agent")}
               aria-pressed={viewMode === "agent"}
-              className={`max-md:h-11 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === "agent"
-                  ? "bg-white dark:bg-[#151821] text-accent-700 dark:text-accent-400 shadow-sm"
-                  : "text-zinc-600 hover:text-zinc-800 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
+              className="group flex max-md:h-11 max-md:-my-1 max-md:items-center rounded-md cursor-pointer"
             >
-              Agent
+              <span
+                className={`flex items-center max-md:h-9 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
+                  viewMode === "agent"
+                    ? "bg-white dark:bg-[#151821] text-accent-700 dark:text-accent-400 shadow-sm"
+                    : "text-zinc-600 group-hover:text-zinc-800 dark:text-slate-400 dark:group-hover:text-slate-200"
+                }`}
+              >
+                Agent
+              </span>
             </button>
           </div>
 

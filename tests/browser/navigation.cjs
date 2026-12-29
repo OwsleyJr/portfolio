@@ -352,3 +352,45 @@ test("rapid switches keep focus, history and content in sync", async t => {
   assert.equal(p.url(), baseURL + "/");
   assert.equal(await mode(p, "Human").getAttribute("aria-pressed"), "true");
 });
+
+for (const width of [320, 390, 767, 768, 1366]) {
+  test(`compact view toggle paint and hit area at ${width}`, async t => {
+    const mobile = width < 768;
+    const p = await open(t, "/", width, {
+      isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce",
+    });
+    const group = p.getByRole("group", { name: "View mode" });
+    assert.equal((await group.boundingBox()).height, mobile ? 42 : 30);
+    const row = await p.locator("header :is(a, button):visible").evaluateAll(nodes =>
+      nodes.map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left));
+    assert(row.every((r, i) => r.left >= 0 && r.right <= width && (!i || row[i - 1].right <= r.left)));
+    assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+
+    for (const name of ["Human", "Agent"]) {
+      const button = mode(p, name);
+      await button.press("Enter");
+      assert.equal(await button.getAttribute("aria-pressed"), "true");
+      assert(await button.evaluate(el => el === document.activeElement &&
+        el.matches(":focus-visible") && parseFloat(getComputedStyle(el).outlineWidth) >= 2));
+      const paint = await button.evaluate(el => {
+        const hit = el.getBoundingClientRect();
+        const face = [el, ...el.children].find(node =>
+          getComputedStyle(node).backgroundColor !== "rgba(0, 0, 0, 0)");
+        const rect = face.getBoundingClientRect();
+        return [hit.height, rect.height, rect.top - hit.top, hit.bottom - rect.bottom];
+      });
+      assert.deepEqual(paint, mobile ? [44, 36, 4, 4] : [24, 24, 0, 0]);
+    }
+
+    if (mobile) {
+      // Tap inside the transparent bands, outside the painted face of each segment.
+      for (const edge of [2, -2]) for (const name of ["Human", "Agent"]) {
+        const button = mode(p, name);
+        const box = await button.boundingBox();
+        await p.touchscreen.tap(box.x + box.width / 2, box.y + (edge > 0 ? edge : box.height + edge));
+        assert.equal(await button.getAttribute("aria-pressed"), "true");
+        assert.match(await p.locator("main h1").innerText(), name === "Agent" ? /Machine-readable/ : /Brandon/);
+      }
+    }
+  });
+}
