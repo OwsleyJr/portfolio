@@ -1,10 +1,12 @@
 "use client";
 
+import { useWorkspace } from "../WorkspaceProvider";
 import { useState } from "react";
 import { ProjectFilter, projectFilters, projects } from "../../data/portfolio";
 import { ArrowUpRightIcon, GitHubIcon } from "../Icons";
 
 export default function ProjectsSection() {
+  const { mounted } = useWorkspace();
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>("All");
 
   const filteredProjects =
@@ -46,6 +48,7 @@ export default function ProjectsSection() {
               <button
                 key={filter}
                 type="button"
+                disabled={!mounted}
                 onClick={() => setActiveFilter(filter)}
                 aria-pressed={isActive}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-medium transition-colors cursor-pointer ${

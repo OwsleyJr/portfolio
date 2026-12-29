@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "../../data/portfolio";
@@ -26,6 +26,8 @@ import {
   TerminalIcon,
 } from "../Icons";
 import { useWorkspace } from "../WorkspaceProvider";
+import { CopyFeedback, useClipboard } from "../Clipboard";
+import { useMotionPreference } from "../useMotionPreference";
 
 type CommandAction = {
   id: string;
@@ -51,9 +53,11 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const { reply, pendingQuery, isLoading, ask, clear } = useConversation();
-  const [copiedNotice, setCopiedNotice] = useState(false);
+  const { copy, reset, state, copied } = useClipboard(profile.email, closeCommand);
+  useLayoutEffect(reset, [reset, commandOpen, query, isLoading]);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const reduceMotion = useMotionPreference();
   const { displayedText, isStreaming, showCards } = useStreamingReply(reply);
 
   useEffect(() => {
@@ -61,7 +65,6 @@ export default function CommandPalette() {
     if (commandOpen) {
       setQuery(commandInitialQuery);
       setSelectedIndex(0);
-      setCopiedNotice(false);
       const focusTimer = window.setTimeout(() => {
         inputRef.current?.focus();
       }, 20);
@@ -86,7 +89,7 @@ export default function CommandPalette() {
       return;
     }
     window.setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(sectionId)?.scrollIntoView();
     }, 30);
   };
 
@@ -118,18 +121,11 @@ export default function CommandPalette() {
       },
       {
         id: "act-copy-email",
-        label: copiedNotice ? "Copied brandon@z3hn.dev!" : "Copy email address",
+        label: copied ? `Copied ${profile.email}!` : "Copy email address",
         group: "Actions",
-        keywords: "mail clipboard brandon@z3hn.dev",
+        keywords: `copy email address mail clipboard ${profile.email}`,
         icon: <CopyIcon className="w-4 h-4" />,
-        run: () => {
-          void navigator.clipboard?.writeText(profile.email).catch(() => {});
-          setCopiedNotice(true);
-          window.setTimeout(() => {
-            setCopiedNotice(false);
-            closeCommand();
-          }, 600);
-        },
+        run: copy,
       },
       {
         id: "act-view-mode",
@@ -200,7 +196,7 @@ export default function CommandPalette() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme, viewMode, copiedNotice]
+    [theme, viewMode, copied, copy]
   );
 
   const trimmed = query.trim().toLowerCase();
@@ -279,18 +275,18 @@ export default function CommandPalette() {
           role="dialog"
           aria-modal="true"
           aria-label="Command palette and AI assistant"
-          initial={{ opacity: 0 }}
+          initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          transition={{ duration: reduceMotion ? 0 : 0.15 }}
           onClick={closeCommand}
           className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/40 dark:bg-black/65 backdrop-blur-sm px-4 pt-[12vh] pb-8"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -8 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xl rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] shadow-2xl shadow-zinc-950/20 dark:shadow-black/60 overflow-hidden flex flex-col max-h-[76vh]"
           >
@@ -329,6 +325,8 @@ export default function CommandPalette() {
                 <CloseIcon className="w-4 h-4" />
               </button>
             </div>
+
+            <CopyFeedback state={state} text={profile.email} label="Email address" />
 
             {/* Body */}
             <div className="overflow-y-auto flex-1 p-2">

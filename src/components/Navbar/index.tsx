@@ -30,7 +30,7 @@ export default function Navbar() {
 
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-5"
+            className={mounted ? "hidden md:flex items-center gap-5" : "flex items-center gap-2 md:gap-5"}
           >
             {navItems.map((item) => (
               <Link
@@ -45,7 +45,7 @@ export default function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className={mounted ? "flex items-center gap-1.5 sm:gap-2 shrink-0" : "hidden"}>
           {/* Segmented Human | Agent toggle */}
           <div
             role="group"

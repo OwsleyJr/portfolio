@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { CopyFeedback, useClipboard } from "../Clipboard";
+import { useMemo } from "react";
 import { estimateTokenCount, generateLlmsTxt } from "../../data/portfolio";
 import { CheckIcon, CopyIcon, ArrowUpRightIcon, TerminalIcon } from "../Icons";
 import { useWorkspace } from "../WorkspaceProvider";
@@ -96,21 +97,12 @@ function renderMarkdownLine(line: string, index: number) {
 
 export default function AgentView() {
   const { setViewMode } = useWorkspace();
-  const [copied, setCopied] = useState(false);
 
   const markdown = useMemo(() => generateLlmsTxt(), []);
   const tokenCount = useMemo(() => estimateTokenCount(markdown), [markdown]);
   const lines = useMemo(() => markdown.split("\n"), [markdown]);
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(markdown);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard API unavailable
-    }
-  };
+  const { copy, state, copied } = useClipboard(markdown);
 
   return (
     <section className="pt-10 pb-20 sm:pt-14 sm:pb-24">
@@ -163,7 +155,7 @@ export default function AgentView() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleCopy}
+              onClick={copy}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
                 copied
                   ? "bg-accent-600/10 text-accent-700 border-accent-600/30 dark:bg-accent-400/10 dark:text-accent-300 dark:border-accent-400/30"
@@ -193,6 +185,8 @@ export default function AgentView() {
             </a>
           </div>
         </div>
+
+        <CopyFeedback state={state} text={markdown} label="Markdown" />
 
         {/* Line-numbered Markdown view */}
         <div className="overflow-x-auto p-4 sm:p-5 bg-white dark:bg-[#151821]">
