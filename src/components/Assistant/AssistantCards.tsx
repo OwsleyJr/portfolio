@@ -151,7 +151,7 @@ export default function AssistantCards({
               key={`contact-${cardIdx}`}
               className="space-y-2"
             >
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/80 dark:bg-slate-900/60 px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/80 dark:bg-slate-900/60 px-3.5 py-2.5">
                 <a
                   href={`mailto:${profile.email}`}
                   className="inline-flex items-center gap-2.5 min-w-0 text-sm font-medium text-zinc-900 dark:text-slate-100 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"

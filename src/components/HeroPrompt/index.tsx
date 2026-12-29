@@ -16,13 +16,15 @@ import {
   TerminalIcon,
 } from "../Icons";
 import { useWorkspace } from "../WorkspaceProvider";
+import { useMotionPreference } from "../useMotionPreference";
 
 export default function HeroPrompt() {
-  const { openCommand } = useWorkspace();
+  const { mounted, openCommand } = useWorkspace();
   const [input, setInput] = useState("");
   const { reply, pendingQuery, isLoading, ask, clear } = useConversation();
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const reduceMotion = useMotionPreference();
   const { displayedText, isStreaming, showCards } = useStreamingReply(reply);
 
   const runQuery = async (raw: string) => {
@@ -68,7 +70,7 @@ export default function HeroPrompt() {
       </div>
 
       {/* Inline AI workspace prompt card */}
-      <div className="mt-9 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] shadow-sm shadow-stone-900/5 dark:shadow-black/30 overflow-hidden">
+      <div inert={!mounted} className="mt-9 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#151821] shadow-sm shadow-stone-900/5 dark:shadow-black/30 overflow-hidden">
         {/* Status bar */}
         <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-stone-200/80 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/40">
           <div className="flex items-center gap-2 min-w-0 font-mono text-[11px] text-zinc-500 dark:text-slate-400">
@@ -94,7 +96,7 @@ export default function HeroPrompt() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask me anything…"
+              placeholder={mounted ? "Ask me anything…" : "Chat requires JavaScript"}
               aria-label="Ask Brandon (AI)"
               className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:outline-none"
             />
@@ -157,10 +159,10 @@ export default function HeroPrompt() {
           {isLoading ? (
             <motion.div
               key="loading"
-              initial={{ opacity: 0, height: 0 }}
+              initial={reduceMotion ? false : { opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
               className="overflow-hidden border-t border-stone-200/80 dark:border-slate-800/80 bg-white dark:bg-[#151821]"
             >
               <AssistantThinking query={pendingQuery} />
@@ -168,10 +170,10 @@ export default function HeroPrompt() {
           ) : reply ? (
             <motion.div
               key={reply.id}
-              initial={{ opacity: 0, height: 0 }}
+              initial={reduceMotion ? false : { opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
               className="overflow-hidden border-t border-stone-200/80 dark:border-slate-800/80 bg-white dark:bg-[#151821]"
             >
               <div className="p-4 sm:p-5 space-y-4">
@@ -214,9 +216,9 @@ export default function HeroPrompt() {
 
                 {showCards && reply.cards.length > 0 && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.2 }}
                   >
                     <AssistantCards cards={reply.cards} />
                   </motion.div>

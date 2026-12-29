@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 
 export default function AssistantThinking({
   query,
@@ -20,16 +19,10 @@ export default function AssistantThinking({
           <div className="inline-flex items-center gap-2 rounded-md bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-800 px-2.5 py-1 font-mono text-[11px] text-zinc-600 dark:text-slate-300">
             <span className="inline-flex items-center gap-1" aria-hidden="true">
               {[0, 1, 2].map((i) => (
-                <motion.span
+                <span
                   key={i}
-                  className="h-1.5 w-1.5 rounded-full bg-accent-600 dark:bg-accent-400"
-                  animate={{ opacity: [0.3, 1, 0.3], y: [0, -2, 0] }}
-                  transition={{
-                    duration: 0.9,
-                    repeat: Infinity,
-                    delay: i * 0.16,
-                    ease: "easeInOut",
-                  }}
+                  className="thinking-dot h-1.5 w-1.5 rounded-full bg-accent-600 dark:bg-accent-400"
+                  style={{ animationDelay: `${i * 0.16}s` }}
                 />
               ))}
             </span>
