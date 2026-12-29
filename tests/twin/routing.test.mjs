@@ -12,7 +12,8 @@ require.extensions['.ts'] = (module, path) => {
   module._compile(ts.transpileModule(source, { compilerOptions }).outputText, path);
 };
 const { resolvePortfolioQuery: ask } = require('../../src/lib/assistant.ts');
-const { projects } = require('../../src/data/portfolio.ts');
+const portfolio = require('../../src/data/portfolio.ts');
+const { projects } = portfolio;
 
 for (const tech of ['Firebase', 'Supabase', 'Next.js', 'TypeScript']) {
   test(`exact ${tech} projects`, () => {
@@ -981,3 +982,112 @@ test('release: essential cards work before any network dispatch', () => previewT
     assert.equal(calls, 1);
   } finally { global.fetch = saved; }
 }));
+
+test('records: work history includes all employers and the approved Strike bullet', async () => {
+  const { resumeExperiences, generateLlmsTxt } = portfolio;
+  const bullet = 'Own consumer-facing web applications at Strike using TypeScript, React, and Next.js, with Playwright for end-to-end testing.';
+  assert.deepEqual(resumeExperiences[0].highlights, [bullet]);
+  const markdown = generateLlmsTxt();
+  const reply = ask('What is your work experience?');
+  assert.deepEqual(reply.cards, [{ type: 'experience', items: resumeExperiences }]);
+  assert.deepEqual(resumeExperiences.map(job => job.id), ['strike', 'new-york-life', 'arlene-segal-designs']);
+  for (const job of resumeExperiences) {
+    assert.ok(reply.text.includes(job.company));
+    assert.ok(markdown.includes(`**${job.company}** — ${job.role} (${job.period})`));
+    for (const highlight of job.highlights) assert.ok(markdown.includes(highlight));
+  }
+  assert.match(markdown, /Nx monorepo using pnpm/);
+  const generated = await send(reply.query, {
+    ...valid, cards: resumeExperiences.map(job => `experience:${job.id}`),
+  });
+  assert.equal(generated.source, 'gateway');
+  assert.deepEqual(generated.cards, reply.cards);
+  assert.deepEqual(ask('Tell me about yourself').cards[0].items.map(job => job.id), ['strike', 'new-york-life']);
+});
+
+test('records: Arlene Segal Designs resolves locally and from a generated card reference', async () => {
+  const query = 'What did you do at Arlene Segal Designs?';
+  const reply = ask(query);
+  assert.match(reply.text, /IT Technician.*hardware.*backups/i);
+  const cards = [{ type: 'experience', items: [portfolio.resumeExperiences[2]] }];
+  assert.deepEqual(reply.cards, cards);
+  const generated = await send(query, { ...valid, cards: ['experience:arlene-segal-designs'] });
+  assert.equal(generated.source, 'gateway');
+  assert.deepEqual(generated.cards, cards);
+});
+
+for (const query of ['What did you learn at Fullstack Academy?', 'Where did you go to school?']) {
+  test(`records: education, not a full-stack project search: ${query}`, async () => {
+    const local = ask(query);
+    assert.match(local.text, /Fullstack Academy.*Software Engineering Immersive.*17-week.*JavaScript.*PostgreSQL/i);
+    assert.deepEqual(local.cards, []);
+    const fallback = await send(query, 'invalid');
+    assert.equal(fallback.source, 'local');
+    assert.equal(fallback.text, local.text);
+    assert.deepEqual(fallback.cards, []);
+  });
+}
+test('records: full-stack project queries still select the four matching projects', () => {
+  for (const term of ['full-stack', 'fullstack', 'full stack']) {
+    assert.deepEqual(ask(`Show me your ${term} projects`).cards[0].items.map(p => p.id),
+      ['overseerr', 'sheepdog', 'sweatdeck', 'home-ui']);
+  }
+});
+
+test('records: all 26 skills are unique and published in their groups', () => {
+  const { skillGroups, allSkills, generateLlmsTxt } = portfolio;
+  assert.equal(new Set(allSkills.map(s => s.name)).size, 26);
+  assert.equal(allSkills.length, 26);
+  const section = generateLlmsTxt().split('## Technical Skills\n\n')[1].split('\n\n')[0];
+  assert.equal(section, skillGroups.map(g => `- **${g.title}:** ${g.skills.map(s => s.name).join(', ')}`).join('\n'));
+  assert.deepEqual(ask('Show me your skills').cards[0].items, allSkills);
+});
+for (const name of ['Expo', 'Storyblok', 'Sanity']) {
+  test(`records: exact ${name} highlight in fallback and generated replies`, async () => {
+    const query = `Have you used ${name}?`;
+    const local = ask(query);
+    assert.ok(local.text.includes(name), local.text);
+    const expected = [{ type: 'skills', items: portfolio.allSkills, highlighted: [name] }];
+    assert.deepEqual(local.cards, expected);
+    const generated = await send(query, { ...valid, cards: [`skill:${name}`] });
+    assert.equal(generated.source, 'gateway');
+    assert.deepEqual(generated.cards, expected);
+  });
+}
+
+test('records: ordinary sanity checks do not request a CMS skill card', async () => {
+  const query = 'Can you do a sanity check?';
+  assert.deepEqual(ask(query).cards, []);
+  assert.deepEqual((await send(query, { ...valid, cards: ['skill:Sanity'] })).cards, []);
+});
+
+test('records: Markdown includes all five projects and the personal Overseerr contribution', () => {
+  const section = portfolio.generateLlmsTxt().split('## Selected Projects')[1].split('## Technical Skills')[0];
+  assert.match(section, /\*\*Overseerr\*\*.*I built the availability sync between Plex and Overseerr\./);
+  assert.deepEqual(projects.map(p => p.id), ['overseerr', 'sheepdog', 'sweatdeck', 'home-ui', 'portfolio']);
+  for (const p of projects) {
+    assert.ok(section.includes(`**${p.name}** (${p.date}) — ${p.description}`));
+    assert.ok(section.includes(`Stack: ${p.techStack.join(', ')}\n  Link: ${p.href}`));
+  }
+});
+test('records: HTML and PDF use ordered subsets of the same projects', () => {
+  for (const [selection, ids] of [
+    [portfolio.resumeProjects, ['sheepdog', 'overseerr', 'sweatdeck']],
+    [portfolio.pdfProjects, ['sheepdog', 'overseerr']],
+  ]) {
+    assert.ok(selection?.length);
+    assert.deepEqual(selection.map(p => p.id), ids);
+    for (const item of selection) {
+      assert.equal(item, projects.find(p => p.id === item.id));
+      assert.ok(item.resumeDescription);
+    }
+  }
+});
+
+test('records: architecture distinguishes public records from additional chat context', () => {
+  const reply = ask('How does this work?');
+  assert.equal(reply.toolLabel, 'describe_architecture');
+  assert.match(reply.text, /jobs, skills, and projects.*portfolio\.ts/i);
+  assert.match(reply.text, /additional.*context/i);
+  assert.doesNotMatch(reply.text, /all UI sections|single typed data source/i);
+});

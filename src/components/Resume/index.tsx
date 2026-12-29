@@ -1,8 +1,9 @@
 import {
-  openSourceProjects,
+  resumeProjects,
   profile,
   resumeEducation,
   resumeExperiences,
+  skillGroups,
 } from "../../data/portfolio";
 
 export default function Resume() {
@@ -54,21 +55,14 @@ export default function Resume() {
           01 / Skills
         </h2>
         <div className="mt-4 space-y-4 info-block">
-          <div>
-            <h3>Languages &amp; Frameworks</h3>
-            <p className="!my-1.5 text-sm sm:text-base leading-relaxed">
-              TypeScript, JavaScript, React, Next.js, Redux, Node.js, Tailwind
-              CSS, Express, PostgreSQL/SQL, Prisma, Sequelize, Playwright,
-              Cypress, Nx, pnpm, React Native, Expo
-            </p>
-          </div>
-          <div>
-            <h3>Cloud &amp; Platforms</h3>
-            <p className="!my-1.5 text-sm sm:text-base leading-relaxed">
-              Vercel, AWS, Supabase, Firebase, Clerk, Netlify, Heroku, Sanity,
-              Storyblok
-            </p>
-          </div>
+          {skillGroups.map(({ title, skills }) => (
+            <div key={title}>
+              <h3>{title}</h3>
+              <p className="!my-1.5 text-sm sm:text-base leading-relaxed">
+                {skills.map(skill => skill.resumeName ?? skill.name).join(", ")}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -78,7 +72,7 @@ export default function Resume() {
         </h2>
         <div className="mt-4 space-y-8">
           {resumeExperiences.map((exp) => (
-            <div key={exp.company} className="info-block">
+            <div key={exp.id} className="info-block">
               <div className="flex flex-col space-y-1">
                 <span className="font-mono text-xs text-zinc-500 dark:text-slate-400">
                   {exp.period}
@@ -108,8 +102,8 @@ export default function Resume() {
         </h2>
         <div className="mt-4 prose prose-sm sm:prose-base max-w-none">
           <ul className="ml-4 text-zinc-700 dark:text-slate-300">
-            {openSourceProjects.map((project) => (
-              <li key={project.name}>
+            {resumeProjects.map((project) => (
+              <li key={project.id}>
                 <a
                   href={project.href}
                   target="_blank"
@@ -118,7 +112,7 @@ export default function Resume() {
                 >
                   {project.name}
                 </a>{" "}
-                — {project.description}
+                — {project.resumeDescription}
               </li>
             ))}
           </ul>
