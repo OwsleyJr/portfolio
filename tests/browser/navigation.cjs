@@ -249,6 +249,47 @@ for (const start of ["/resume?ref=discard#intro", "/?view=agent"]) {
   });
 }
 
+for (const reducedMotion of ["no-preference", "reduce"]) {
+  test(`mobile section taps settle at the same offset on first and repeat visits (${reducedMotion})`, { timeout: 20000 }, async t => {
+    const p = await open(t, "/", 390, { isMobile: true, reducedMotion });
+    const menu = mode(p, "z3hn.dev navigation menu");
+    for (const id of ["focus", "projects", "contact"]) {
+      const land = async () => {
+        await menu.tap();
+        await p.locator(`header nav a[href="/#${id}"]`).tap();
+        await p.waitForURL(baseURL + "/#" + id);
+        await p.waitForFunction(id => document.activeElement?.id === id, id);
+        assert.equal(await menu.getAttribute("aria-expanded"), "false");
+        // A smooth scroll can pass through the right position on its way past it.
+        return p.locator(`#${id}`).evaluate(async section => {
+          let last = scrollY, since = performance.now();
+          while (performance.now() - since < 150) {
+            await new Promise(requestAnimationFrame);
+            if (last !== scrollY) {
+              last = scrollY;
+              since = performance.now();
+            }
+          }
+          const top = section.getBoundingClientRect().top;
+          const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
+          const maxScroll = document.documentElement.scrollHeight - innerHeight;
+          return {
+            top, expected: Math.max(margin, top + scrollY - maxScroll),
+            heading: section.querySelector("h2").getBoundingClientRect().top,
+            header: document.querySelector("header").getBoundingClientRect().bottom,
+          };
+        });
+      };
+      const first = await land(), repeat = await land();
+      for (const { top, expected, heading, header } of [first, repeat]) {
+        assert(Math.abs(top - expected) <= 1, `${id} settled at ${top}, expected ${expected}`);
+        assert(top >= header && heading >= header && heading < p.viewportSize().height);
+      }
+      assert(Math.abs(first.heading - repeat.heading) <= 1);
+    }
+  });
+}
+
 test("keyboard navigation moves focus from the closing menu to its destination", async t => {
   const p = await open(t, "/?view=agent", 390, { reducedMotion: "reduce" });
   await agent(p);
@@ -360,7 +401,7 @@ for (const width of [320, 390, 767, 768, 1366]) {
       isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce",
     });
     const group = p.getByRole("group", { name: "View mode" });
-    assert.equal((await group.boundingBox()).height, mobile ? 42 : 30);
+    assert.equal((await group.boundingBox()).height, 30);
     const row = await p.locator("header :is(a, button):visible").evaluateAll(nodes =>
       nodes.map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left));
     assert(row.every((r, i) => r.left >= 0 && r.right <= width && (!i || row[i - 1].right <= r.left)));
@@ -379,7 +420,7 @@ for (const width of [320, 390, 767, 768, 1366]) {
         const rect = face.getBoundingClientRect();
         return [hit.height, rect.height, rect.top - hit.top, hit.bottom - rect.bottom];
       });
-      assert.deepEqual(paint, mobile ? [44, 36, 4, 4] : [24, 24, 0, 0]);
+      assert.deepEqual(paint, mobile ? [44, 24, 10, 10] : [24, 24, 0, 0]);
     }
 
     if (mobile) {

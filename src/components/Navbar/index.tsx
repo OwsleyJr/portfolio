@@ -91,6 +91,13 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setExpanded(false)}
+                onNavigate={() => {
+                  // Focus mounted sections first so Next's focus after scrollIntoView
+                  // doesn't recenter the section during a smooth hash scroll.
+                  if (item.href.startsWith("/#")) {
+                    document.getElementById(item.href.slice(2))?.focus({ preventScroll: true });
+                  }
+                }}
                 className={`${item.visibility ?? ""} ${mounted ? "max-md:px-3 max-md:py-3" : ""} font-medium text-zinc-600 hover:text-zinc-950 dark:text-slate-400 dark:hover:text-white transition-colors whitespace-nowrap`}
               >
                 {item.label}
@@ -111,10 +118,10 @@ export default function Navbar() {
               onClick={() => setViewMode("human")}
               id="human-view"
               aria-pressed={viewMode === "human"}
-              className="group flex max-md:h-11 max-md:-my-1 max-md:items-center rounded-md cursor-pointer"
+              className="group flex max-md:h-11 max-md:-my-2.5 max-md:items-center rounded-md cursor-pointer"
             >
               <span
-                className={`flex items-center max-md:h-9 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`flex items-center max-md:h-6 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
                   viewMode === "human"
                     ? "bg-white dark:bg-[#151821] text-zinc-900 dark:text-white shadow-sm"
                     : "text-zinc-600 group-hover:text-zinc-800 dark:text-slate-400 dark:group-hover:text-slate-200"
@@ -127,10 +134,10 @@ export default function Navbar() {
               type="button"
               onClick={() => setViewMode("agent")}
               aria-pressed={viewMode === "agent"}
-              className="group flex max-md:h-11 max-md:-my-1 max-md:items-center rounded-md cursor-pointer"
+              className="group flex max-md:h-11 max-md:-my-2.5 max-md:items-center rounded-md cursor-pointer"
             >
               <span
-                className={`flex items-center max-md:h-9 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`flex items-center max-md:h-6 px-2 sm:px-2.5 py-1 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
                   viewMode === "agent"
                     ? "bg-white dark:bg-[#151821] text-accent-700 dark:text-accent-400 shadow-sm"
                     : "text-zinc-600 group-hover:text-zinc-800 dark:text-slate-400 dark:group-hover:text-slate-200"
