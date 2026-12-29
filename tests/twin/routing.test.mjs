@@ -458,7 +458,7 @@ test('fixed facts and private pay questions spend zero requests', async () => {
     assert.equal(r.source,'local');
     if (query.includes('salary')) {
       assert.deepEqual(r.cards,[{type:'contact'}]);
-      assert.match(r.text,/Brandon/);
+      assert.equal(r.text, 'I keep compensation private. Please email me directly.');
     } else {
       assert.match(r.text,/Japan/);
       assert.doesNotMatch(r.text,/Tokyo/);
@@ -920,14 +920,17 @@ test('release: contribution facts and evidence boundaries reach generation', asy
 });
 
 test('release: recruiter decisions and contact never need a model', async () => {
-  for (const q of ['How do I reach you about a job?', 'Can you guarantee you can start on Monday?',
-    'When can you start?', 'How do I get in touch?', 'Can I hire you?', 'Are you open to freelance work?', 'What is your email?']) {
+  const outreach = ['How can I reach you?', 'How do I reach you about a job?', 'How do I get in touch?', 'What is your email?'];
+  for (const q of [...outreach, 'Can you guarantee you can start on Monday?',
+    'When can you start?', 'Can I hire you?', 'Are you open to freelance work?']) {
     const before = model.doGenerateCalls.length;
     const r = await follow(q);
     assert.equal(model.doGenerateCalls.length, before, q);
     assert.deepEqual(r.cards, [{type:'contact'}]);
     assert.deepEqual(ask(q).cards, r.cards);
-    assert.match(r.text, /Brandon/);
+    assert.equal(ask(q).text, r.text);
+    if (outreach.includes(q)) assert.equal(r.text, 'You can reach me by email or on LinkedIn.');
+    else assert.equal(r.text, "I can't confirm availability here. Please email me directly.");
   }
   for (const q of ['Why should I hire you?', 'How do I start learning React?', 'Can you start a React project?', 'How do you test contact forms?']) {
     assert.equal((await send(q, valid)).source, 'gateway');
@@ -967,7 +970,7 @@ test('release: essential cards work before any network dispatch', () => previewT
   let calls = 0;
   global.fetch = async () => { calls++; throw Error('offline'); };
   try {
-    for (const [prompt, type] of [['How do I reach you about a job?', 'contact'],
+    for (const [prompt, type] of [['How can I reach you?', 'contact'], ['How do I reach you about a job?', 'contact'],
       ['Can you guarantee you can start on Monday?', 'contact'], ['Show me your résumé', 'resume']]) {
       const result = await askPortfolio(prompt);
       assert.equal(result.cards[0].type, type);

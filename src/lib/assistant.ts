@@ -95,7 +95,7 @@ function directPayQuestion(q: string) {
   return /^(?:what(?:['’]s| is| are) (?:your|brandon['’]s) (?:current |expected )?(?:salary(?: expectations?)?|compensation|pay)|how much (?:money )?(?:do you|does brandon) (?:earn|make))(?: at [\w -]+)?[?.!]*$/.test(q);
 }
 
-const payHandoff = "Compensation is private. You can ask Brandon directly here.";
+const payHandoff = "I keep compensation private. Please email me directly.";
 
 function employerFragment(q: string) {
   const employer = q.match(/^(?:and|what about|how about) at ([\w -]+)[?.!]*$/)?.[1];
@@ -127,7 +127,7 @@ export function directHandoff(query: string): AssistantReply | undefined {
   if (!decision && !outreach) return;
   return {
     id: makeId(query), query, toolLabel: "get_contact_info", source: "local",
-    text: decision ? "That's for Brandon to decide. You can reach him directly here." : "Here's how to reach Brandon.",
+    text: decision ? "I can't confirm availability here. Please email me directly." : "You can reach me by email or on LinkedIn.",
     cards: [{ type: "contact" }], followUps: [],
   };
 }
