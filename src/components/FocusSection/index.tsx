@@ -4,6 +4,7 @@ export default function FocusSection() {
   return (
     <section
       id="focus"
+      tabIndex={-1}
       className="scroll-mt-20 border-t border-stone-200/80 dark:border-slate-800/80 py-14 sm:py-16"
     >
       <div className="space-y-2">

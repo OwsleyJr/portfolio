@@ -82,15 +82,8 @@ export default function CommandPalette() {
   }, [commandOpen]);
 
   const jumpToSection = (sectionId: string) => {
-    setViewMode("human");
     closeCommand();
-    if (window.location.pathname !== "/") {
-      router.push(`/#${sectionId}`);
-      return;
-    }
-    window.setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView();
-    }, 30);
+    router.push(`/#${sectionId}`);
   };
 
   const actions = useMemo<CommandAction[]>(
@@ -138,9 +131,6 @@ export default function CommandPalette() {
         icon: <TerminalIcon className="w-4 h-4" />,
         run: () => {
           setViewMode(viewMode === "human" ? "agent" : "human");
-          if (window.location.pathname !== "/") {
-            router.push(viewMode === "human" ? "/?view=agent" : "/");
-          }
           closeCommand();
         },
       },

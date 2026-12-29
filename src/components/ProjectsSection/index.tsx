@@ -22,6 +22,7 @@ export default function ProjectsSection() {
   return (
     <section
       id="projects"
+      tabIndex={-1}
       className="scroll-mt-20 border-t border-stone-200/80 dark:border-slate-800/80 py-14 sm:py-16"
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
