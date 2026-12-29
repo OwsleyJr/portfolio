@@ -1,4 +1,7 @@
-import { generateLlmsTxt } from "./portfolio";
+import "server-only";
+import { favorites } from "./favorites";
+import { twinKnowledge } from "../lib/twin/knowledge";
+import { generateLlmsTxt, projects } from "./portfolio";
 
 /**
  * Behind-the-scenes context fed ONLY to /api/ask on the server.
@@ -16,6 +19,7 @@ export const personalContext = {
     "I value direct, friendly, low-ego collaboration across engineering, product, and design.",
   ],
   interests: [
+    ...favorites.map(({ text }) => text),
     "Tennis, fitness, and reading.",
     "Playing guitar.",
     "Big on travel - I've been to South America, Europe, and Asia, including living in Japan for 3 years.",
@@ -37,7 +41,15 @@ export const personalContext = {
 };
 
 export function buildAssistantContext(): string {
-  const sections: string[] = [generateLlmsTxt().trim()];
+  // Keep the public export stable. Both modes need the actual contributions.
+  const sections = [
+    "PUBLIC RECORD", generateLlmsTxt().trim(),
+    "PROJECT DETAILS", ...projects.map(p => `${p.name}: ${p.details}`),
+    "PROFILE CONTEXT",
+  ];
+
+  // Private mode replaces the short public profile rather than duplicating it.
+  if (twinKnowledge) return [...sections, twinKnowledge].join("\n\n");
 
   if (personalContext.engineeringStyle.length > 0) {
     sections.push(

@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build.mjs",
+    "test:twin": "node --test tests/twin/*.test.mjs",
     "start": "next start",
     "lint": "next lint"
   },
@@ -16,7 +17,8 @@
     "framer-motion": "^15.0.3",
     "next": "15.5.31",
     "react": "19",
-    "react-dom": "19"
+    "react-dom": "19",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/node": "22",
