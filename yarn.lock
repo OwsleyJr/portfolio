@@ -729,6 +729,11 @@
   dependencies:
     execa "5.1.1"
 
+"@vercel/firewall@2.0.2":
+  version "2.0.2"
+  resolved "https://registry.npmjs.org/@vercel/firewall/-/firewall-2.0.2.tgz#2cf4c7f91d3fdb5b29996b67945e9d18aae98c9f"
+  integrity sha512-VrXNShq9JdvXnUio/29Pdb9HTdEaUHV8Q8PulV8arUfWwB5sMwgqbqaSIRf6E0DvHTmVLioBp+vegWkDinR2eQ==
+
 "@vercel/oidc@6.0.4":
   version "6.0.4"
   resolved "https://registry.yarnpkg.com/@vercel/oidc/-/oidc-6.0.4.tgz#adc42d63d89ff6b2412a5f9ed21cbda8a979efd8"
