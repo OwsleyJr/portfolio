@@ -23,13 +23,7 @@ Object.assign(process.env, {
   RESUME_PHONE: "2025550142",
   RESUME_PRIVATE_TOKEN: token,
 });
-for (const key of [
-  "VERCEL",
-  "VERCEL_ENV",
-  "RESUME_LOCAL_TEST",
-  "VERCEL_AUTOMATION_BYPASS_SECRET",
-  "RATE_LIMIT_SECRET",
-])
+for (const key of ["VERCEL", "VERCEL_ENV", "RESUME_LOCAL_TEST"])
   delete process.env[key];
 const { POST } = require("../../src/app/resume/private/route.ts");
 const local = "http://127.0.0.1:3131",
@@ -70,39 +64,42 @@ test("bound the actual stream before parsing", async () => {
     400,
   );
 });
-test("check production SDK contract without sending credentials", async () => {
+test("production throttles per IP without an external service", async (t) => {
   Object.assign(process.env, {
     VERCEL: "1",
     VERCEL_ENV: "preview",
     RESUME_PRIVATE_TOKEN: token,
   });
-  let checks = [];
-  let status;
-  global.fetch = async (url, options) => {
-    checks.push([url, JSON.stringify([...options.headers]), options.signal]);
-    if (!status) throw Error("offline");
-    return new Response(null, { status });
-  };
+  const original = global.fetch;
+  let outbound = 0;
+  t.mock.method(global, "fetch", async (url, options) => {
+    // React PDF loads Yoga's embedded WebAssembly via a data URL.
+    if (String(url).startsWith("data:")) return original(url, options);
+    outbound++;
+    throw Error("unexpected network");
+  });
   assert.equal((await submit(live)).status, 503);
   process.env.VERCEL_ENV = "production";
   assert.equal((await submit()).status, 403);
-  assert.equal(checks.length, 0);
-  for (const [code, expected] of [
-    [204, 200],
-    [429, 429],
-    [404, 503],
-    [403, 503],
-    [500, 503],
-    [0, 503],
-  ]) {
-    status = code;
-    assert.equal((await submit(live)).status, expected);
-    const [url, h, signal] = checks.pop();
-    assert.equal(
-      url,
-      "https://z3hn.dev/.well-known/vercel/rate-limit-api/resume-private",
-    );
-    assert(signal instanceof AbortSignal);
-    assert(!/synthetic-only|ignore=this|2025550142/.test(h));
-  }
+  const attempt = (ip) => submit(live, "password=invalid", { "x-real-ip": ip });
+  assert.equal((await attempt("")).status, 503);
+  assert.equal((await attempt("invalid")).status, 503);
+  const clock = t.mock.method(Date, "now", () => 1000000);
+  const batch = await Promise.all(
+    Array.from({ length: 6 }, () => attempt("192.0.2.1")),
+  );
+  assert.deepEqual(
+    batch.map((r) => r.status),
+    [401, 401, 401, 401, 401, 429],
+  );
+  assert.equal(batch[5].headers.get("retry-after"), "60");
+  assert.equal((await submit(live)).status, 429);
+  assert.equal((await attempt("2001:db8::1")).status, 401);
+  clock.mock.mockImplementation(() => 1059999);
+  assert.equal((await attempt("192.0.2.1")).status, 429);
+  clock.mock.mockImplementation(() => 1060000);
+  assert.equal((await attempt("192.0.2.1")).status, 401);
+  clock.mock.restore();
+  assert.equal((await submit(live)).status, 200);
+  assert.equal(outbound, 0);
 });

@@ -1,5 +1,5 @@
 import { renderToBuffer } from "@react-pdf/renderer";
-import { checkRateLimit } from "@vercel/firewall";
+import { isIP } from "node:net";
 import { timingSafeEqual } from "node:crypto";
 import { ResumePdfDocument } from "../../../components/Resume/ResumePdfDocument";
 
@@ -42,29 +42,33 @@ export function GET() {
   return form(200);
 }
 
-// Single-process limit only for local testing; hosted counters must span instances.
-let attempts: number[] = [];
-async function throttle(request: Request, local: boolean) {
-  if (local) {
-    const now = Date.now();
-    attempts = attempts.filter((t) => now - t < 60000);
-    if (attempts.length >= 5) return 429;
-    attempts.push(now);
-    return 200;
+// Best effort per warm instance. A strong random password remains essential.
+// Update synchronously before any body read or PDF work. The map is ordered
+// by last accepted submission so stale entries can be pruned from the front.
+const attempts = new Map<string, number[]>();
+const maxClients = 1024;
+function throttle(request: Request, local: boolean) {
+  const ip = local ? "127.0.0.1" : request.headers.get("x-real-ip");
+  if (!ip || !isIP(ip)) return 503;
+  const now = Date.now();
+  const cutoff = now - 60_000;
+  const entries = attempts.entries();
+  for (let entry = entries.next(); !entry.done; entry = entries.next()) {
+    const [client, times] = entry.value;
+    if (times[times.length - 1] > cutoff) break;
+    attempts.delete(client);
   }
-  const ip = request.headers.get("x-real-ip");
-  if (!ip) return 503;
-  try {
-    const result = await checkRateLimit("resume-private", {
-      headers: { host: "z3hn.dev", "x-real-ip": ip },
-      timeout: 2000,
-    });
-    if (result.error || typeof result.rateLimited !== "boolean") return 503;
-    return result.rateLimited ? 429 : 200;
-  } catch {
-    return 503;
+  const recent = (attempts.get(ip) ?? []).filter((time) => time > cutoff);
+  if (recent.length >= 5) return 429;
+  attempts.delete(ip);
+  if (attempts.size >= maxClients) {
+    const oldest = attempts.keys().next();
+    if (!oldest.done) attempts.delete(oldest.value);
   }
+  attempts.set(ip, [...recent, now]);
+  return 200;
 }
+
 export async function POST(request: Request) {
   const { hostname, search } = new URL(request.url);
   const host = request.headers.get("host") ?? "";
@@ -101,7 +105,7 @@ export async function POST(request: Request) {
   const secret = process.env.RESUME_PRIVATE_TOKEN?.trim();
   if (!phone || !secret || secret.length < 20 || secret.length > 256)
     return form(503);
-  const status = await throttle(request, local);
+  const status = throttle(request, local);
   if (status !== 200) return form(status);
   try {
     const reader = request.body?.getReader();
