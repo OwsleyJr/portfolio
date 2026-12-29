@@ -256,3 +256,144 @@ test("typing a new command invalidates a pending copy", async (t) => {
   assert(await dialog.isVisible());
   assert.equal(await dialog.locator("input").inputValue(), "projects");
 });
+
+async function openPalette(t, width = 390, motion = "reduce") {
+  const p = await page(t, width);
+  await p.setViewportSize({ width, height: 650 });
+  await p.emulateMedia({ reducedMotion: motion });
+  await ready(p);
+  const opener = p.getByLabel("Open command palette and AI assistant");
+  await opener.click();
+  const dialog = p.getByRole("dialog"),
+    input = dialog.locator("input");
+  await input.waitFor();
+  await p.waitForFunction(() => document.activeElement?.tagName === "INPUT");
+  return { p, opener, dialog, input };
+}
+const focused = (locator) =>
+  locator.evaluate((el) => el === document.activeElement);
+test("palette cycles focus in both directions", async (t) => {
+  const { p, dialog, input } = await openPalette(t);
+  await p.keyboard.press("Shift+Tab");
+  assert(
+    await focused(
+      dialog.getByText("Open raw /llms.txt", { exact: true }).locator(".."),
+    ),
+  );
+  await p.keyboard.press("Tab");
+  assert(await focused(input));
+});
+test("palette restores opener after dismissal with motion", async (t) => {
+  const { p, opener, dialog } = await openPalette(t, 1366, "no-preference");
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await focused(opener));
+});
+test("palette Escape works from close button", async (t) => {
+  const { p, dialog } = await openPalette(t);
+  await p.keyboard.press("Tab");
+  assert(await focused(dialog.getByLabel("Close command palette")));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(300);
+  assert(!(await dialog.isVisible()));
+});
+
+test("palette keeps wrapped selection in view", async (t) => {
+  const { dialog, input } = await openPalette(t);
+  for (const [key, label] of [
+    ["ArrowUp", "Open raw /llms.txt"],
+    ["ArrowDown", "Jump to Projects"],
+  ]) {
+    await input.press(key);
+    const row = dialog.getByText(label, { exact: true }).locator("..");
+    assert(
+      await row.evaluate((el) => {
+        const r = el.getBoundingClientRect(),
+          s = el.closest(".overflow-y-auto").getBoundingClientRect();
+        return r.top >= s.top - 1 && r.bottom <= s.bottom + 1;
+      }),
+    );
+  }
+});
+test("palette announces keyboard selection including filtered actions", async (t) => {
+  const { dialog, input } = await openPalette(t);
+  const status = dialog
+    .locator("[aria-live=polite]")
+    .filter({ hasText: /of \d+/ });
+  await input.press("ArrowUp");
+  assert.match(await status.textContent(), /Open raw \/llms.txt/);
+  await input.fill("copy email");
+  assert.match(await status.textContent(), /Ask Brandon.*1 of 2/);
+  await input.press("ArrowDown");
+  assert.match(await status.textContent(), /Copy email address.*2 of 2/);
+});
+
+async function resumeResult(t) {
+  const palette = await openPalette(t);
+  const { dialog, input } = palette;
+  await input.fill("Show me your resume");
+  await input.press("Enter");
+  const link = dialog.locator('a[href="/resume"]');
+  await link.waitFor();
+  await link.focus();
+  return { ...palette, link };
+}
+test("palette dismisses and unlocks after resume navigation", async (t) => {
+  const { p, dialog, link } = await resumeResult(t);
+  await link.press("Enter");
+  await p.waitForURL("**/resume", { timeout: 15000 });
+  await p.waitForTimeout(350);
+  assert(!(await dialog.isVisible()));
+  assert.equal(await p.evaluate(() => document.body.style.overflow), "");
+});
+test("palette Escape on a result clears before closing", async (t) => {
+  const { p, dialog, input, link } = await resumeResult(t);
+  await link.press("Escape");
+  await dialog.getByText("Jump to Projects", { exact: true }).waitFor();
+  assert(await focused(input));
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+});
+
+test("palette survives rapid shortcut reopen and restores the original input", async (t) => {
+  const p = await page(t);
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await ready(p);
+  const origin = p.getByPlaceholder("Ask me anything…");
+  await origin.focus();
+  const dialog = p.getByRole("dialog");
+  const shortcut = () => p.keyboard.press("Control+k");
+  await shortcut();
+  await dialog.locator("input").waitFor();
+  await p.waitForTimeout(230);
+  await shortcut();
+  await shortcut();
+  await p.waitForTimeout(350);
+  assert(await focused(dialog.locator("input")));
+  await shortcut();
+  await dialog.waitFor({ state: "hidden" });
+  assert(await focused(origin));
+});
+if (process.env.NEXT_PUBLIC_USE_API_ASK === "true")
+  test("palette Escape cancels a pending request and restores focus", async (t) => {
+    const { p, dialog, opener, input } = await openPalette(t);
+    await p.evaluate(() => {
+      const original = window.fetch;
+      window.fetch = (url, init) =>
+        url === "/api/ask"
+          ? new Promise((_, reject) => {
+              init.signal.addEventListener("abort", () => {
+                window.cancelled = true;
+                reject(init.signal.reason);
+              });
+            })
+          : original(url, init);
+    });
+    await input.fill("Describe your projects");
+    await input.press("Enter");
+    await dialog.getByText("Thinking…", { exact: true }).waitFor();
+    await dialog.getByLabel("Close command palette").press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert(await p.evaluate(() => window.cancelled));
+    assert(await focused(opener));
+  });
