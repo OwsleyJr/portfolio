@@ -133,6 +133,16 @@ html.theme-transition *::after {
   @apply outline outline-2 outline-offset-2 outline-accent-700 dark:outline-accent-400;
 }
 
+@supports selector(:has(> input:focus-visible)) {
+  .hero-prompt-field:has(> input:focus-visible) {
+    @apply outline outline-2 -outline-offset-2 outline-accent-700 dark:outline-accent-400;
+  }
+
+  .hero-prompt-field > input:focus-visible {
+    outline: none;
+  }
+}
+
 /* Reserve the sticky bar without adding to the section anchor offsets. */
 main :is(a, button, input, textarea) {
   scroll-margin-top: 4rem;

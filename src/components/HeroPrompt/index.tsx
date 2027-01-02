@@ -109,7 +109,7 @@ export default function HeroPrompt() {
 
         {/* Prompt form */}
         <form onSubmit={handleSubmit} className="p-3 sm:p-4">
-          <div className="flex items-center gap-2 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/80 dark:bg-[#0f1117] px-3 py-2 focus-within:border-accent-600/60 dark:focus-within:border-accent-400/60 focus-within:ring-2 focus-within:ring-accent-600/10 dark:focus-within:ring-accent-400/10 transition-all">
+          <div className="hero-prompt-field flex items-center gap-2 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/80 dark:bg-[#0f1117] px-3 py-2 focus-within:border-accent-600/60 dark:focus-within:border-accent-400/60 focus-within:ring-2 focus-within:ring-accent-600/10 dark:focus-within:ring-accent-400/10 transition-all">
             <SparklesIcon className="w-4 h-4 text-accent-600 dark:text-accent-400 shrink-0" />
             <input
               ref={inputRef}
